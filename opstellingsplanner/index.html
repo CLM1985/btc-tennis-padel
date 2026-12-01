@@ -1142,7 +1142,7 @@ function renderTabs(){
     b.setAttribute("aria-pressed",f===fase); b.textContent=FASES[f].label+(n&&f!==fase?` (${n})`:""); });
   const standTab = fase==="poule" ? `<button class="tab" role="tab" aria-selected="${ui.slot==="stand"}" data-slot="stand">Klassement${ploegen[ui.ploegId]?.poule?.naam?`<small>${esc(String(ploegen[ui.ploegId].poule.naam).replace(/\s*-\s*plaats.*$/i,""))}</small>`:""}</button>` : "";
   const so=scoutOnt();
-  const scoutTab = so ? `<button class="tab" role="tab" aria-selected="${ui.slot==="scout"}" data-slot="scout">Scouting<small>${esc(String(so.tegen||"").replace(/\s*\([^)]*\)\s*$/,""))}</small></button>` : "";
+  const scoutTab = so ? `<button class="tab" role="tab" aria-selected="${ui.slot==="scout"}" data-slot="scout" data-menu="interclub.scouting">Scouting<small>${esc(String(so.tegen||"").replace(/\s*\([^)]*\)\s*$/,""))}</small></button>` : "";
   $("tabs").innerHTML=FASES[fase].slots.map(([id,label])=>{ const d=effDag(id), st=status(d), x=w[id];
     const sub=x?`${datumKort(String(x.datum).slice(0,10))} · ${x.tu==="thuis"?"thuis":"uit"}`:(d?.datum?datumKort(d.datum):"");
     return `<button class="tab" role="tab" aria-selected="${id===ui.slot}" data-slot="${id}">${esc(label)}<span class="dot ${st}" title="${({ok:"In orde",warn:"Let op",bad:"Fout",leeg:"Leeg"})[st]}"></span>${sub?`<small>${esc(sub)}</small>`:""}</button>`;}).join("")+standTab+scoutTab;

@@ -257,12 +257,12 @@ footer{font-size:13px;color:var(--muted);text-align:center}
 </div></header>
 <main><div class="wrap">
   <nav class="tabs" role="tablist" aria-label="Onderdelen">
-    <button type="button" role="tab" id="tabKal" aria-selected="false" aria-controls="paneKal">Kalender</button>
-    <button type="button" role="tab" id="tabRes" aria-selected="false" aria-controls="paneRes">Resultaten</button>
-    <button type="button" role="tab" id="tabIn" aria-selected="true" aria-controls="paneIn">Voorjaarsinterclub</button>
-    <button type="button" role="tab" id="tabMijn" aria-selected="false" aria-controls="paneMijn">Mijn ploegen</button>
-    <button type="button" role="tab" id="tabEr" aria-selected="false" aria-controls="paneEr" hidden>Eindronde</button>
-    <button type="button" role="tab" id="tabOv" aria-selected="false" aria-controls="paneOv" hidden>Overzicht</button>
+    <button type="button" role="tab" id="tabKal" data-menu="interclub.kalender" aria-selected="false" aria-controls="paneKal">Kalender</button>
+    <button type="button" role="tab" id="tabRes" data-menu="interclub.resultaten" aria-selected="false" aria-controls="paneRes">Resultaten</button>
+    <button type="button" role="tab" id="tabIn" data-menu="interclub.voorjaar" aria-selected="true" aria-controls="paneIn">Voorjaarsinterclub</button>
+    <button type="button" role="tab" id="tabMijn" data-menu="interclub.mijn" aria-selected="false" aria-controls="paneMijn">Mijn ploegen</button>
+    <button type="button" role="tab" id="tabEr" data-menu="interclub.eindronde" aria-selected="false" aria-controls="paneEr" hidden>Eindronde</button>
+    <button type="button" role="tab" id="tabOv" data-menu="interclub.overzicht" aria-selected="false" aria-controls="paneOv" hidden>Overzicht</button>
   </nav>
   <div id="laden" class="notice">Laden…</div>
   <div id="fout" class="notice" data-kind="err" hidden></div>

@@ -7,7 +7,7 @@
   var API = "https://povgjkvmzfrhhaxfanwn.supabase.co/rest/v1/rpc/";
   var KEY = "sb_publishable_LfcbY6X1DgOBFW1rH3Umnw__RdObpur";
   function lees(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-  function wis(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  function wis(k) { try { localStorage.removeItem(k); } catch (e) {} try { sessionStorage.removeItem("btc-menu"); } catch (e) {} }
   function hier() {
     var d = location.pathname.split("/").filter(Boolean);
     var map = d.length && /\.html$/.test(d[d.length - 1]) ? d.slice(-2).join("/") : (d.slice(-1)[0] || "") + "/";
@@ -33,7 +33,7 @@
   var VB = "btc-voorbeeld", NAMEN = { lid: "lid", kapitein: "kapitein", trainer: "trainer", hoofdcoach: "hoofdcoach", commissie: "commissielid", bestuur: "bestuurslid", communicatie: "communicatieverantwoordelijke" };
   function zet(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} }
   function voorbeeldStop() {
-    var c = lees(SLEUTEL); zet(VB, null);
+    var c = lees(SLEUTEL); zet(VB, null); try { sessionStorage.removeItem("btc-menu"); } catch (e) {}
     var p = c ? post("club_voorbeeld", { p_token: c, p_rol: null }) : Promise.resolve();
     p.then(function () { location.reload(); });
   }
@@ -78,7 +78,74 @@
   }, true);
   bezoek();
 
-  window.BTC = { token: lees(SLEUTEL), naarLogin: naarLogin, afmelden: afmelden, voorbeeldBalk: voorbeeldBalk, voorbeeldStop: voorbeeldStop, bezoek: bezoek };
+  /* Zichtbaarheid per rol (1/12/2026, Beheer → Zichtbaarheid). Elk menu, tabblad of blok met data-menu="sleutel"
+     wordt verborgen als de database (club_menu) zegt dat deze sessie het niet ziet. Dit VERBERGT enkel: de
+     databasefuncties blijven zelf controleren wat iemand mag. Lukt de oproep niet, dan blijft alles zoals voorheen.
+     De laatste stand wordt per tabblad onthouden, zodat de pagina niet eerst alles toont en dan wegklapt. */
+  var MENU = "btc-menu", PAGINA_MENU = {
+    "ladder": "ladder.mijn", "ladder-inschrijving": "ladder.inschrijven", "tornooien": "tornooien", "lessen": "lessen",
+    "spelerszoeker": "samen.zoeker", "whatsapp": "samen.whatsapp", "interclub": "interclub", "opstellingsplanner": "interclub.planner",
+    "klassementsimulator": "interclub.simulator", "communicatie": "communicatie.canva", "commissie": "commissie",
+    "interclubbijdrage": "commissie.bijdrage", "beheer": "beheer" };
+  var menuStijl = null, menuData = null;
+  function menuToepassen(m) {
+    if (!m || !m.alle || !m.zichtbaar) return;
+    menuData = m;
+    var weg = m.alle.filter(function (k) { return m.zichtbaar.indexOf(k) < 0; });
+    var css = weg.map(function (k) { return '[data-menu="' + k + '"]'; }).join(",");
+    if (!menuStijl) { menuStijl = document.createElement("style"); menuStijl.id = "btcMenu"; (document.head || document.documentElement).appendChild(menuStijl); }
+    menuStijl.textContent = css ? css + "{display:none!important}" : "";
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { tabsHerstel(); paginaPoort(); });
+    else { tabsHerstel(); paginaPoort(); }
+  }
+  function ziet(k) { return !menuData || menuData.alle.indexOf(k) < 0 || menuData.zichtbaar.indexOf(k) >= 0; }
+  function verborgen(el) { return !!el && (el.hidden || getComputedStyle(el).display === "none"); }
+  // Staat het gekozen tabblad nu verborgen, kies dan het eerste zichtbare tabblad van dezelfde rij.
+  function tabsHerstel() {
+    document.querySelectorAll('[role="tablist"]').forEach(function (lijst) {
+      var tabs = Array.prototype.slice.call(lijst.querySelectorAll('[role="tab"]'));
+      var gekozen = tabs.filter(function (t) { return t.getAttribute("aria-selected") === "true"; })[0];
+      if (!gekozen || !verborgen(gekozen)) return;
+      var eerste = tabs.filter(function (t) { return !verborgen(t); })[0];
+      if (eerste) eerste.click();
+    });
+  }
+  // Is de pagina zelf verborgen voor deze rol: toon een korte melding in plaats van de inhoud.
+  function paginaPoort() {
+    if (window.BTC_START || !lees(SLEUTEL)) return;
+    var k = PAGINA_MENU[paginaSleutel()]; if (!k || ziet(k)) return;
+    if (document.getElementById("btcNietBeschikbaar")) return;
+    var hoofd = document.querySelector("main") || document.body;
+    Array.prototype.slice.call(hoofd.children).forEach(function (n) { if (!n.classList.contains("btc-band") && n.id !== "btcVoorbeeld" && n.tagName !== "SCRIPT") n.style.display = "none"; });
+    var p = document.createElement("section"); p.id = "btcNietBeschikbaar";
+    p.style.cssText = "max-width:640px;margin:32px auto;padding:20px;border-radius:12px;border:1px solid #DCE4D2;border-top:4px solid #C5E75A;font:15px/1.5 Montserrat,system-ui,sans-serif";
+    p.innerHTML = "<h2 style=\"margin:0 0 8px;font:800 22px 'League Spartan',Arial,sans-serif\">Nog niet beschikbaar</h2><p style=\"margin:0 0 12px\">Dit onderdeel staat (nog) niet open voor jou.</p><p style=\"margin:0\"><a href=\"../\">← Naar het ledenportaal</a></p>";
+    hoofd.appendChild(p);
+  }
+  function menuLaden() {
+    var tok = lees(SLEUTEL); if (!tok) return;
+    try { menuToepassen(JSON.parse(sessionStorage.getItem(MENU) || "null")); } catch (e) {}
+    fetch(API + "club_menu", { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_token: tok }) })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (m) {
+        if (!m || m.fout || !m.alle) return;
+        try { sessionStorage.setItem(MENU, JSON.stringify(m)); } catch (e) {}
+        menuToepassen(m);
+      })
+      .catch(function () {});
+  }
+  // Tabbladen die later getekend worden (bv. de opstellingsplanner): opnieuw controleren na elke wijziging.
+  if (window.MutationObserver) {
+    var tabsWacht = null;
+    new MutationObserver(function () { if (!menuData) return; clearTimeout(tabsWacht); tabsWacht = setTimeout(tabsHerstel, 150); })
+      .observe(document.documentElement, { childList: true, subtree: true });
+  }
+  // Na aanmelden of wisselen van voorbeeldrol: de startpagina roept dit opnieuw op.
+  function menuVernieuw() { try { sessionStorage.removeItem(MENU); } catch (e) {} menuLaden(); }
+  menuLaden();
+
+  window.BTC = { token: lees(SLEUTEL), naarLogin: naarLogin, afmelden: afmelden, voorbeeldBalk: voorbeeldBalk, voorbeeldStop: voorbeeldStop, bezoek: bezoek,
+    menuVernieuw: menuVernieuw, ziet: ziet };
   if (window.BTC_START) return;            // startpagina: zelf aanmelden, balk via club_mij
   /* window.BTC_GEEN_ZIJBALK = 1 vóór dit script: pagina over de volle breedte, zonder MyBTC en Clubkalender. */
   var metZijbalk = !window.BTC_GEEN_ZIJBALK;
@@ -175,7 +242,7 @@
   }
   var PIJL = '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>';
   function kaart(id, titel, extra, inhoud) {
-    return '<section class="btc-kaart" data-btc-kl="' + id + '" aria-label="' + titel + '"><div class="btc-kop"><h2>' + titel + '</h2>' + extra +
+    return '<section class="btc-kaart" data-btc-kl="' + id + '" data-menu="' + (id === "week" ? "mybtc" : id) + '" aria-label="' + titel + '"><div class="btc-kop"><h2>' + titel + '</h2>' + extra +
       '<button type="button" class="btc-knop" aria-expanded="true" aria-label="Dichtklappen: ' + titel + '">' + PIJL + '</button></div>' +
       '<div class="btc-body">' + inhoud + '</div></section>';
   }

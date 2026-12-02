@@ -107,9 +107,9 @@ begin
     r := coalesce(club.voorbeeld_rollen(vb), array[]::text[]);
   else
     r := coalesce((select array_agg(rol) from club.rollen where speler_id = p_speler), array[]::text[]);
-    if club.heeft(p_speler, array['kapitein']) then r := r || 'kapitein'; end if;
+    if club.heeft(p_speler, array['kapitein']) then r := array_append(r, 'kapitein'); end if;
   end if;
-  return array(select distinct x from unnest(r || 'lid'::text) x);
+  return array(select distinct x from unnest(array_append(r, 'lid')) x);
 end $$;
 
 -- Zichtbare sleutels voor een speler. Een submenu is zichtbaar als zijn hoofdmenu zichtbaar is.

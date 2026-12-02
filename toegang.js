@@ -95,8 +95,9 @@
     var css = weg.map(function (k) { return '[data-menu="' + k + '"]'; }).join(",");
     if (!menuStijl) { menuStijl = document.createElement("style"); menuStijl.id = "btcMenu"; (document.head || document.documentElement).appendChild(menuStijl); }
     menuStijl.textContent = css ? css + "{display:none!important}" : "";
-    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { tabsHerstel(); paginaPoort(); });
-    else { tabsHerstel(); paginaPoort(); }
+    var klaar = function () { tabsHerstel(); paginaPoort(); try { document.dispatchEvent(new CustomEvent("btc-menu", { detail: m })); } catch (e) {} };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", klaar);
+    else klaar();
   }
   function ziet(k) { return !menuData || menuData.alle.indexOf(k) < 0 || menuData.zichtbaar.indexOf(k) >= 0; }
   function verborgen(el) { return !!el && (el.hidden || getComputedStyle(el).display === "none"); }
@@ -145,7 +146,7 @@
   menuLaden();
 
   window.BTC = { token: lees(SLEUTEL), naarLogin: naarLogin, afmelden: afmelden, voorbeeldBalk: voorbeeldBalk, voorbeeldStop: voorbeeldStop, bezoek: bezoek,
-    menuVernieuw: menuVernieuw, ziet: ziet };
+    menuVernieuw: menuVernieuw, ziet: ziet, menu: function () { return menuData; } };
   if (window.BTC_START) return;            // startpagina: zelf aanmelden, balk via club_mij
   /* window.BTC_GEEN_ZIJBALK = 1 vóór dit script: pagina over de volle breedte, zonder MyBTC en Clubkalender. */
   var metZijbalk = !window.BTC_GEEN_ZIJBALK;

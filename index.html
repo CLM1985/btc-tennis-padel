@@ -49,26 +49,29 @@ a{color:var(--title2)}
    rechts Instellingen en BTC Padel als app (samen even hoog als het midden), daaronder Beheer en Bekijk als. */
 @media (min-width:1024px){
   body.aangemeld .wrap{max-width:1360px}
-  body.aangemeld main .wrap{grid-template-columns:minmax(300px,360px) minmax(0,1fr) minmax(260px,300px);grid-template-rows:auto 1fr;gap:16px 28px;align-items:stretch}
+  body.aangemeld main .wrap{grid-template-columns:minmax(300px,360px) minmax(0,1fr) minmax(260px,320px);grid-template-rows:auto auto 1fr;gap:16px 28px;align-items:stretch}
+  body.aangemeld #uitgelicht{grid-column:1/-1;grid-row:1}
+  body.aangemeld.zonder-links main .wrap{grid-template-columns:minmax(0,1fr) minmax(260px,320px)}
+  body.aangemeld.zonder-links .kol-links{display:none}
+  body.aangemeld.zonder-links .kol-midden{grid-column:1}
+  body.aangemeld.zonder-links .kol-rboven{grid-column:2}
   body.aangemeld .wrap>*,body.aangemeld .kol>*,body.aangemeld #instellingen,body.aangemeld #laden{order:0}
   body.aangemeld .kol-rechts{display:contents}
-  body.aangemeld .kol-links{display:contents}
-  body.aangemeld #week{grid-column:1;grid-row:1/span 2;align-self:start}
-  body.aangemeld #kalender{grid-column:3;grid-row:1;align-self:start}
+  body.aangemeld .kol-links{grid-column:1;grid-row:2/span 2;align-self:start;display:flex;flex-direction:column;gap:16px;min-width:0}
   body.aangemeld .kol-links .week{margin:0}
-  body.aangemeld .kol-midden{grid-column:2;grid-row:1/span 2;align-self:start;display:flex;flex-direction:column;gap:18px;min-width:0;
+  body.aangemeld .kol-midden{grid-column:2;grid-row:2/span 2;align-self:start;display:flex;flex-direction:column;gap:18px;min-width:0;
     background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px}
   body.aangemeld .groep{display:flex;flex-direction:column;gap:10px;min-width:0}
   body.aangemeld .groep+.groep{border-top:1px solid var(--line);padding-top:18px}
   body.aangemeld .groep h2{margin:0}
   body.aangemeld .groep .links{grid-template-columns:1fr;gap:10px}
   body.aangemeld .kol-midden a.lk{background:var(--bg)}
-  body.aangemeld .kol-rboven{grid-column:3;grid-row:2;display:flex;flex-direction:column;gap:16px;min-width:0}
+  body.aangemeld .kol-rboven{grid-column:3;grid-row:2/span 2;align-self:start;display:flex;flex-direction:column;gap:16px;min-width:0}
   body.aangemeld .kol-rboven .weergave{margin:0}
   body.aangemeld .kol-rboven>section:not([hidden]):last-of-type{flex:1 1 auto}
   body.aangemeld #instellingen{flex:1 1 auto}
   body.aangemeld #instellingen{align-content:start}
-  body.aangemeld #blokBeheer .links{grid-template-columns:1fr}
+  body.aangemeld .cw-links{grid-template-columns:1fr}
   body.aangemeld .ovz-titel{display:block}
   body.aangemeld .vb-keuze{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
   body.aangemeld .vb-keuze .kies-d{padding:6px 8px;width:100%;text-align:center;white-space:nowrap}
@@ -155,6 +158,35 @@ a.wk.thuis{background:#DCE4D2;border-color:var(--accent)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .err{color:#E58B6C}}
 :root[data-theme="dark"] .err{color:#E58B6C}
 @media (max-width:560px){header .wrap{flex-wrap:wrap}.wie{text-align:left;justify-items:start;width:100%}}
+/* Uitgelicht: banner bij een open inschrijving (komt uit de database, verdwijnt na de deadline) */
+.uitgelicht{background:#435B28;color:#F3F1E9;border-radius:14px;padding:18px 20px;display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;margin-bottom:6px}
+.uitgelicht .uit-tekst{flex:1 1 320px;min-width:0}
+.uit-eyebrow{margin:0 0 4px;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.stip{width:8px;height:8px;border-radius:50%;background:var(--lime);display:inline-block;flex:none}
+.uitgelicht h2{margin:0;color:#F3F1E9;font:800 24px/1.1 "League Spartan","Arial Narrow",Arial,sans-serif;letter-spacing:0;text-transform:none}
+.uitgelicht p#uitUitleg{margin:4px 0 0;font-size:15px}
+.uit-knop{background:#F3F1E9;color:#152B46;text-decoration:none;font-weight:700;border-radius:10px;padding:12px 20px;min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center}
+.uit-knop:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+/* Labels op tegels: Nieuw (14 dagen na vrijgave) en Open tot (inschrijving) */
+a.lk b{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.pill{display:inline-flex;align-items:center;gap:5px;font:700 11px "Montserrat",system-ui,sans-serif;letter-spacing:.03em;border-radius:999px;padding:2px 8px;border:1px solid var(--accent);color:var(--accent);white-space:nowrap}
+.pill.open{background:#435B28;border-color:#435B28;color:#F3F1E9}
+/* Gsm: knoppenbalk onderaan (Start · Competitie · Spelen · Lessen · Meer); op de pc staat alles in kolommen */
+.tabbalk{display:none}
+@media (max-width:1023px){
+  body.aangemeld.met-tabs{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+  body.aangemeld.met-tabs .tabbalk{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--band);border-top:1px solid var(--line);
+    padding:2px max(4px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(4px,env(safe-area-inset-left,0px))}
+  body.aangemeld.met-tabs .tab-uit{display:none!important}
+  body.aangemeld.met-tabs .groep h2{margin-top:0}
+}
+.tabbalk button{flex:1;min-width:0;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:none;border:0;padding:6px 0 4px;
+  font:600 11px "Montserrat",system-ui,sans-serif;color:var(--muted);cursor:pointer;position:relative}
+.tabbalk button svg{width:22px;height:22px}
+.tabbalk button[aria-current="page"]{color:var(--fg)}
+.tabbalk button[aria-current="page"]::after{content:"";position:absolute;bottom:0;width:22px;height:3px;border-radius:2px;background:var(--lime)}
+.tabbalk button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:8px}
+.tabbalk .tstip{position:absolute;top:6px;left:calc(50% + 6px);width:9px;height:9px;border-radius:50%;background:#435B28;border:2px solid var(--lime)}
 </style>
 </head>
 <body>
@@ -173,11 +205,15 @@ a.wk.thuis{background:#DCE4D2;border-color:var(--accent)}
   <div id="publiek" hidden style="display:contents">
   <h2>Voor iedereen</h2>
   <nav class="links" aria-label="Voor iedereen">
-    <a class="lk" href="ladder-inschrijving/"><b>Ladder: inschrijven</b><span>Schrijf je ploeg in voor de padelladder, ook zonder code</span></a>
+    <a class="lk" href="ladder-inschrijving/" id="lkPubLadder"><b>Ladder: inschrijven</b><span>Schrijf je duo in voor de padelladder, ook zonder account</span></a>
   </nav>
   </div>
   <div id="menu" hidden style="display:contents">
-  <div class="kol kol-links">
+  <section class="uitgelicht" id="uitgelicht" hidden aria-labelledby="uitTitel" data-tab="start">
+    <div class="uit-tekst"><p class="uit-eyebrow"><span class="stip" aria-hidden="true"></span>Nu open</p><h2 id="uitTitel">Inschrijving interclub</h2><p id="uitUitleg"></p></div>
+    <a class="uit-knop" id="uitKnop" href="interclub/#inschrijven">Schrijf je ploeg in</a>
+  </section>
+  <div class="kol kol-links" data-tab="start">
   <section class="week" id="week" aria-labelledby="weekTitel" data-kl="week" data-menu="mybtc">
     <div class="week-kop kl-kop"><h2 id="weekTitel">MyBTC</h2><span class="week-sub" id="weekSub">komende 7 dagen</span><a class="week-inst" href="#instellingen" aria-label="Instellingen"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="6.2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></a></div>
     <div id="weekTe" hidden><p class="week-groep">Te doen</p><div class="week-lijst" id="weekTeLijst"></div></div>
@@ -192,53 +228,44 @@ a.wk.thuis{background:#DCE4D2;border-color:var(--accent)}
   </div>
   <div class="kol kol-midden">
   <h2 class="kaart-titel ovz-titel" id="ovzTitel">Overzicht</h2>
-  <div class="groep groep-ladder" data-menu="ladder">
-  <h2>Ladder</h2>
-  <nav class="links" aria-label="Ladder">
-    <a class="lk" href="ladder-inschrijving/app.html" data-menu="ladder.mijn"><b>Mijn ladder</b><span>Wedstrijden, agenda en stand</span></a>
-    <a class="lk" href="ladder-inschrijving/" data-menu="ladder.inschrijven"><b>Ladder: inschrijven</b><span>Schrijf je ploeg in voor de padelladder</span></a>
-  </nav>
-  </div>
-  <div class="groep groep-tornooien" data-menu="tornooien">
-  <h2>Tornooien</h2>
-  <nav class="links" aria-label="Tornooien">
-    <a class="lk" href="tornooien/"><b>Tornooien</b><span>Alle interne BTC-padeltornooien, met poules en eindtabel</span></a>
-  </nav>
-  </div>
-  <div class="groep groep-lessen" data-menu="lessen">
-  <h2>Lessen</h2>
-  <nav class="links" aria-label="Lessen">
-    <a class="lk" href="lessen/"><b>Padellessen</b><span id="lkLessenUitleg">Groepsles of individuele les, op jouw niveau</span></a>
-  </nav>
-  </div>
-  <div class="groep groep-spelen" data-menu="samen">
-  <h2>Samen spelen</h2>
-  <nav class="links" aria-label="Samen spelen">
-    <a class="lk" href="spelerszoeker/" data-menu="samen.zoeker"><b>Spelerszoeker</b><span>Zoek medespelers of doe mee met een oproep</span></a>
-    <a class="lk" href="whatsapp/" data-menu="samen.whatsapp"><b>WhatsApp-groepen</b><span>Spelers zoeken via WhatsApp, op jouw niveau</span></a>
-  </nav>
-  </div>
-  <div class="groep groep-interclub" data-menu="interclub">
-  <h2>Interclub en klassement</h2>
-  <nav class="links" aria-label="Interclub en klassement">
-    <a class="lk" href="interclub/" id="lkInterclub" hidden><b>Interclub</b><span>Kalender, uitslagen en de voorjaarsinterclub</span></a>
-    <a class="lk" href="opstellingsplanner/" id="lkPlanner" data-menu="interclub.planner" hidden><b>Opstellingsplanner</b><span>Voor kapiteins van een ploeg</span></a>
-    <a class="lk" href="communicatie/" id="lkCommunicatie" data-menu="communicatie" hidden><b>Posts voor Canva</b><span>Interclubdata voor sociale media</span></a>
+  <div class="groep groep-competitie" data-tab="competitie">
+  <h2>Competitie</h2>
+  <nav class="links" aria-label="Competitie">
+    <a class="lk" href="interclub/" id="lkInterclub" data-menu="interclub" data-subs="interclub.voorjaar:Schrijf je ploeg in|interclub.kalender:Kalender|interclub.resultaten:Uitslagen|interclub.mijn:Mijn ploegen|interclub.eindronde:Eindronde" hidden><b>Interclub</b><span>Kalender, uitslagen en je ploegen</span></a>
+    <a class="lk" href="opstellingsplanner/" id="lkPlanner" data-menu="interclub.planner" hidden><b>Opstellingsplanner</b><span>Opstellingen per speeldag voor je eigen ploeg</span></a>
+    <a class="lk" href="tornooien/" data-menu="tornooien"><b>Tornooien</b><span>Alle interne BTC-padeltornooien, met poules en eindtabel</span></a>
     <a class="lk" href="klassementsimulator/" data-menu="interclub.simulator"><b>Klassementsimulator</b><span>Wat doen je uitslagen met je klassement?</span></a>
   </nav>
   </div>
-  <div class="groep groep-commissie" id="grCommissie" data-menu="commissie" hidden>
-  <h2>Padelcommissie</h2>
-  <nav class="links" aria-label="Padelcommissie">
-    <a class="lk" href="commissie/"><b>Vergaderingen</b><span>Agenda, verslagen, actiepunten en beslissingen</span></a>
-    <a class="lk" href="interclubbijdrage/" data-menu="commissie.bijdrage"><b>Interclubbijdrage</b><span>Simulatie: kost, opbrengst en teamles per ploeg</span></a>
+  <div class="groep groep-spelen" data-tab="spelen">
+  <h2>Spelen</h2>
+  <nav class="links" aria-label="Spelen">
+    <a class="lk" href="ladder-inschrijving/app.html" data-menu="ladder.mijn"><b>Mijn ladder</b><span>Wedstrijden, agenda en stand</span></a>
+    <a class="lk" href="ladder-inschrijving/" id="lkLadderIn" data-menu="ladder.inschrijven" hidden><b>Ladder: inschrijven</b><span>Schrijf je duo in voor de padelladder</span></a>
+    <a class="lk" href="whatsapp/" data-menu="samen.whatsapp"><b>WhatsApp-groepen</b><span>De groepen op jouw niveau</span></a>
+    <a class="lk" href="spelerszoeker/" data-menu="samen.zoeker"><b>Spelerszoeker</b><span>Plaats een oproep of doe mee</span></a>
   </nav>
   </div>
+  <div class="groep groep-lessen" data-tab="lessen">
+  <h2>Lessen</h2>
+  <nav class="links" aria-label="Lessen">
+    <a class="lk" href="lessen/" data-menu="lessen" data-subs="lessen.groep:Groepslessen|lessen.prive:Privéles|lessen.mijn:Mijn lessen|lessen.trainer:Lesmomenten (trainer)|lessen.overzicht:Overzicht coaches"><b>Padellessen</b><span id="lkLessenUitleg">Groepsles of individuele les, op jouw niveau</span></a>
+  </nav>
   </div>
   </div>
   <div class="kol kol-rechts">
   <div class="kol kol-rboven">
-  <section class="weergave" id="instellingen" aria-labelledby="instTitel" data-kl="instellingen">
+  <section class="weergave" id="clubwerking" hidden aria-labelledby="cwTitel" data-kl="clubwerking" data-tab="meer">
+    <h2 id="cwTitel" class="wg-kop kl-kop">Clubwerking</h2>
+    <nav class="links cw-links" aria-label="Clubwerking">
+      <a class="lk" href="commissie/" id="lkVerg" data-menu="commissie" hidden><b>Vergaderingen</b><span>Agenda, verslagen, acties en beslissingen</span></a>
+      <a class="lk" href="interclub/#overzicht" id="lkIcOv" data-menu="interclub.overzicht" hidden><b>Inschrijvingen interclub</b><span>Overzicht, status en export</span></a>
+      <a class="lk" href="interclubbijdrage/" id="lkBijdrage" data-menu="commissie.bijdrage" hidden><b>Interclubbijdrage</b><span>Simulatie per ploeg</span></a>
+      <a class="lk" href="communicatie/" id="lkCommunicatie" data-menu="communicatie" hidden><b>Posts voor Canva</b><span>Interclubdata voor sociale media</span></a>
+      <a class="lk" href="beheer/" id="lkBeheer" data-menu="beheer" hidden><b>Beheer</b><span>Leden, rollen, zichtbaarheid en gebruik</span></a>
+    </nav>
+  </section>
+  <section class="weergave" id="instellingen" aria-labelledby="instTitel" data-kl="instellingen" data-tab="meer">
     <h2 id="instTitel" class="wg-kop kl-kop"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="6.2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Instellingen</h2>
     <div class="inst-deel" id="instDagen" hidden data-kl="inst-dagen" data-menu="instellingen.mybtc">
       <p class="inst-titel kl-kop" id="dagenTitel">Overzicht MyBTC</p>
@@ -277,12 +304,6 @@ a.wk.thuis{background:#DCE4D2;border-color:var(--accent)}
       <div id="appUitleg"></div>
       <div class="knoppen"><button class="doe" type="button" id="appInstalleer" hidden>Installeren</button><button class="later" type="button" id="appLater">Niet nu</button></div>
     </div>
-    <div class="inst-deel" id="blokBeheer" hidden aria-labelledby="behTitel" data-kl="beheer" data-menu="beheer">
-      <p class="inst-titel kl-kop" id="behTitel">Beheer</p>
-      <nav class="links" aria-label="Beheer">
-        <a class="lk" href="beheer/"><b>Codes en rollen</b><span>Enkel voor beheerders</span></a>
-      </nav>
-    </div>
     <div class="inst-deel" id="vbBlok" hidden aria-labelledby="vbTitel" data-kl="voorbeeld" data-menu="instellingen.voorbeeld">
       <p class="inst-titel kl-kop" id="vbTitel">Bekijk de app als…</p>
       <p class="inst-uitleg">Enkel voor beheerders. Je ziet wat iemand met die rol ziet, met je eigen gegevens. Opslaan staat uit zolang het voorbeeld loopt.</p>
@@ -311,6 +332,7 @@ a.wk.thuis{background:#DCE4D2;border-color:var(--accent)}
   </div>
   <p class="note" id="laden">Laden…</p>
 </div></main>
+<nav class="tabbalk" id="tabbalk" aria-label="Hoofdmenu"><button type="button" data-naar="start" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Start</button><button type="button" data-naar="competitie" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M12 13v4M8 21h8M16 6h3a2 2 0 0 1-2 4M8 6H5a2 2 0 0 0 2 4"/></svg>Competitie</button><button type="button" data-naar="spelen" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 2 6 5.5"/></svg>Spelen</button><button type="button" data-naar="lessen" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg>Lessen</button><button type="button" data-naar="meer" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Meer</button></nav>
 <script>window.BTC_START=1;</script>
 <script src="toegang.js"></script>
 <script>
@@ -329,7 +351,10 @@ function terug(){
   const t=new URLSearchParams(location.search).get("terug")||"";
   return /^(ladder-inschrijving|tornooien|lessen|interclub|opstellingsplanner|klassementsimulator|beheer|spelerszoeker|whatsapp)\/([a-z-]+\.html)?(#[A-Za-z0-9-]*)?$/.test(t)?t:null;
 }
-function toonLogin(){ document.body.classList.remove("aangemeld"); $("vbBlok").hidden=true; $("blokBeheer").hidden=true; $("instDagen").hidden=true; $("agenda").hidden=true; $("meld").hidden=true; $("login").hidden=false; $("publiek").hidden=false; $("menu").hidden=true; $("wie").hidden=true; $("laden").hidden=true; }
+function toonLogin(){ document.body.classList.remove("aangemeld","met-tabs"); $("vbBlok").hidden=true; $("instDagen").hidden=true; $("agenda").hidden=true; $("meld").hidden=true; $("login").hidden=false; $("publiek").hidden=true; $("menu").hidden=true; $("wie").hidden=true; $("laden").hidden=true;
+  // Publieke laddertegel enkel tonen zolang de ladderinschrijving open is
+  rpc("ladder_config",{}).then(c=>{ $("publiek").hidden=!(c&&c.inschrijving_open)||document.body.classList.contains("aangemeld"); }).catch(()=>{});
+}
 async function toonMenu(){
   const tok=lees("btc-club-token"); if(!tok){toonLogin();return;}
   let m; try{ m=await rpc("club_mij",{p_token:tok}); }catch(e){ $("laden").textContent="De server antwoordt niet. Probeer later opnieuw."; return; }
@@ -337,17 +362,89 @@ async function toonMenu(){
   const t=terug(); if(t){ location.replace(t); return; }
   $("wieNaam").textContent=m.naam; $("wie").hidden=false; document.body.classList.add("aangemeld");
   toonVoorbeeld(m);
-  $("lkPlanner").hidden=!(m.onderdelen&&m.onderdelen.ploegen);
-  $("lkInterclub").hidden=!(m.onderdelen&&m.onderdelen.interclub);
-  $("lkCommunicatie").hidden=!(m.onderdelen&&m.onderdelen.communicatie);
-  $("grCommissie").hidden=!(m.onderdelen&&m.onderdelen.commissie);
-  $("blokBeheer").hidden=!(m.onderdelen&&m.onderdelen.beheer);
+  const o=m.onderdelen||{};
+  $("lkPlanner").hidden=!o.ploegen;
+  $("lkInterclub").hidden=!o.interclub;
+  $("lkCommunicatie").hidden=!o.communicatie;
+  $("lkVerg").hidden=!o.commissie; $("lkBijdrage").hidden=!o.commissie;
+  $("lkIcOv").hidden=!o.interclub_beheer;
+  $("lkBeheer").hidden=!o.beheer;
   if(m.onderdelen&&m.onderdelen.trainer) $("lkLessenUitleg").textContent="Inschrijven, of als trainer lesmomenten openen";
   if(m.onderdelen&&m.onderdelen.hoofdcoach) $("lkLessenUitleg").textContent="Inschrijven, lesmomenten en het overzicht van alle coaches";
   $("login").hidden=true; $("publiek").hidden=true; $("menu").hidden=false; $("laden").hidden=true; $("instDagen").hidden=false; $("meld").hidden=false; $("agenda").hidden=false; toonAgenda("status").catch(()=>{ $("agenda").hidden=true; });
   toonMeld().catch(()=>{});
   toonWeek(tok).catch(()=>{ $("week").hidden=true; });
+  opbouw(); laadOpen(tok).then(opbouw);
 }
+// ---- Startpagina volgens de uitrol: omschrijvingen uit de zichtbare onderdelen, labels, banner, knoppenbalk ----
+let IC=null, LADDER=null;
+async function laadOpen(tok){
+  try{ const d=await rpc("club_ic_data",{p_token:tok}); IC=(d&&!d.fout&&d.periodes&&d.periodes.length)?d.periodes[0]:null; }catch(e){ IC=null; }
+  try{ const c=await rpc("ladder_config",{}); LADDER=(c&&c.inschrijving_open)?c:null; }catch(e){ LADDER=null; }
+}
+const ziet=k=>!(window.BTC&&BTC.ziet)||BTC.ziet(k);
+const zichtbaar=el=>!!el&&!el.hidden&&getComputedStyle(el).display!=="none";
+const kort=d=>{ const p=String(d||"").split("-"); return p.length===3?(+p[2])+"/"+(+p[1]):""; };
+const lang=d=>{ try{ return new Date(d+"T12:00:00").toLocaleDateString("nl-BE",{weekday:"long",day:"numeric",month:"long"}); }catch(e){ return d; } };
+function opbouw(){
+  if(!document.body.classList.contains("aangemeld")) return;
+  document.querySelectorAll(".tab-uit").forEach(x=>x.classList.remove("tab-uit"));
+  const mm=(window.BTC&&BTC.menu&&BTC.menu())||{}, nw=mm.nieuw||[];
+  $("lkLadderIn").hidden=!LADDER;
+  document.querySelectorAll("#menu a.lk").forEach(a=>{
+    const b=a.querySelector("b"), sp=a.querySelector(":scope>span"); b.querySelectorAll(".pill").forEach(x=>x.remove());
+    const subs=(a.dataset.subs||"").split("|").filter(Boolean).map(x=>x.split(":"));
+    let zicht=subs.filter(x=>ziet(x[0]));
+    if(a.id==="lkInterclub"&&!IC) zicht=zicht.filter(x=>x[0]!=="interclub.voorjaar");
+    if(subs.length&&zicht.length&&sp) sp.textContent=zicht.map(x=>x[1]).join(" · ");
+    let open=null;
+    if(a.id==="lkInterclub"&&IC&&ziet("interclub.voorjaar")&&IC.deadline) open="Open tot "+kort(IC.deadline);
+    if(a.id==="lkLadderIn"&&LADDER) open="Nu open";
+    const keys=[a.dataset.menu].concat(subs.map(x=>x[0])).filter(Boolean);
+    if(open) b.insertAdjacentHTML("beforeend",`<span class="pill open"><span class="stip" aria-hidden="true"></span>${esc(open)}</span>`);
+    else if(keys.some(k=>nw.includes(k))) b.insertAdjacentHTML("beforeend",`<span class="pill">Nieuw</span>`);
+  });
+  // Banner: open interclubinschrijving
+  const banner=!!IC&&ziet("interclub.voorjaar")&&!$("lkInterclub").hidden;
+  $("uitgelicht").hidden=!banner;
+  if(banner){
+    const titel=IC.seizoen==="voorjaar"?"Voorjaarsinterclub "+IC.jaar:(IC.seizoen==="najaar"?"Najaarsinterclub ":"Interclub "+(IC.seizoen||"")+" ")+(IC.seizoen==="najaar"?IC.jaar:"");
+    $("uitTitel").textContent=titel.trim();
+    $("uitUitleg").textContent=IC.deadline?"Kapiteins schrijven hun ploeg in tot "+lang(IC.deadline)+". Je teamgenoten krijgen meteen een melding.":"Kapiteins kunnen hun ploeg nu inschrijven.";
+  }
+  // Lege groepen en blokken verbergen
+  document.querySelectorAll("#menu .groep").forEach(g=>{ g.hidden=false; g.hidden=![...g.querySelectorAll("a.lk")].some(zichtbaar); });
+  $("clubwerking").hidden=false; $("clubwerking").hidden=![...$("clubwerking").querySelectorAll("a.lk")].some(zichtbaar);
+  document.body.classList.toggle("zonder-links",![...document.querySelectorAll(".kol-links>section")].some(zichtbaar));
+  tabsBouw();
+}
+// Gsm: knoppenbalk. Een knop verschijnt pas als er iets zichtbaar achter zit. Bolletje = iets open of nieuw.
+const TABS=["start","competitie","spelen","lessen","meer"];
+function tabHeeft(t){
+  if(t==="meer") return true;
+  if(t==="start") return zichtbaar($("uitgelicht"))||[...document.querySelectorAll(".kol-links>section")].some(zichtbaar);
+  return [...document.querySelectorAll(`#menu .groep[data-tab="${t}"]`)].some(g=>!g.hidden);
+}
+function tabsBouw(){
+  const beschikbaar=TABS.filter(tabHeeft);
+  document.querySelectorAll("#tabbalk button").forEach(b=>{
+    const t=b.dataset.naar; b.hidden=!beschikbaar.includes(t);
+    b.querySelectorAll(".tstip").forEach(x=>x.remove());
+    if(t!=="start"&&t!=="meer"&&document.querySelector(`#menu .groep[data-tab="${t}"] .pill`)) b.insertAdjacentHTML("beforeend",'<span class="tstip" aria-hidden="true"></span>');
+  });
+  document.body.classList.add("met-tabs");
+  let t=(location.hash||"").slice(1);
+  if(!beschikbaar.includes(t)) t=beschikbaar[0];
+  kiesTab(t,false);
+}
+function kiesTab(t,bewaar){
+  document.querySelectorAll("#menu [data-tab]").forEach(el=>el.classList.toggle("tab-uit",el.dataset.tab!==t));
+  document.querySelectorAll("#tabbalk button").forEach(b=>{ if(b.dataset.naar===t) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
+  if(bewaar){ history.replaceState(null,"",t==="start"?location.pathname+location.search:"#"+t); scrollTo(0,0); }
+}
+$("tabbalk").addEventListener("click",e=>{ const b=e.target.closest("button[data-naar]"); if(b) kiesTab(b.dataset.naar,true); });
+document.addEventListener("btc-menu",()=>opbouw());
+document.querySelector(".week-inst").addEventListener("click",e=>{ if(matchMedia("(max-width:1023px)").matches){ e.preventDefault(); kiesTab("meer",true); } });
 // Inklapbare kaarten op pc en gsm (MyBTC, Clubkalender, Instellingen, app, Beheer, Bekijk als). Toestand per toestel.
 (function(){
   // Standaard dicht: Beheer, Bekijk als en de drie onderdelen binnen Instellingen. Daarna onthoudt elk toestel de keuze per kaart.

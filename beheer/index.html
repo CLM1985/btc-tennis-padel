@@ -286,7 +286,7 @@ details.tabel > summary{font-size:13px;color:var(--accent);font-weight:600;curso
 
     <div id="v-zicht" class="card" hidden>
       <h2>Zichtbaarheid per rol</h2>
-      <p class="msg">Vink per rol aan welke menu's en tabbladen zichtbaar zijn. Dit <b>verbergt enkel</b>: wat een rol niet mag gebruiken, kan je hier niet openzetten (–). Iedereen is minstens <i>Lid</i>; wie meerdere rollen heeft, ziet alles wat bij een van zijn rollen aanstaat. <b>Vrijgegeven</b> uit = enkel beheerders zien het hoofdmenu (ook in "Bekijk de app als…", om te testen). Wijzigingen gelden meteen en staan in het logboek. Controleer het resultaat met "Bekijk de app als…" op de startpagina.</p>
+      <p class="msg">Vink per rol aan welke menu's en tabbladen zichtbaar zijn. Dit <b>verbergt enkel</b>: wat een rol niet mag gebruiken, kan je hier niet openzetten (–). Iedereen is minstens <i>Lid</i>; wie meerdere rollen heeft, ziet alles wat bij een van zijn rollen aanstaat. <b>Vrijgegeven</b> uit = enkel beheerders zien dat menu of tabblad (ook in "Bekijk de app als…", om te testen). Dat kan nu ook per submenu, zodat je één tabblad apart vrijgeeft. De datum is de dag van vrijgave: de eerste 14 dagen staat er "Nieuw" bij op de startpagina. Wijzigingen gelden meteen en staan in het logboek. Controleer het resultaat met "Bekijk de app als…" op de startpagina.</p>
       <p id="zmsg" class="msg" role="status"></p>
       <div class="ztbl" id="ztabel"><p class="msg">Laden…</p></div>
     </div>
@@ -478,7 +478,8 @@ function tekenZicht() {
     const kids = isSub ? [] : subs(m.sleutel), open = !!ZOPEN[m.sleutel];
     const naam = isSub ? `<span class="z-sub">${esc(m.naam)}</span>`
       : (kids.length ? `<button type="button" class="z-open" data-open="${esc(m.sleutel)}" aria-expanded="${open}">${open ? "▾" : "▸"} ${esc(m.naam)} <span class="msg">(${kids.length})</span></button>` : `<b>${esc(m.naam)}</b>`);
-    const vrij = isSub ? `<td></td>` : `<td>${m.vast ? `<span class="msg">altijd</span>` : `<label class="z-vrij"><input type="checkbox" data-vrij="${esc(m.sleutel)}" ${m.vrijgegeven ? "checked" : ""} aria-label="${esc(m.naam)} vrijgegeven"></label>`}</td>`;
+    const sinds = m.vrijgegeven && m.vrijgegeven_op ? `<span class="msg z-sinds">${new Date(m.vrijgegeven_op).toLocaleDateString("nl-BE", { day: "numeric", month: "numeric" })}</span>` : "";
+    const vrij = `<td>${m.vast ? `<span class="msg">altijd</span>` : `<label class="z-vrij"><input type="checkbox" data-vrij="${esc(m.sleutel)}" ${m.vrijgegeven ? "checked" : ""} aria-label="${esc(m.naam)} vrijgegeven"> ${sinds}</label>`}</td>`;
     return `<tr class="${isSub ? "z-rsub" : "z-rhoofd"}"><th scope="row">${naam}</th>${vrij}${Z.rollen.map(r => cel(m, r, isSub && ouder && !ouder.vast && !ouder.aan.includes(r))).join("")}</tr>`
       + (open ? kids.map(k => rij(k, true, m)).join("") : "");
   };
@@ -498,7 +499,7 @@ $("ztabel").addEventListener("change", async e => {
     const r = await rpc("club_beheer_zichtbaarheid_zet", { p_token: token, p_sleutel: sleutel, p_rol: rol, p_aan: aan });
     if (r.fout) throw new Error(r.fout);
     const m = Z.menu.find(x => x.sleutel === sleutel);
-    if (rol === null) m.vrijgegeven = aan; else m.aan = aan ? [...new Set([...m.aan, rol])] : m.aan.filter(x => x !== rol);
+    if (rol === null) { m.vrijgegeven = aan; if (aan) m.vrijgegeven_op = new Date().toISOString(); } else m.aan = aan ? [...new Set([...m.aan, rol])] : m.aan.filter(x => x !== rol);
     $("zmsg").textContent = rol === null ? `${m.naam}: ${aan ? "vrijgegeven" : "enkel nog zichtbaar voor beheerders"}.`
       : `${m.naam}: ${aan ? "zichtbaar" : "verborgen"} voor ${ZROL[rol].replace("\u00AD","").toLowerCase()}.`;
     try { sessionStorage.removeItem("btc-menu"); } catch (er) {}

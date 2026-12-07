@@ -211,6 +211,7 @@ a.lk b{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
   body.aangemeld.met-tabs .groep a.lk>span,body.aangemeld.met-tabs .cw-links a.lk>span{font-size:15px}
   body.aangemeld.met-tabs #clubwerking{background:none;border:0;border-radius:0;padding:0;gap:14px}
   body.aangemeld.met-tabs #clubwerking .kl-knop{display:none}
+  body.aangemeld.met-tabs #uitgelicht{margin-bottom:24px}
   body.aangemeld.met-tabs #clubwerking .kl-kop{padding-right:0}
   body.aangemeld.met-tabs .kol-midden a.lk{background:var(--surface)}
   body.aangemeld.met-tabs .kol-rechts,body.aangemeld.met-tabs .kol-rboven{display:block}
@@ -292,7 +293,7 @@ dialog.rl::backdrop{background:rgba(21,43,70,.45)}
   </nav>
   </div>
   <div id="menu" hidden style="display:contents">
-  <section class="uitgelicht" id="uitgelicht" hidden aria-labelledby="uitTitel" data-tab="start">
+  <section class="uitgelicht" id="uitgelicht" hidden aria-labelledby="uitTitel" data-tab="start competitie">
     <div class="uit-tekst"><p class="uit-eyebrow"><span class="stip" aria-hidden="true"></span>Nu open</p><h2 id="uitTitel">Inschrijving interclub</h2><p id="uitUitleg"></p></div>
     <a class="uit-knop" id="uitKnop" href="interclub/#inschrijven">Schrijf je ploeg in</a>
   </section>
@@ -544,7 +545,7 @@ function tabsBouw(){
   kiesTab(t,false);
 }
 function kiesTab(t,bewaar){
-  document.querySelectorAll("#menu [data-tab]").forEach(el=>el.classList.toggle("tab-uit",el.dataset.tab!==t));
+  document.querySelectorAll("#menu [data-tab]").forEach(el=>el.classList.toggle("tab-uit",!el.dataset.tab.split(" ").includes(t)));
   document.querySelectorAll("#tabbalk button").forEach(b=>{ if(b.dataset.naar===t) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
   if(bewaar){ history.replaceState(null,"",t==="start"?location.pathname+location.search:"#"+t); scrollTo(0,0); }
 }

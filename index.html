@@ -261,7 +261,7 @@ dialog.rl::backdrop{background:rgba(21,43,70,.45)}
 .rl-inhoud{margin:0;border:0;border-radius:0;padding:16px 24px;overflow:auto;flex:1 1 auto}
 .rl-inhoud:empty{display:none}
 .rl-inhoud>.inst-deel{border-top:0;padding-top:0;align-content:start}
-.rl-inhoud #app .kop,.rl-inhoud #appLater,.rl-inhoud #meldUitleg,.rl-inhoud #agenda>.inst-uitleg:first-of-type{display:none!important}
+.rl-inhoud #app .kop,.rl-inhoud #appLater,.rl-inhoud #meldUitleg,.rl-inhoud #agenda>.inst-uitleg:nth-of-type(2){display:none!important}
 #rlLater{background:none;border:0;padding:8px 0;font:600 15px "Montserrat",system-ui,sans-serif;color:var(--muted);text-decoration:underline;cursor:pointer}
 #rlLater:hover{color:var(--title2)}
 .rl-voet .doe{margin-left:auto}
@@ -278,7 +278,7 @@ dialog.rl::backdrop{background:rgba(21,43,70,.45)}
 <main><div class="wrap">
   <section class="login" id="login" hidden aria-labelledby="loginTitel">
     <h2 id="loginTitel">Aanmelden</h2>
-    <p>Eén aanmelding voor alle clubpagina's: ladder, tornooien, opstellingsplanner en klassementsimulator. Gebruik je persoonlijke code (6 tekens).</p>
+    <p>Eén aanmelding voor de padelwerking van BTC. Gebruik je persoonlijke code (6 tekens).</p>
     <label for="lzoek">Je naam<input id="lzoek" autocomplete="off" placeholder="Typ minstens 3 letters"></label>
     <div class="hits" id="lhits" role="group" aria-label="Gevonden leden"></div>
     <label for="lcode">Persoonlijke code<input id="lcode" autocomplete="one-time-code" maxlength="6" placeholder="6 tekens" style="text-transform:uppercase"></label>
@@ -405,7 +405,7 @@ dialog.rl::backdrop{background:rgba(21,43,70,.45)}
     </div>
     <div class="inst-deel" id="instRondleiding">
       <p class="inst-titel">Rondleiding</p>
-      <p class="inst-uitleg">De vier korte stappen van bij je eerste aanmelding: app, meldingen, agenda en MyBTC.</p>
+      <p class="inst-uitleg">Overloop opnieuw de korte stappen van bij je eerste aanmelding om de app klaar te zetten.</p>
       <div class="knoppen"><button class="later" type="button" id="rlOpnieuw">Rondleiding opnieuw doorlopen</button></div>
     </div>
     <div class="inst-deel" id="instThema">
@@ -725,8 +725,8 @@ $("meldTest").addEventListener("click",async()=>{
 // blokken uit Profiel worden tijdelijk in het venster gezet, zodat alles één keer bestaat. Voortgang per lid in club.onboarding.
 const RL_STAPPEN={
   app:{blok:"app",menu:"instellingen.app",titel:"Zet BTC Padel op je beginscherm",intro:"Dan open je de club met één tik, zonder adresbalk, net als een gewone app."},
-  meldingen:{blok:"meld",menu:"instellingen.meldingen",titel:"Meldingen aanzetten",intro:"Zo weet je meteen wanneer er iets voor jou gebeurt: een les ingepland, een plaats vrijgekomen of een uitslag ingevoerd."},
-  agenda:{blok:"agenda",menu:"instellingen.agenda",titel:"Koppel je agenda",intro:"Je interclub, lessen en ladderwedstrijden komen vanzelf in je eigen agenda (Apple, Google of Outlook). Wijzigingen komen automatisch mee."},
+  meldingen:{blok:"meld",menu:"instellingen.meldingen",titel:"Meldingen aanzetten",intro:"Zo weet je meteen wanneer er iets voor jou gebeurt, bijvoorbeeld bij je interclubploeg. In de toekomst komen daar ook lessen en ladderwedstrijden bij."},
+  agenda:{blok:"agenda",menu:"instellingen.agenda",titel:"Koppel je agenda",intro:"Je interclubwedstrijden komen vanzelf in je eigen agenda (Apple, Google of Outlook), en in de toekomst ook je lessen en ladderwedstrijden. Wijzigingen komen automatisch mee."},
   mybtc:{blok:"instDagen",menu:"instellingen.mybtc",titel:"Jouw overzicht MyBTC",intro:"Op Start zie je wat er voor jou op de planning staat. Hoe ver wil je vooruitkijken?"}
 };
 let RL=null;
@@ -735,7 +735,7 @@ function rlBeschikbaar(){
   return Object.keys(RL_STAPPEN).filter(k=>{
     const s=RL_STAPPEN[k]; if(!z(s.menu)) return false;
     if(k==="app") return !$("app").hidden;
-    if(k==="meldingen") return MELD.kan||(MELD.ios&&!MELD.app);
+    if(k==="meldingen") return MELD.kan&&!(MELD.ios&&!MELD.app);   // iPhone in Safari: komt terug in de app
     if(k==="mybtc") return z("mybtc")&&!$("instDagen").hidden;
     return !$(s.blok).hidden;
   });
@@ -747,7 +747,7 @@ async function rondleidingCheck(tok){
   if(r.toon){ rondleidingStart(rlBeschikbaar(),true); return; }
   // iPhone: wie in de browser begon, krijgt in de app nog één keer de stap Meldingen
   const st=r.stappen||{}, vlag="btc-rl-meld-app";
-  if(MELD.ios&&MELD.app&&MELD.kan&&st.meldingen&&st.meldingen!=="gedaan"&&Notification.permission==="default"&&!lees(vlag)){
+  if(MELD.ios&&MELD.app&&MELD.kan&&r.status&&r.status!=="bestaand"&&st.meldingen!=="gedaan"&&Notification.permission==="default"&&!lees(vlag)){
     zet(vlag,"1"); rondleidingStart(["meldingen"],false);
   }
 }

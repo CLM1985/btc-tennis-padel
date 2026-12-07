@@ -215,7 +215,8 @@ a.lk b{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
   body.aangemeld.met-tabs #instellingen>.inst-deel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 20px;align-content:start;gap:10px;margin:0}
   body.aangemeld.met-tabs #instellingen .inst-titel,body.aangemeld.met-tabs #instellingen #appTitel{font-size:16px;font-weight:700;color:var(--fg)}
   body.aangemeld.met-tabs #instDagen{order:1}
-  body.aangemeld.met-tabs #instellingen>.inst-deel:last-child{order:2}
+  body.aangemeld.met-tabs #instThema{order:2}
+  body.aangemeld.met-tabs #instRondleiding{order:7}
   body.aangemeld.met-tabs #agenda{order:3}
   body.aangemeld.met-tabs #meld{order:4}
   body.aangemeld.met-tabs #app{order:5}
@@ -234,6 +235,31 @@ a.lk b{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
 .pn-alles{margin-top:4px;border:0;border-top:1px solid var(--line);background:none;text-align:left;padding:10px 12px 6px;font:600 13px "Montserrat",system-ui,sans-serif;color:var(--accent);cursor:pointer;border-radius:0 0 8px 8px}
 .pn-alles:hover,.pn-alles:focus-visible{text-decoration:underline;outline:none}
 .tabbalk button[aria-expanded="true"]{color:var(--fg);background:color-mix(in srgb,var(--fg) 8%,transparent)}
+/* Rondleiding bij de eerste aanmelding: één stap per scherm, met Later en Volgende */
+dialog.rl{border:0;padding:0;border-radius:16px;width:min(560px,calc(100vw - 32px));max-height:calc(100dvh - 48px);background:var(--surface);color:var(--fg);
+  box-shadow:0 24px 60px rgba(21,43,70,.25);display:none;flex-direction:column;overflow:hidden}
+dialog.rl[open]{display:flex}
+dialog.rl::backdrop{background:rgba(21,43,70,.45)}
+.rl-kop{position:relative;padding:22px 24px 6px;background:var(--band)}
+.rl-balk{height:4px;border-radius:2px;background:rgba(21,43,70,.12);margin:0 40px 14px 0;overflow:hidden}
+.rl-balk span{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+.rl-stap{margin:0;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--title2)}
+.rl-kop h2{margin:4px 0 6px;color:var(--fg);font:800 24px/1.15 "League Spartan","Arial Narrow",Arial,sans-serif;letter-spacing:0;text-transform:none}
+.rl-intro{margin:0 0 14px;font-size:15px}
+.rl-sluit{position:absolute;top:12px;right:12px;width:40px;height:40px;border:0;border-radius:10px;background:none;color:var(--muted);font-size:26px;line-height:1;cursor:pointer}
+.rl-sluit:hover{background:rgba(21,43,70,.08);color:var(--fg)}
+.rl-inhoud{margin:0;border:0;border-radius:0;padding:16px 24px;overflow:auto;flex:1 1 auto}
+.rl-inhoud:empty{display:none}
+.rl-inhoud>.inst-deel{border-top:0;padding-top:0;align-content:start}
+.rl-inhoud #app .kop,.rl-inhoud #appLater,.rl-inhoud #meldUitleg,.rl-inhoud #agenda>.inst-uitleg:first-of-type{display:none!important}
+#rlLater{background:none;border:0;padding:8px 0;font:600 15px "Montserrat",system-ui,sans-serif;color:var(--muted);text-decoration:underline;cursor:pointer}
+#rlLater:hover{color:var(--title2)}
+.rl-voet .doe{margin-left:auto}
+.rl-inhoud .kl-knop,.rl-inhoud .inst-titel,.rl-inhoud #appTitel{display:none!important}
+.rl-inhoud .kop img{width:40px;height:40px;border-radius:9px}
+.rl-voet{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 24px 18px;border-top:1px solid var(--line)}
+@media (max-width:560px){dialog.rl{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0}
+  .rl-kop{padding-top:calc(18px + env(safe-area-inset-top,0px))}.rl-voet{padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}}
 .tabbalk .tstip{position:absolute;top:6px;left:calc(50% + 6px);width:9px;height:9px;border-radius:50%;background:#435B28;border:2px solid var(--lime)}
 </style>
 </head>
@@ -367,7 +393,12 @@ a.lk b{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
       </div>
       <p class="err" id="vbFout" role="alert"></p>
     </div>
-    <div class="inst-deel">
+    <div class="inst-deel" id="instRondleiding">
+      <p class="inst-titel">Rondleiding</p>
+      <p class="inst-uitleg">De vier korte stappen van bij je eerste aanmelding: app, meldingen, agenda en MyBTC.</p>
+      <div class="knoppen"><button class="later" type="button" id="rlOpnieuw">Rondleiding opnieuw doorlopen</button></div>
+    </div>
+    <div class="inst-deel" id="instThema">
       <p class="inst-titel" id="themaTitel">Kleurmodus</p>
       <div class="tegels" role="radiogroup" aria-labelledby="themaTitel" id="thema">
       <button type="button" class="tegel" data-thema="licht" role="radio" aria-label="Licht"><span class="ring"><svg class="bal" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="25" fill="#F3F1E9" stroke="#435B28" stroke-width="2"/><path d="M8 13c6 5 6 25 0 30M48 13c-6 5-6 25 0 30" fill="none" stroke="#435B28" stroke-width="2.6" stroke-linecap="round"/></svg></span><span class="tl">Licht</span></button>
@@ -380,6 +411,20 @@ a.lk b{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
   </div>
   <p class="note" id="laden">Laden…</p>
 </div></main>
+<dialog class="rl" id="rondleiding" aria-labelledby="rlTitel">
+  <div class="rl-kop">
+    <div class="rl-balk" aria-hidden="true"><span id="rlVoortgang"></span></div>
+    <p class="rl-stap" id="rlStap"></p>
+    <h2 id="rlTitel"></h2>
+    <p class="rl-intro" id="rlIntro"></p>
+    <button type="button" class="rl-sluit" id="rlSluit" aria-label="Rondleiding sluiten">×</button>
+  </div>
+  <div class="rl-inhoud weergave" id="rlInhoud"></div>
+  <div class="rl-voet">
+    <button type="button" class="later" id="rlLater">Later</button>
+    <button type="button" class="doe" id="rlVolgende">Volgende</button>
+  </div>
+</dialog>
 <div class="tabpaneel" id="tabpaneel" hidden></div>
 <script>window.BTC_START=1;</script>
 <script src="toegang.js"></script>
@@ -423,6 +468,7 @@ async function toonMenu(){
   toonMeld().catch(()=>{});
   toonWeek(tok).catch(()=>{ $("week").hidden=true; });
   opbouw(); laadOpen(tok).then(opbouw);
+  setTimeout(()=>rondleidingCheck(tok),1200);
 }
 // ---- Startpagina volgens de uitrol: omschrijvingen uit de zichtbare onderdelen, labels, banner, knoppenbalk ----
 let IC=null, LADDER=null;
@@ -662,6 +708,96 @@ $("meldTest").addEventListener("click",async()=>{
   const r=await rpc("club_push_test",{p_token:lees("btc-club-token")}).catch(e=>({fout:e.message}));
   $("meldFout").textContent=r.fout?r.fout:""; $("meldStatus").textContent=r.fout?$("meldStatus").textContent:"Testmelding verstuurd. Ze komt binnen enkele seconden binnen.";
 });
+
+// ---- Rondleiding (onboarding, beslissingen CLM 7/12/2026) ----
+// Volgorde App → Meldingen → Agenda → MyBTC (op iPhone werken meldingen enkel in de app). Automatisch bij de
+// eerste aanmelding; wie de clublogin al gebruikte, krijgt ze niet. Elke stap: Later of Volgende. De bestaande
+// blokken uit Profiel worden tijdelijk in het venster gezet, zodat alles één keer bestaat. Voortgang per lid in club.onboarding.
+const RL_STAPPEN={
+  app:{blok:"app",menu:"instellingen.app",titel:"Zet BTC Padel op je beginscherm",intro:"Dan open je de club met één tik, zonder adresbalk, net als een gewone app."},
+  meldingen:{blok:"meld",menu:"instellingen.meldingen",titel:"Meldingen aanzetten",intro:"Zo weet je meteen wanneer er iets voor jou gebeurt: een les ingepland, een plaats vrijgekomen of een uitslag ingevoerd."},
+  agenda:{blok:"agenda",menu:"instellingen.agenda",titel:"Koppel je agenda",intro:"Je interclub, lessen en ladderwedstrijden komen vanzelf in je eigen agenda (Apple, Google of Outlook). Wijzigingen komen automatisch mee."},
+  mybtc:{blok:"instDagen",menu:"instellingen.mybtc",titel:"Jouw overzicht MyBTC",intro:"Op Start zie je wat er voor jou op de planning staat. Hoe ver wil je vooruitkijken?"}
+};
+let RL=null;
+function rlBeschikbaar(){
+  const z=k=>!(window.BTC&&BTC.ziet)||BTC.ziet(k);
+  return Object.keys(RL_STAPPEN).filter(k=>{
+    const s=RL_STAPPEN[k]; if(!z(s.menu)) return false;
+    if(k==="app") return !$("app").hidden;
+    if(k==="meldingen") return MELD.kan||(MELD.ios&&!MELD.app);
+    if(k==="mybtc") return z("mybtc")&&!$("instDagen").hidden;
+    return !$(s.blok).hidden;
+  });
+}
+async function rondleidingCheck(tok){
+  if(!document.body.classList.contains("aangemeld")) return;
+  let r; try{ r=await rpc("club_onboarding",{p_token:tok}); }catch(e){ return; }
+  if(!r||r.fout) return;
+  if(r.toon){ rondleidingStart(rlBeschikbaar(),true); return; }
+  // iPhone: wie in de browser begon, krijgt in de app nog één keer de stap Meldingen
+  const st=r.stappen||{}, vlag="btc-rl-meld-app";
+  if(MELD.ios&&MELD.app&&MELD.kan&&st.meldingen&&st.meldingen!=="gedaan"&&Notification.permission==="default"&&!lees(vlag)){
+    zet(vlag,"1"); rondleidingStart(["meldingen"],false);
+  }
+}
+function rondleidingStart(stappen,welkom){
+  if(!stappen.length) return;
+  RL={stappen,i:welkom?-1:0,welkom,terug:null};
+  rpc("club_onboarding_zet",{p_token:lees("btc-club-token"),p_stap:"start"}).catch(()=>{});
+  rlToon(); const d=$("rondleiding"); if(!d.open){ try{ d.showModal(); }catch(e){ d.setAttribute("open",""); } }
+}
+function rlTerugzetten(){
+  if(!RL||!RL.terug) return;
+  const {el,ouder,na,dicht}=RL.terug; ouder.insertBefore(el,na); el.classList.toggle("dicht",dicht); RL.terug=null;
+}
+function rlToon(){
+  rlTerugzetten();
+  const n=RL.stappen.length, i=RL.i, inh=$("rlInhoud");
+  inh.replaceChildren();
+  $("rlVoortgang").style.width=(i<0?0:i>=n?100:Math.round(i/n*100))+"%";
+  if(i<0){
+    $("rlStap").textContent="Welkom"; $("rlTitel").textContent="Welkom bij BTC Padel";
+    $("rlIntro").textContent=`In ${n} korte stap${n>1?"pen":""} zet je de app klaar voor jou. Elke stap kan je overslaan met "Later".`;
+    $("rlLater").textContent="Later"; $("rlLater").hidden=false; $("rlVolgende").textContent="Starten";
+  } else if(i>=n){
+    $("rlStap").textContent="Klaar"; $("rlTitel").textContent="Je bent klaar";
+    $("rlIntro").textContent="Je kan dit altijd aanpassen bij Profiel, onderaan (gsm) of bovenaan (computer).";
+    $("rlLater").hidden=true; $("rlVolgende").textContent="Naar Start";
+  } else {
+    const k=RL.stappen[i], s=RL_STAPPEN[k], el=$(s.blok);
+    $("rlStap").textContent=`Stap ${i+1} van ${n}`; $("rlTitel").textContent=s.titel; $("rlIntro").textContent=s.intro;
+    RL.terug={el,ouder:el.parentNode,na:el.nextSibling,dicht:el.classList.contains("dicht")};
+    el.classList.remove("dicht"); inh.appendChild(el);
+    $("rlLater").textContent="Later"; $("rlLater").hidden=false; $("rlVolgende").textContent=i===n-1?"Afronden":"Volgende";
+  }
+}
+async function rlStatus(k,later){
+  if(later) return "later";
+  if(k==="meldingen"){ const abo=await Promise.race([meldAbo().catch(()=>null),new Promise(r=>setTimeout(()=>r(null),1500))]); return abo?"gedaan":"later"; }
+  if(k==="agenda") return $("agendaAan").hidden?"later":"gedaan";
+  return "gedaan";
+}
+async function rlVerder(later){
+  if(!RL) return;
+  const n=RL.stappen.length, tok=lees("btc-club-token");
+  if(RL.i>=n){ rlSluiten("einde"); kiesTab("start",true); return; }
+  if(RL.i<0&&later){ rlSluiten("stop"); return; }
+  if(RL.i>=0){ const k=RL.stappen[RL.i]; rpc("club_onboarding_zet",{p_token:tok,p_stap:k,p_status:await rlStatus(k,later)}).catch(()=>{}); }
+  RL.i++; rlToon();
+  if(RL.i>=n) rpc("club_onboarding_zet",{p_token:tok,p_stap:"einde"}).catch(()=>{});
+}
+function rlSluiten(waarom){
+  if(!RL) return;
+  if(waarom==="stop"&&RL.i<RL.stappen.length) rpc("club_onboarding_zet",{p_token:lees("btc-club-token"),p_stap:"stop"}).catch(()=>{});
+  rlTerugzetten(); RL=null; const d=$("rondleiding"); if(d.open) d.close();
+}
+$("rlVolgende").addEventListener("click",()=>rlVerder(false));
+$("rlLater").addEventListener("click",()=>rlVerder(true));
+$("rlSluit").addEventListener("click",()=>rlSluiten("stop"));
+$("rondleiding").addEventListener("cancel",e=>{ e.preventDefault(); rlSluiten("stop"); });
+$("appLater").addEventListener("click",()=>{ if(RL&&RL.stappen[RL.i]==="app") setTimeout(()=>rlVerder(true),0); });
+$("rlOpnieuw").addEventListener("click",()=>{ const st=rlBeschikbaar(); if(st.length) rondleidingStart(st,true); });
 
 // App installeren: uitleg tonen zolang de site niet als app geopend is
 (function(){

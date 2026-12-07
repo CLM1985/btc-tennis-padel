@@ -206,7 +206,23 @@ a.lk b{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
   body.aangemeld.met-tabs .kol-midden a.lk{background:var(--surface)}
   body.aangemeld.met-tabs .kol-rechts,body.aangemeld.met-tabs .kol-rboven{display:block}
   body.aangemeld.met-tabs .kol-rboven>section+section{margin-top:18px}
-  body.aangemeld.met-tabs #instellingen{max-width:640px}
+  body.aangemeld.met-tabs header .wrap{max-width:1120px}
+  /* Meer: Instellingen als raster van kaarten (2 kolommen), altijd open */
+  body.aangemeld.met-tabs #instellingen{max-width:none;background:none;border:0;border-radius:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:stretch}
+  body.aangemeld.met-tabs #instellingen>h2{grid-column:1/-1;margin:0}
+  body.aangemeld.met-tabs #instellingen .kl-knop{display:none}
+  body.aangemeld.met-tabs #instellingen .kl-kop{padding-right:0;cursor:default}
+  body.aangemeld.met-tabs #instellingen>.inst-deel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 20px;align-content:start;gap:10px;margin:0}
+  body.aangemeld.met-tabs #instellingen .inst-titel,body.aangemeld.met-tabs #instellingen #appTitel{font-size:16px;font-weight:700;color:var(--fg)}
+  body.aangemeld.met-tabs #instDagen{order:1}
+  body.aangemeld.met-tabs #instellingen>.inst-deel:last-child{order:2}
+  body.aangemeld.met-tabs #agenda{order:3}
+  body.aangemeld.met-tabs #meld{order:4}
+  body.aangemeld.met-tabs #app{order:5}
+  body.aangemeld.met-tabs #vbBlok{order:6}
+  body.aangemeld.met-tabs #vbBlok .vb-keuze{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
+  body.aangemeld.met-tabs #meld>.kl-kop{display:grid;gap:10px}
+  body.aangemeld.met-tabs #instellingen .tegels{justify-content:start;gap:28px}
 }
 .tabpaneel{position:absolute;z-index:30;width:380px;max-width:calc(100vw - 32px);background:var(--surface);border:1px solid var(--line);border-radius:12px;
   box-shadow:0 12px 32px rgba(21,43,70,.16);padding:8px;display:grid;gap:2px}
@@ -515,14 +531,18 @@ document.querySelector(".week-inst").addEventListener("click",e=>{ e.preventDefa
   try{ const oud=JSON.parse(localStorage.getItem("btc-dicht")||"null"); if(Array.isArray(oud)&&!Object.keys(staat).length) ["week","kalender","instellingen","app","beheer","voorbeeld"].forEach(x=>staat[x]=oud.includes(x)); }catch(e){}
   const isDicht=id=>(id in staat)?!!staat[id]:STANDAARD_DICHT.includes(id);
   const pijl='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>';
+  // Pc: Instellingen staat als raster van kaarten, altijd open (geen pijltjes). Gsm: inklappen zoals voorheen.
+  const PC=matchMedia("(min-width:1024px)"), herteken=[];
   document.querySelectorAll("[data-kl]").forEach(k=>{
     const id=k.dataset.kl, kop=k.querySelector(":scope>.kl-kop"); if(!kop) return;
     const titel=(k.querySelector("h2,.inst-titel,b")||kop).textContent.trim();
     const b=document.createElement("button"); b.type="button"; b.className="kl-knop"; b.innerHTML=pijl;
-    const zetStaat=()=>{ const d=isDicht(id); k.classList.toggle("dicht",d); b.setAttribute("aria-expanded",String(!d)); b.setAttribute("aria-label",(d?"Openklappen: ":"Dichtklappen: ")+titel); };
+    const zetStaat=()=>{ const d=(PC.matches&&k.closest("#instellingen"))?false:isDicht(id); k.classList.toggle("dicht",d); b.setAttribute("aria-expanded",String(!d)); b.setAttribute("aria-label",(d?"Openklappen: ":"Dichtklappen: ")+titel); };
     b.addEventListener("click",e=>{ e.stopPropagation(); staat[id]=!isDicht(id); try{localStorage.setItem("btc-kl",JSON.stringify(staat));}catch(e){} zetStaat(); });
-    kop.appendChild(b); zetStaat();
+    kop.appendChild(b); zetStaat(); herteken.push(zetStaat);
   });
+  const opnieuw=()=>herteken.forEach(f=>f());
+  if(PC.addEventListener) PC.addEventListener("change",opnieuw); else if(PC.addListener) PC.addListener(opnieuw);
 })();
 // Bekijk als rol (enkel echte beheerders; de database bepaalt wat elke rol ziet en blokkeert opslaan)
 function toonVoorbeeld(m){

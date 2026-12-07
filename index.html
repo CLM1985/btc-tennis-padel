@@ -408,7 +408,8 @@ function opbouw(){
   const banner=!!IC&&ziet("interclub.voorjaar")&&!$("lkInterclub").hidden;
   $("uitgelicht").hidden=!banner;
   if(banner){
-    const titel=IC.seizoen==="voorjaar"?"Voorjaarsinterclub "+IC.jaar:(IC.seizoen==="najaar"?"Najaarsinterclub ":"Interclub "+(IC.seizoen||"")+" ")+(IC.seizoen==="najaar"?IC.jaar:"");
+    const sz=String(IC.seizoen||"").toLowerCase();
+    const titel=(sz==="voorjaar"?"Voorjaarsinterclub":sz==="najaar"?"Najaarsinterclub":("Interclub "+sz).trim())+(IC.jaar?" "+IC.jaar:"");
     $("uitTitel").textContent=titel.trim();
     $("uitUitleg").textContent=IC.deadline?"Kapiteins schrijven hun ploeg in tot "+lang(IC.deadline)+". Je teamgenoten krijgen meteen een melding.":"Kapiteins kunnen hun ploeg nu inschrijven.";
   }

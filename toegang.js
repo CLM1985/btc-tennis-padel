@@ -223,8 +223,8 @@
     { t: "competitie", n: "Competitie", p: [
       { k: "interclub", o: "interclub", n: "Interclub", u: "interclub/", d: "Kalender, uitslagen en je ploegen",
         subs: [["interclub.voorjaar", "Inschrijven"], ["interclub.kalender", "Kalender"], ["interclub.resultaten", "Uitslagen"], ["interclub.mijn", "Mijn ploegen"], ["interclub.eindronde", "Eindronde"]] },
-      { k: "interclub.planner", o: "ploegen", n: "Opstellingsplanner", u: "opstellingsplanner/", d: "Opstellingen per speeldag voor je eigen ploeg", pg: "opstellingsplanner" },
       { k: "tornooien", n: "Tornooien", u: "tornooien/", d: "Alle interne BTC-padeltornooien" },
+      { k: "interclub.planner", o: "ploegen", n: "Opstellingsplanner", u: "opstellingsplanner/", d: "Opstellingen per speeldag voor je eigen ploeg", pg: "opstellingsplanner" },
       { k: "interclub.simulator", n: "Klassementsimulator", u: "klassementsimulator/", d: "Wat doen je uitslagen met je klassement?" }] },
     { t: "spelen", n: "Spelen", p: [
       { k: "ladder.mijn", n: "Mijn ladder", u: "ladder-inschrijving/app.html", d: "Wedstrijden, agenda en stand", pg: "ladder" },

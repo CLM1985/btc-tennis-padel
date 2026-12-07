@@ -215,7 +215,7 @@
   }
 
   /* Knoppenbalk op elke pagina (7/12/2026), zoals op de startpagina: Start · Competitie · Spelen · Lessen ·
-     Clubwerking · Meer. Pc: in de kopband; een klik op een knop met pagina's opent een paneel om rechtstreeks te
+     Clubwerking · Profiel. Pc: in de kopband; een klik op een knop met pagina's opent een paneel om rechtstreeks te
      navigeren. Gsm: balk onderaan; een tik gaat naar dat tabblad op de startpagina. Een knop verschijnt enkel als er
      voor deze persoon iets achter zit (rol uit club_mij én zichtbaarheid uit club_menu). Verbergt enkel. */
   var GROEPEN = [
@@ -240,14 +240,14 @@
       { k: "commissie.bijdrage", o: "commissie", n: "Interclubbijdrage", u: "interclubbijdrage/", d: "Simulatie per ploeg" },
       { k: "communicatie", o: "communicatie", n: "Posts voor Canva", u: "communicatie/", d: "Interclubdata voor sociale media" },
       { k: "beheer", o: "beheer", n: "Beheer", u: "beheer/", d: "Leden, rollen, zichtbaarheid en gebruik" }] },
-    { t: "meer", n: "Meer" }];
+    { t: "profiel", n: "Profiel" }];
   var ICOON = {
     start: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
     competitie: '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M12 13v4M8 21h8M16 6h3a2 2 0 0 1-2 4M8 6H5a2 2 0 0 0 2 4"/>',
     spelen: '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 2 6 5.5"/>',
     lessen: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/>',
     clubwerking: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18"/>',
-    meer: '<path d="M4 7h16M4 12h16M4 17h16"/>' };
+    profiel: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/>' };
   var ladderOpen = false, knopOnd = null, knopBand = null;
   function knoppen(band, ond) {
     knopOnd = ond; knopBand = band;

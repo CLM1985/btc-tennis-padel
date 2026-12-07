@@ -107,6 +107,16 @@ header .wrap > div:nth-child(2){flex:1;min-width:0}
 .hits{display:grid;gap:4px}
 .hit{text-align:left;font:500 15px "Montserrat",system-ui,sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);cursor:pointer}
 .hit[aria-pressed=true]{border-color:var(--accent);outline:1px solid var(--accent)}
+.lmodus{display:flex;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px}
+.lmodus button{flex:1;font:600 14px "Montserrat",system-ui,sans-serif;border:0;border-radius:999px;padding:8px 6px;background:none;color:var(--muted);cursor:pointer}
+.lmodus button[aria-selected=true]{background:var(--band);color:var(--fg)}
+.lvorm{display:grid;gap:12px;margin:0}
+.login .ok{color:var(--title2);font-weight:600}
+.login .link{background:none;border:0;padding:0;font:600 14px "Montserrat",system-ui,sans-serif;color:var(--title2);text-decoration:underline;cursor:pointer}
+.hp{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
+.acc-vorm{display:grid;gap:8px;margin:0}
+.acc-vorm label{display:grid;gap:4px;font-weight:600;font-size:14px}
+.acc-vorm input{font:400 15px "Montserrat",system-ui,sans-serif;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);width:100%}
 .doe{justify-self:start;font:700 15px "League Spartan","Arial Narrow",Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;background:var(--accent);color:var(--surface);border:0;border-radius:8px;padding:10px 16px;cursor:pointer}
 .doe[disabled]{opacity:.45;cursor:default}
 .app{display:grid;gap:8px}
@@ -288,13 +298,62 @@ dialog.rl::backdrop{background:rgba(21,43,70,.45)}
 <main><div class="wrap">
   <section class="login" id="login" hidden aria-labelledby="loginTitel">
     <h2 id="loginTitel">Aanmelden</h2>
-    <p>Eén aanmelding voor de padelwerking van BTC. Gebruik je persoonlijke code (6 tekens).</p>
-    <label for="lzoek">Je naam<input id="lzoek" autocomplete="off" placeholder="Typ minstens 3 letters"></label>
-    <div class="hits" id="lhits" role="group" aria-label="Gevonden leden"></div>
-    <label for="lcode">Persoonlijke code<input id="lcode" autocomplete="one-time-code" maxlength="6" placeholder="6 tekens" style="text-transform:uppercase"></label>
-    <button class="doe" id="ldoe" type="button" disabled>Aanmelden</button>
-    <p class="err" id="lfout" role="alert"></p>
-    <p>Geen code? Vraag ze aan de padelcommissie.</p>
+    <p id="loginIntro">Eén aanmelding voor de padelwerking van BTC.</p>
+    <!-- De keuze verschijnt pas als de server registreren kent (script 01_Governance_Clublogin_registratie.sql). Tot dan: enkel code. -->
+    <div class="lmodus" id="lmodus" role="tablist" aria-label="Manier van aanmelden" hidden>
+      <button type="button" role="tab" data-m="ww" aria-selected="true">Aanmelden</button>
+      <button type="button" role="tab" data-m="reg" aria-selected="false">Eerste keer</button>
+      <button type="button" role="tab" data-m="code" aria-selected="false">Met code</button>
+    </div>
+    <div class="lvorm" id="mCode">
+      <label for="lzoek">Je naam<input id="lzoek" autocomplete="off" placeholder="Typ minstens 3 letters"></label>
+      <div class="hits" id="lhits" role="group" aria-label="Gevonden leden"></div>
+      <label for="lcode">Persoonlijke code<input id="lcode" autocomplete="one-time-code" maxlength="6" placeholder="6 tekens" style="text-transform:uppercase"></label>
+      <button class="doe" id="ldoe" type="button" disabled>Aanmelden</button>
+      <p class="err" id="lfout" role="alert"></p>
+      <p id="codeUitleg">Geen code? Vraag ze aan de padelcommissie.</p>
+    </div>
+    <form class="lvorm" id="mWw" hidden novalidate>
+      <label for="wMail">E-mailadres<input id="wMail" type="email" autocomplete="username" required></label>
+      <label for="wWw">Wachtwoord<input id="wWw" type="password" autocomplete="current-password" required></label>
+      <button class="doe" type="submit">Aanmelden</button>
+      <div class="hits" id="wKies" hidden role="group" aria-label="Kies wie je bent"></div>
+      <p class="err" id="wFout" role="alert"></p>
+      <p>Voor het eerst hier? Kies <b>Eerste keer</b>. Wachtwoord vergeten? Vraag een nieuwe link aan de padelcommissie.</p>
+    </form>
+    <form class="lvorm" id="mReg" hidden novalidate>
+      <div class="lvorm" id="rStap1">
+        <p>Enkel voor leden van BTC Wemmel. Typ je naam zoals bij Tennis Vlaanderen.</p>
+        <label for="rNaam">Voornaam en familienaam<input id="rNaam" autocomplete="name" required></label>
+        <label class="hp" aria-hidden="true">Website<input id="rWeb" tabindex="-1" autocomplete="off"></label>
+        <button class="doe" type="button" id="rZoek">Verder</button>
+      </div>
+      <div class="lvorm" id="rStap2" hidden>
+        <p class="rwie">Welkom, <b id="rWie"></b>. <button type="button" class="link" id="rTerug">Niet jij?</button></p>
+        <label for="rGb" id="rGbL" hidden>Er zijn meerdere leden met deze naam. Wat is je geboortejaar?<input id="rGb" inputmode="numeric" maxlength="4" placeholder="bv. 1985"></label>
+        <label for="rMail">E-mailadres<input id="rMail" type="email" autocomplete="email" required></label>
+        <label for="rWw">Kies een wachtwoord<input id="rWw" type="password" autocomplete="new-password" minlength="10" required placeholder="Minstens 10 tekens"></label>
+        <label for="rWw2">Herhaal het wachtwoord<input id="rWw2" type="password" autocomplete="new-password" required></label>
+        <button class="doe" type="submit">Account maken</button>
+      </div>
+      <div class="lvorm" id="rGebruik" hidden>
+        <p>Voor <b id="rGebruikWie"></b> bestaat al een account. Ben jij dit en heb je zelf geen account gemaakt? Laat je e-mailadres na; de padelcommissie neemt contact op.</p>
+        <label for="mMail">E-mailadres<input id="mMail" type="email" autocomplete="email"></label>
+        <label for="mTekst">Bericht (niet verplicht)<input id="mTekst" maxlength="500"></label>
+        <button class="doe" type="button" id="mStuur">Melden</button>
+        <p>Heb je wel al een account? Kies <b>Aanmelden</b>.</p>
+      </div>
+      <p class="err" id="rFout" role="alert"></p>
+      <p class="ok" id="rOk" role="status" hidden></p>
+    </form>
+    <form class="lvorm" id="mReset" hidden novalidate>
+      <p id="resetWie"></p>
+      <label for="sMail" id="sMailL">E-mailadres<input id="sMail" type="email" autocomplete="email"></label>
+      <label for="sWw">Nieuw wachtwoord<input id="sWw" type="password" autocomplete="new-password" minlength="10" required placeholder="Minstens 10 tekens"></label>
+      <label for="sWw2">Herhaal het wachtwoord<input id="sWw2" type="password" autocomplete="new-password" required></label>
+      <button class="doe" type="submit">Wachtwoord opslaan</button>
+      <p class="err" id="sFout" role="alert"></p>
+    </form>
   </section>
   <div id="publiek" hidden style="display:contents">
   <h2>Voor iedereen</h2>
@@ -429,6 +488,18 @@ dialog.rl::backdrop{background:rgba(21,43,70,.45)}
       </div>
       <p class="err" id="vbFout" role="alert"></p>
     </div>
+    <div class="inst-deel" id="acc" hidden data-kl="inst-acc">
+      <p class="inst-titel kl-kop">Aanmelden met wachtwoord</p>
+      <p class="inst-uitleg" id="accStatus"></p>
+      <form class="acc-vorm" id="accVorm" novalidate>
+        <label for="accMail">E-mailadres<input id="accMail" type="email" autocomplete="email"></label>
+        <label for="accOud" id="accOudL" hidden>Huidig wachtwoord<input id="accOud" type="password" autocomplete="current-password"></label>
+        <label for="accWw"><span id="accWwT">Wachtwoord</span><input id="accWw" type="password" autocomplete="new-password" minlength="10" placeholder="Minstens 10 tekens"></label>
+        <label for="accWw2">Herhaal het wachtwoord<input id="accWw2" type="password" autocomplete="new-password"></label>
+        <div class="knoppen"><button class="doe" type="submit" id="accKnop">Wachtwoord instellen</button></div>
+        <p class="err" id="accFout" role="alert"></p>
+      </form>
+    </div>
     <div class="inst-deel" id="instRondleiding">
       <p class="inst-titel">Rondleiding</p>
       <p class="inst-uitleg">Overloop opnieuw de korte stappen van bij je eerste aanmelding om de app klaar te zetten.</p>
@@ -480,12 +551,12 @@ function terug(){
   const t=new URLSearchParams(location.search).get("terug")||"";
   return /^(ladder-inschrijving|tornooien|lessen|interclub|opstellingsplanner|klassementsimulator|beheer|spelerszoeker|whatsapp)\/([a-z-]+\.html)?(#[A-Za-z0-9-]*)?$/.test(t)?t:null;
 }
-function toonLogin(){ document.body.classList.remove("aangemeld","met-tabs"); $("vbBlok").hidden=true; $("instDagen").hidden=true; $("agenda").hidden=true; $("meld").hidden=true; $("login").hidden=false; $("publiek").hidden=true; $("menu").hidden=true; $("wie").hidden=true; $("laden").hidden=true;
+function toonLogin(){ document.body.classList.remove("aangemeld","met-tabs"); $("vbBlok").hidden=true; $("instDagen").hidden=true; $("agenda").hidden=true; $("meld").hidden=true; $("acc").hidden=true; $("login").hidden=false; toonLoginModus(); $("publiek").hidden=true; $("menu").hidden=true; $("wie").hidden=true; $("laden").hidden=true;
   // Publieke laddertegel enkel tonen zolang de ladderinschrijving open is
   rpc("ladder_config",{}).then(c=>{ $("publiek").hidden=!(c&&c.inschrijving_open)||document.body.classList.contains("aangemeld"); }).catch(()=>{});
 }
 async function toonMenu(){
-  const tok=lees("btc-club-token"); if(!tok){toonLogin();return;}
+  const tok=lees("btc-club-token"); if(!tok||new URLSearchParams(location.search).get("wachtwoord")){toonLogin();return;}
   let m; try{ m=await rpc("club_mij",{p_token:tok}); }catch(e){ $("laden").textContent="De server antwoordt niet. Probeer later opnieuw."; return; }
   if(m.fout){ zet("btc-club-token",null); zet("ladder_token",null); toonLogin(); return; }
   const t=terug(); if(t){ location.replace(t); return; }
@@ -499,7 +570,7 @@ async function toonMenu(){
   $("lkIcOv").hidden=!o.interclub_beheer;
   $("lkBeheer").hidden=$("lkBeheerZicht").hidden=$("lkBeheerGebruik").hidden=!o.beheer;
   $("lkLesgeven").hidden=!o.trainer; $("lkOpvolgen").hidden=!o.hoofdcoach;
-  $("login").hidden=true; $("publiek").hidden=true; $("menu").hidden=false; $("laden").hidden=true; $("instDagen").hidden=false; $("meld").hidden=false; $("agenda").hidden=false; toonAgenda("status").catch(()=>{ $("agenda").hidden=true; });
+  $("login").hidden=true; $("publiek").hidden=true; $("menu").hidden=false; $("laden").hidden=true; $("instDagen").hidden=false; $("meld").hidden=false; $("agenda").hidden=false; toonAgenda("status").catch(()=>{ $("agenda").hidden=true; }); toonAccount();
   toonMeld().catch(()=>{});
   toonWeek(tok).catch(()=>{ $("week").hidden=true; });
   opbouw(); laadOpen(tok).then(opbouw);
@@ -611,7 +682,7 @@ document.querySelector(".week-inst").addEventListener("click",e=>{ e.preventDefa
 // Inklapbare kaarten op pc en gsm (MyBTC, Clubkalender, Instellingen, app, Beheer, Bekijk als). Toestand per toestel.
 (function(){
   // Standaard dicht: Beheer, Bekijk als en de drie onderdelen binnen Instellingen. Daarna onthoudt elk toestel de keuze per kaart.
-  const STANDAARD_DICHT=["beheer","voorbeeld","inst-dagen","inst-agenda","inst-meld","inst-app"];
+  const STANDAARD_DICHT=["beheer","voorbeeld","inst-dagen","inst-agenda","inst-acc","inst-meld","inst-app"];
   let staat={}; try{ staat=JSON.parse(localStorage.getItem("btc-kl")||"null")||{}; }catch(e){ staat={}; }
   try{ const oud=JSON.parse(localStorage.getItem("btc-dicht")||"null"); if(Array.isArray(oud)&&!Object.keys(staat).length) ["week","kalender","instellingen","app","beheer","voorbeeld"].forEach(x=>staat[x]=oud.includes(x)); }catch(e){}
   const isDicht=id=>(id in staat)?!!staat[id]:STANDAARD_DICHT.includes(id);
@@ -888,6 +959,130 @@ async function doeLogin(){
 }
 $("ldoe").addEventListener("click",doeLogin);
 $("lcode").addEventListener("keydown",e=>{if(e.key==="Enter"&&keuze)doeLogin();});
+
+// ---------- Aanmelden met e-mail + wachtwoord, registreren op naam, wachtwoordlink ----------
+// De keuze verschijnt pas als de server de functies kent; anders blijft enkel de code-login zichtbaar.
+let WW=null;   // null = nog niet nagekeken
+async function wwBeschikbaar(){
+  if(WW!==null) return WW;
+  try{ const r=await fetch(API+"club_wachtwoord_link_info",{method:"POST",cache:"no-store",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify({p_link:""})}); WW=r.ok; }
+  catch(e){ WW=false; }
+  return WW;
+}
+const LINK=new URLSearchParams(location.search).get("wachtwoord");
+const VIA_QR=new URLSearchParams(location.search).has("welkom");
+function kiesModus(m){
+  $("lmodus").querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.m===m)));
+  $("mWw").hidden=m!=="ww"; $("mCode").hidden=m!=="code"; $("mReg").hidden=m!=="reg"; $("mReset").hidden=m!=="reset";
+  $("lmodus").hidden=m==="reset"||!WW;
+  ["wFout","rFout","sFout","lfout"].forEach(i=>$(i).textContent="");
+  try{ if(m==="ww"||m==="code") localStorage.setItem("btc-login-modus",m); }catch(e){}
+}
+async function toonLoginModus(){
+  if(!(await wwBeschikbaar())){ kiesModus("code"); $("lmodus").hidden=true; return; }
+  $("codeUitleg").textContent="De code blijft werken. Je kunt ook een wachtwoord instellen bij Profiel.";
+  if(LINK){
+    $("loginTitel").textContent="Wachtwoord kiezen"; kiesModus("reset");
+    const r=await rpc("club_wachtwoord_link_info",{p_link:LINK}).catch(e=>({fout:e.message}));
+    if(r.fout){ $("resetWie").textContent="Deze link is ongeldig, al gebruikt of verlopen. Vraag een nieuwe link aan de padelcommissie."; $("mReset").querySelectorAll("label,button").forEach(x=>x.hidden=true); return; }
+    $("resetWie").innerHTML=`Kies een wachtwoord voor <b>${esc(r.naam)}</b>. Daarna meld je aan met je e-mailadres en dit wachtwoord.`;
+    $("sMail").placeholder=r.heeft_account?"Leeg laten om je huidige adres te behouden":""; return;
+  }
+  const vorig=lees("btc-login-modus");
+  kiesModus(VIA_QR&&!vorig?"reg":(vorig==="code"?"code":"ww"));
+}
+$("lmodus").addEventListener("click",e=>{const b=e.target.closest("button[data-m]"); if(b) kiesModus(b.dataset.m);});
+async function naAanmelden(token){
+  zet("btc-club-token",token); zet("ladder_token",null); zet("btc-login-modus","ww");
+  if(LINK||VIA_QR) history.replaceState(null,"",location.pathname);
+  document.querySelectorAll(".login input").forEach(i=>i.value="");
+  if(window.BTC&&BTC.bezoek)BTC.bezoek(); if(window.BTC&&BTC.menuVernieuw)BTC.menuVernieuw(); await toonMenu();
+}
+// Aanmelden
+$("mWw").addEventListener("submit",async e=>{
+  e.preventDefault(); $("wFout").textContent=""; $("wKies").hidden=true;
+  if(!$("wMail").value.trim()||!$("wWw").value){ $("wFout").textContent="Vul je e-mailadres en wachtwoord in."; return; }
+  try{ const r=await rpc("club_login_wachtwoord",{p_email:$("wMail").value,p_wachtwoord:$("wWw").value});
+    if(r.fout){ $("wFout").textContent="Aanmelden lukte niet: "+r.fout+"."; return; }
+    if(r.kies){ $("wKies").innerHTML=`<p>Dit e-mailadres hoort bij meerdere leden. Wie ben je?</p>`+r.kies.map(k=>`<button class="hit" type="button" data-s="${esc(k.sleutel)}">${esc(k.naam)}</button>`).join(""); $("wKies").hidden=false; return; }
+    await naAanmelden(r.token);
+  }catch(err){ $("wFout").textContent=err.message||"Aanmelden mislukt."; }
+});
+$("wKies").addEventListener("click",async e=>{
+  const b=e.target.closest("[data-s]"); if(!b) return;
+  const r=await rpc("club_login_kies",{p_sleutel:b.dataset.s}).catch(err=>({fout:err.message}));
+  if(r.fout){ $("wFout").textContent=r.fout; return; }
+  await naAanmelden(r.token);
+});
+// Registreren: stap 1 naam, stap 2 e-mail + wachtwoord (+ geboortejaar bij dubbele naam)
+let REG=null;
+function regStap(n){ $("rStap1").hidden=n!==1; $("rStap2").hidden=n!==2; $("rGebruik").hidden=n!==3; $("rFout").textContent=""; $("rOk").hidden=true; }
+async function regZoek(){
+  $("rFout").textContent="";
+  const naam=$("rNaam").value.trim();
+  if(naam.split(/\s+/).length<2){ $("rFout").textContent="Vul je voornaam en familienaam in."; return; }
+  const r=await rpc("club_registratie_zoek",{p_naam:naam,p_website:$("rWeb").value}).catch(err=>({fout:err.message}));
+  if(r.fout){ $("rFout").textContent=r.fout.charAt(0).toUpperCase()+r.fout.slice(1)+"."; return; }
+  if(r.status==="niet_gevonden"){ $("rFout").textContent="We vinden geen lid met deze naam. Typ je naam zoals bij Tennis Vlaanderen (bv. met tussenvoegsel of dubbele familienaam). Lukt het niet, vraag hulp aan de padelcommissie."; return; }
+  REG=r;
+  if(r.status==="in_gebruik"){ $("rGebruikWie").textContent=r.naam; regStap(3); return; }
+  $("rWie").textContent=r.naam; $("rGbL").hidden=r.status!=="dubbel"; regStap(2); $("rMail").focus();
+}
+$("rZoek").addEventListener("click",regZoek);
+$("rNaam").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); regZoek(); } });
+$("rTerug").addEventListener("click",()=>{ REG=null; regStap(1); $("rNaam").focus(); });
+$("mReg").addEventListener("submit",async e=>{
+  e.preventDefault(); if(!REG||$("rStap2").hidden) return; $("rFout").textContent="";
+  if(REG.status==="dubbel"&&!/^\d{4}$/.test($("rGb").value.trim())){ $("rFout").textContent="Vul je geboortejaar in (4 cijfers)."; return; }
+  if(!$("rMail").value.trim()){ $("rFout").textContent="Vul je e-mailadres in."; return; }
+  if($("rWw").value.length<10){ $("rFout").textContent="Het wachtwoord moet minstens 10 tekens hebben."; return; }
+  if($("rWw").value!==$("rWw2").value){ $("rFout").textContent="De twee wachtwoorden zijn niet gelijk."; return; }
+  const r=await rpc("club_registreer",{p_sleutel:REG.sleutel,p_email:$("rMail").value,p_wachtwoord:$("rWw").value,
+    p_geboortejaar:REG.status==="dubbel"?+$("rGb").value.trim():null,p_website:$("rWeb").value}).catch(err=>({fout:err.message}));
+  if(r.fout){ $("rFout").textContent=r.fout.charAt(0).toUpperCase()+r.fout.slice(1)+"."; return; }
+  if(r.status==="actief"){ await naAanmelden(r.token); return; }
+  if(r.status==="in_gebruik"){ $("rGebruikWie").textContent=REG.naam; regStap(3); return; }
+  regStap(0); $("rOk").textContent="Bedankt. De padelcommissie kijkt je aanvraag na en neemt contact op via het e-mailadres dat je opgaf."; $("rOk").hidden=false;
+});
+$("mStuur").addEventListener("click",async()=>{
+  $("rFout").textContent="";
+  const r=await rpc("club_registratie_melden",{p_sleutel:REG&&REG.sleutel,p_email:$("mMail").value,p_bericht:$("mTekst").value}).catch(err=>({fout:err.message}));
+  if(r.fout){ $("rFout").textContent=r.fout.charAt(0).toUpperCase()+r.fout.slice(1)+"."; return; }
+  regStap(0); $("rOk").textContent="Bedankt. De padelcommissie neemt contact met je op."; $("rOk").hidden=false;
+});
+// Wachtwoordlink
+$("mReset").addEventListener("submit",async e=>{
+  e.preventDefault(); $("sFout").textContent="";
+  if($("sWw").value.length<10){ $("sFout").textContent="Het wachtwoord moet minstens 10 tekens hebben."; return; }
+  if($("sWw").value!==$("sWw2").value){ $("sFout").textContent="De twee wachtwoorden zijn niet gelijk."; return; }
+  const r=await rpc("club_wachtwoord_link_gebruik",{p_link:LINK,p_wachtwoord:$("sWw").value,p_email:$("sMail").value.trim()||null}).catch(err=>({fout:err.message}));
+  if(r.fout){ $("sFout").textContent="Opslaan lukte niet: "+r.fout+"."; return; }
+  await naAanmelden(r.token);
+});
+// Profiel: eigen wachtwoord instellen of wijzigen
+let ACC=null;
+async function toonAccount(){
+  if(!(await wwBeschikbaar())) return;
+  const r=await rpc("club_account",{p_token:lees("btc-club-token"),p_actie:"status"}).catch(()=>null);
+  if(!r||r.fout){ $("acc").hidden=true; return; }
+  ACC=r; $("acc").hidden=false; $("accFout").textContent="";
+  $("accOudL").hidden=!r.heeft_account; $("accMail").value=r.email||"";
+  $("accKnop").textContent=r.heeft_account?"Wachtwoord wijzigen":"Wachtwoord instellen";
+  $("accWwT").textContent=r.heeft_account?"Nieuw wachtwoord":"Wachtwoord";
+  $("accStatus").textContent=r.heeft_account
+    ? `Je meldt aan met ${r.email} en je wachtwoord.`+(r.heeft_code?" Je code blijft ook werken.":"")
+    : "Stel een e-mailadres en wachtwoord in. Daarna meld je daarmee aan; je code blijft werken.";
+}
+$("accVorm").addEventListener("submit",async e=>{
+  e.preventDefault(); $("accFout").textContent="";
+  if($("accWw").value.length<10){ $("accFout").textContent="Het wachtwoord moet minstens 10 tekens hebben."; return; }
+  if($("accWw").value!==$("accWw2").value){ $("accFout").textContent="De twee wachtwoorden zijn niet gelijk."; return; }
+  const r=await rpc("club_account",{p_token:lees("btc-club-token"),p_actie:ACC&&ACC.heeft_account?"wijzig":"instellen",
+    p_email:$("accMail").value.trim()||null,p_wachtwoord:$("accWw").value,p_oud:$("accOud").value||null}).catch(err=>({fout:err.message}));
+  if(r.fout){ $("accFout").textContent=r.fout; return; }
+  ["accWw","accWw2","accOud"].forEach(i=>$(i).value=""); await toonAccount(); $("accStatus").textContent="Opgeslagen. "+$("accStatus").textContent;
+});
+
 document.querySelectorAll("#thema .tegel").forEach(b=>{
   b.setAttribute("aria-checked",String(b.dataset.thema===window.BTCThema.huidig));
   b.addEventListener("click",()=>{ if(b.dataset.thema!==window.BTCThema.huidig) window.BTCThema.zet(b.dataset.thema); });

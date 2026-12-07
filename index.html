@@ -202,7 +202,16 @@ a.lk b{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
   body.aangemeld.met-tabs .ovz-titel{display:none}
   body.aangemeld.met-tabs .groep{display:flex}
   body.aangemeld.met-tabs .groep+.groep{border-top:0;padding-top:0}
-  body.aangemeld.met-tabs .groep .links,body.aangemeld.met-tabs .cw-links{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+  /* Alle tabbladen op pc zoals Profiel: titel als kop, daaronder grote tegels in twee kolommen */
+  body.aangemeld.met-tabs .groep .links,body.aangemeld.met-tabs .cw-links{grid-template-columns:1fr 1fr;gap:18px}
+  body.aangemeld.met-tabs .groep{gap:14px}
+  body.aangemeld.met-tabs .groep>h2{margin:0;color:var(--fg);font:700 20px "League Spartan","Arial Narrow",Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+  body.aangemeld.met-tabs .groep a.lk,body.aangemeld.met-tabs .cw-links a.lk{background:var(--surface);border-radius:12px;padding:20px 22px;min-height:108px;align-content:start;gap:6px}
+  body.aangemeld.met-tabs .groep a.lk b,body.aangemeld.met-tabs .cw-links a.lk b{font-size:17px}
+  body.aangemeld.met-tabs .groep a.lk>span,body.aangemeld.met-tabs .cw-links a.lk>span{font-size:15px}
+  body.aangemeld.met-tabs #clubwerking{background:none;border:0;border-radius:0;padding:0;gap:14px}
+  body.aangemeld.met-tabs #clubwerking .kl-knop{display:none}
+  body.aangemeld.met-tabs #clubwerking .kl-kop{padding-right:0}
   body.aangemeld.met-tabs .kol-midden a.lk{background:var(--surface)}
   body.aangemeld.met-tabs .kol-rechts,body.aangemeld.met-tabs .kol-rboven{display:block}
   body.aangemeld.met-tabs .kol-rboven>section+section{margin-top:18px}
@@ -306,8 +315,8 @@ dialog.rl::backdrop{background:rgba(21,43,70,.45)}
   <h2>Competitie</h2>
   <nav class="links" aria-label="Competitie">
     <a class="lk" href="interclub/" id="lkInterclub" data-menu="interclub" data-subs="interclub.voorjaar:Schrijf je ploeg in|interclub.kalender:Kalender|interclub.resultaten:Uitslagen|interclub.mijn:Mijn ploegen|interclub.eindronde:Eindronde" hidden><b>Interclub</b><span>Kalender, uitslagen en je ploegen</span></a>
-    <a class="lk" href="opstellingsplanner/" id="lkPlanner" data-menu="interclub.planner" hidden><b>Opstellingsplanner</b><span>Opstellingen per speeldag voor je eigen ploeg</span></a>
     <a class="lk" href="tornooien/" data-menu="tornooien"><b>Tornooien</b><span>Alle interne BTC-padeltornooien, met poules en eindtabel</span></a>
+    <a class="lk" href="opstellingsplanner/" id="lkPlanner" data-menu="interclub.planner" hidden><b>Opstellingsplanner</b><span>Opstellingen per speeldag voor je eigen ploeg</span></a>
     <a class="lk" href="klassementsimulator/" data-menu="interclub.simulator"><b>Klassementsimulator</b><span>Wat doen je uitslagen met je klassement?</span></a>
   </nav>
   </div>
@@ -583,7 +592,7 @@ document.querySelector(".week-inst").addEventListener("click",e=>{ e.preventDefa
     const id=k.dataset.kl, kop=k.querySelector(":scope>.kl-kop"); if(!kop) return;
     const titel=(k.querySelector("h2,.inst-titel,b")||kop).textContent.trim();
     const b=document.createElement("button"); b.type="button"; b.className="kl-knop"; b.innerHTML=pijl;
-    const zetStaat=()=>{ const d=(PC.matches&&k.closest("#instellingen"))?false:isDicht(id); k.classList.toggle("dicht",d); b.setAttribute("aria-expanded",String(!d)); b.setAttribute("aria-label",(d?"Openklappen: ":"Dichtklappen: ")+titel); };
+    const zetStaat=()=>{ const d=(PC.matches&&k.closest("#instellingen,#clubwerking"))?false:isDicht(id); k.classList.toggle("dicht",d); b.setAttribute("aria-expanded",String(!d)); b.setAttribute("aria-label",(d?"Openklappen: ":"Dichtklappen: ")+titel); };
     b.addEventListener("click",e=>{ e.stopPropagation(); staat[id]=!isDicht(id); try{localStorage.setItem("btc-kl",JSON.stringify(staat));}catch(e){} zetStaat(); });
     kop.appendChild(b); zetStaat(); herteken.push(zetStaat);
   });

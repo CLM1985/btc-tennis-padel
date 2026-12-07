@@ -208,6 +208,16 @@ a.lk b{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
   body.aangemeld.met-tabs .kol-rboven>section+section{margin-top:18px}
   body.aangemeld.met-tabs #instellingen{max-width:640px}
 }
+.tabpaneel{position:absolute;z-index:30;width:380px;max-width:calc(100vw - 32px);background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  box-shadow:0 12px 32px rgba(21,43,70,.16);padding:8px;display:grid;gap:2px}
+.pn-lk{display:grid;gap:1px;padding:10px 12px;border-radius:8px;color:var(--fg);text-decoration:none}
+.pn-lk b{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:15px}
+.pn-lk span{color:var(--muted);font-size:13px}
+.pn-lk:hover,.pn-lk:focus-visible{background:var(--bg);outline:none}
+.pn-lk:focus-visible{box-shadow:inset 0 0 0 2px var(--accent)}
+.pn-alles{margin-top:4px;border:0;border-top:1px solid var(--line);background:none;text-align:left;padding:10px 12px 6px;font:600 13px "Montserrat",system-ui,sans-serif;color:var(--accent);cursor:pointer;border-radius:0 0 8px 8px}
+.pn-alles:hover,.pn-alles:focus-visible{text-decoration:underline;outline:none}
+.tabbalk button[aria-expanded="true"]{color:var(--fg);background:color-mix(in srgb,var(--fg) 8%,transparent)}
 .tabbalk .tstip{position:absolute;top:6px;left:calc(50% + 6px);width:9px;height:9px;border-radius:50%;background:#435B28;border:2px solid var(--lime)}
 </style>
 </head>
@@ -354,6 +364,7 @@ a.lk b{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
   </div>
   <p class="note" id="laden">Laden…</p>
 </div></main>
+<div class="tabpaneel" id="tabpaneel" hidden></div>
 <script>window.BTC_START=1;</script>
 <script src="toegang.js"></script>
 <script>
@@ -452,6 +463,7 @@ function tabsBouw(){
   const beschikbaar=TABS.filter(tabHeeft);
   document.querySelectorAll("#tabbalk button").forEach(b=>{
     const t=b.dataset.naar; b.hidden=!beschikbaar.includes(t);
+    if(PANEEL[t]){ b.setAttribute("aria-haspopup","true"); if(!b.hasAttribute("aria-expanded")) b.setAttribute("aria-expanded","false"); }
     b.querySelectorAll(".tstip").forEach(x=>x.remove());
     if(t!=="start"&&t!=="meer"&&document.querySelector(`#menu .groep[data-tab="${t}"] .pill`)) b.insertAdjacentHTML("beforeend",'<span class="tstip" aria-hidden="true"></span>');
   });
@@ -465,7 +477,34 @@ function kiesTab(t,bewaar){
   document.querySelectorAll("#tabbalk button").forEach(b=>{ if(b.dataset.naar===t) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
   if(bewaar){ history.replaceState(null,"",t==="start"?location.pathname+location.search:"#"+t); scrollTo(0,0); }
 }
-$("tabbalk").addEventListener("click",e=>{ const b=e.target.closest("button[data-naar]"); if(b) kiesTab(b.dataset.naar,true); });
+// Pc: een klik op Competitie, Spelen, Lessen of Clubwerking opent een paneel met de pagina's van die knop.
+// Start en Meer tonen meteen hun inhoud. Op gsm toont een tik altijd het tegeloverzicht.
+const PANEEL={competitie:"Competitie",spelen:"Spelen",lessen:"Lessen",clubwerking:"Clubwerking"};
+const pc=()=>matchMedia("(min-width:1024px)").matches;
+function paneelLinks(t){
+  const bron=t==="clubwerking"?[$("clubwerking")]:[...document.querySelectorAll(`#menu .groep[data-tab="${t}"]`)].filter(g=>!g.hidden);
+  return bron.flatMap(g=>[...g.querySelectorAll("a.lk")]).filter(a=>!a.hidden&&getComputedStyle(a).display!=="none");
+}
+function paneelDicht(){ $("tabpaneel").hidden=true; document.querySelectorAll("#tabbalk button[aria-expanded]").forEach(b=>b.setAttribute("aria-expanded","false")); }
+function paneelOpen(b){
+  const t=b.dataset.naar, p=$("tabpaneel"), open=!p.hidden&&p.dataset.voor===t;
+  paneelDicht(); if(open) return;
+  const links=paneelLinks(t);
+  p.innerHTML=links.map(a=>{ const sp=a.querySelector(":scope>span");
+      return `<a class="pn-lk" href="${esc(a.getAttribute("href"))}"><b>${a.querySelector("b").innerHTML}</b>${sp?`<span>${esc(sp.textContent)}</span>`:""}</a>`; }).join("")
+    +`<button type="button" class="pn-alles" data-alles="${t}">Alles in ${PANEEL[t]} tonen</button>`;
+  p.dataset.voor=t; p.hidden=false; b.setAttribute("aria-expanded","true");
+  const r=b.getBoundingClientRect(), w=p.offsetWidth;
+  p.style.top=(r.bottom+scrollY+6)+"px";
+  p.style.left=Math.max(16,Math.min(r.left+scrollX+r.width/2-w/2,document.documentElement.clientWidth-w-16))+"px";
+  const eerste=p.querySelector("a,button"); if(eerste) eerste.focus({preventScroll:true});
+}
+$("tabbalk").addEventListener("click",e=>{ const b=e.target.closest("button[data-naar]"); if(!b) return;
+  if(pc()&&PANEEL[b.dataset.naar]){ e.stopPropagation(); paneelOpen(b); } else { paneelDicht(); kiesTab(b.dataset.naar,true); } });
+$("tabpaneel").addEventListener("click",e=>{ const a=e.target.closest("[data-alles]"); if(a){ paneelDicht(); kiesTab(a.dataset.alles,true); } });
+document.addEventListener("click",e=>{ if(!$("tabpaneel").hidden&&!e.target.closest("#tabpaneel")) paneelDicht(); });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&!$("tabpaneel").hidden){ const t=$("tabpaneel").dataset.voor; paneelDicht(); const b=document.querySelector(`#tabbalk button[data-naar="${t}"]`); if(b) b.focus(); } });
+addEventListener("resize",paneelDicht);
 document.addEventListener("btc-menu",()=>opbouw());
 document.querySelector(".week-inst").addEventListener("click",e=>{ e.preventDefault(); kiesTab("meer",true); });
 // Inklapbare kaarten op pc en gsm (MyBTC, Clubkalender, Instellingen, app, Beheer, Bekijk als). Toestand per toestel.

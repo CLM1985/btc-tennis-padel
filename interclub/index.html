@@ -59,6 +59,9 @@ main .wrap{display:flex;flex-direction:column;gap:16px;padding-block:20px 48px}
 .notice[data-kind=err]{border-left-color:var(--err);background:var(--err-soft)}
 .notice[data-kind=ok]{border-left-color:var(--turf)}
 section.step{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.inbegrepen h2{font-size:19px}
+.inbegrepen h3{margin:4px 0 0;font:700 15px/1.2 var(--display)}
+.inbegrepen ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;font-size:15px}
 .step h2{margin:0;font:700 22px/1.1 var(--display);display:flex;gap:10px;align-items:baseline}
 .step h2 .n{font:700 15px/1 var(--display);color:var(--court);border:2px solid var(--court);border-radius:50%;width:26px;height:26px;display:inline-grid;place-items:center;flex:none}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -272,6 +275,7 @@ footer{font-size:13px;color:var(--muted);text-align:center}
   <form id="form" novalidate autocomplete="off">
     <div style="display:flex;flex-direction:column;gap:16px">
       <div id="periodeInfo" class="notice" hidden></div>
+      <section class="step inbegrepen" id="inbegrepen" hidden></section>
 
       <section class="step" id="stapPeriode" hidden>
         <h2><span class="n">0</span>Competitie</h2>
@@ -547,6 +551,7 @@ footer{font-size:13px;color:var(--muted);text-align:center}
     if(p.bedrag_eur != null) info.push("Inschrijvingsgeld: " + euro(p.bedrag_eur) + (p.bedrag_per==="speler" ? " per speler." : " per ploeg."));
     info.push("Spelers zoek je in de ledenlijst " + p.leden_jaar + ".");
     $("periodeInfo").textContent = info.join(" "); $("periodeInfo").hidden = false;
+    toonInbegrepen(p);
     const cats = [], seen = new Set();
     p.reeksen.forEach(r => { const k = catKey(r); if(!seen.has(k)){ seen.add(k); cats.push(r); } });
     const multiComp = new Set(p.reeksen.map(r=>r.competitie)).size > 1;
@@ -558,6 +563,25 @@ footer{font-size:13px;color:var(--muted);text-align:center}
     });
     $("reeksen").textContent = ""; $("fsReeks").hidden = true; $("keuze").hidden = true;
     toonKapitein();
+  }
+  /* Wat het inschrijvingsgeld per ploeg dekt (padelcommissie, 9/12/2026). Enkel bij een bedrag per ploeg. */
+  function toonInbegrepen(p){
+    const box = $("inbegrepen"); box.textContent = "";
+    if(p.bedrag_eur == null || p.bedrag_per === "speler"){ box.hidden = true; return; }
+    const punt = (vet, rest) => el("li",{}, el("b",{text:vet}), rest);
+    box.appendChild(el("h2",{text:"Wat zit er in de " + euro(p.bedrag_eur) + " per ploeg?"}));
+    box.appendChild(el("ul",{},
+      punt("Ballen", " voor al je thuiswedstrijden, ook in de eindronde."),
+      punt("Hapjes in het clubhuis", " na elke thuiswedstrijd, voor je eigen ploeg en de bezoekers, ook in de eindronde."),
+      punt("Inschrijving van je ploeg", " bij Tennis en Padel Vlaanderen: de club betaalt de federatiebijdrage.")));
+    box.appendChild(el("h3",{text:"Niet inbegrepen"}));
+    box.appendChild(el("ul",{},
+      el("li",{text:"Dranken, voor je eigen ploeg en voor de bezoekers."}),
+      el("li",{text:"Je lidgeld bij BTC Wemmel: elke speler moet lid zijn om te mogen spelen."}),
+      el("li",{text:"Verplaatsingen naar uitwedstrijden en wat je daar verbruikt."})));
+    box.appendChild(el("p",{class:"hint",text:"Het bedrag geldt per ploeg en per interclubseizoen, niet per speler."
+      + (p.deadline ? " Na het afsluiten van de inschrijvingen op " + datum(p.deadline) + " wordt het inschrijvingsgeld niet terugbetaald." : "")}));
+    box.hidden = false;
   }
   function toonReeksen(){
     const box = $("reeksen"); box.textContent = ""; $("keuze").hidden = true;

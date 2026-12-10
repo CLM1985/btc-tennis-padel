@@ -52,6 +52,23 @@ geeft enkel toegang tot die functies; tabellen en schema's zijn afgeschermd.
 - Functies: `club_les_data`, `club_les_inschrijven`, `club_les_uitschrijven`, `club_les_trainer`, `club_les_controle`,
   `club_les_voorstellen`, `club_les_terrein`, `club_les_bevestig`, `club_les_sluit`, `club_les_betaling`.
 
+### Drie weergaven op één pagina (10/12/2026)
+- **Padellessen** (menu Lessen, `lessen/`): enkel de tabbladen voor leden: Groepslessen, Privéles, Mijn lessen.
+- **Lesgeven** (Clubwerking › Lessen, `lessen/#lesgeven`, rol trainer): Aanvragen, Lesmomenten, Agenda, Mijn beschikbaarheid.
+- **Lessen opvolgen** (Clubwerking › Lessen, `lessen/#opvolgen`, rol hoofdcoach): Opvolging, Cijfers, Deelnemers, Financieel, Simulatie.
+- Een tabblad rechtstreeks openen: `#lesgeven-agenda`, `#opvolgen-financieel`, … De oude links `#trainer` en `#overzicht`
+  (meldingen, MyBTC) blijven werken. `#trainer` opent Aanvragen als er een nieuwe aanvraag wacht, anders de Agenda.
+- De pagina meldt met `BTC.plaats()` (in `toegang.js`) dat Lesgeven en Lessen opvolgen bij de knop Clubwerking horen.
+- Geen wijziging in de database of de rechten: de sleutels `lessen.trainer` en `lessen.overzicht` in de
+  zichtbaarheidsmatrix blijven dezelfde. Enkel de namen in de matrix: `sql/01_Governance_Clublogin_menu_namen.sql` (optioneel).
+
+## Clubwerking in domeinen (10/12/2026)
+- Volgorde: Interclub, Tornooien, Ladder, Lessen, Commissie, Communicatie, Beheer. Een domein zonder zichtbare pagina
+  verschijnt niet; Tornooien en Ladder hebben nog geen beheerpagina en zijn dus nog niet te zien.
+- De indeling staat op twee plaatsen die gelijk moeten blijven: `GROEPEN` in `toegang.js` (veld `dom`, hoofdmenu op
+  elke onderliggende pagina) en het blok `#clubwerking` in `index.html` (startpagina).
+- Beheer heeft drie tegels: Leden en rollen (`beheer/`), Zichtbaarheid (`beheer/#zichtbaarheid`), Gebruik (`beheer/#gebruik`).
+
 ## Tornooien (`tornooien/`)
 - Lijst van alle interne BTC-padeltornooien (`club_tornooien_lijst`) voor wie aangemeld is: naam, datum, aantal reeksen.
 - Detail per tornooi in de lay-out van het tornooirapport (poules, berekende stand, volledige bracket, overzicht reeksen).

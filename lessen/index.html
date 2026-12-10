@@ -74,6 +74,13 @@ header.top button{background:var(--lime);border-color:var(--lime);color:var(--on
 header.top .toast{color:var(--on-band)}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
 .tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.tabrij{display:flex;flex-wrap:wrap;align-items:flex-end;gap:4px 16px;border-bottom:1px solid var(--line)}
+.tabrij .tabs{border-bottom:0;flex:1 1 auto;min-width:0}
+.wissel{margin:0 0 0 auto;padding:8px 0;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.9rem;font-weight:600}
+.wissel a{color:var(--accent)}
+.deelrij{display:contents}
+#nieuwPaneel{max-width:560px}
+body.wacht #tabsLid,body.wacht #v-inschrijven{display:none!important}
 .tab{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:8px 12px;font-family:var(--f-display);font-size:1.05rem;font-weight:600}
 .tab[aria-selected=true]{border-bottom-color:var(--lime);color:var(--ink);font-weight:700}
 .tab .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:6px;vertical-align:middle}
@@ -251,13 +258,33 @@ table.besch td.n2{background:var(--accent-soft);font-weight:700}
     <div class="wie" id="wie"><span id="wieNaam"></span> · <a href="../">Ledenportaal</a> · <button type="button" id="afmelden">Afmelden</button></div>
   </header>
 
-  <nav class="tabs" role="tablist" aria-label="Lessen">
-    <button class="tab" role="tab" data-tab="inschrijven" data-menu="lessen.groep" aria-selected="true">Groepslessen</button>
-    <button class="tab" role="tab" data-tab="prive" data-menu="lessen.prive" aria-selected="false">Privéles</button>
-    <button class="tab" role="tab" data-tab="mijn" data-menu="lessen.mijn" aria-selected="false">Mijn lessen</button>
-    <button class="tab" role="tab" data-tab="trainer" data-menu="lessen.trainer" aria-selected="false" id="tabTrainer" hidden>Trainer</button>
-    <button class="tab" role="tab" data-tab="overzicht" data-menu="lessen.overzicht" aria-selected="false" id="tabOverzicht" hidden>Overzicht coaches</button>
-  </nav>
+  <!-- Drie weergaven op één pagina (10/12/2026): Padellessen voor leden (menu Lessen), en via Clubwerking › Lessen:
+       Lesgeven (rol trainer) en Lessen opvolgen (rol hoofdcoach). De weergave volgt uit de link (#lesgeven, #opvolgen). -->
+  <div class="tabrij">
+    <nav class="tabs" role="tablist" aria-label="Padellessen" id="tabsLid">
+      <button class="tab" role="tab" data-tab="inschrijven" data-menu="lessen.groep" aria-selected="true">Groepslessen</button>
+      <button class="tab" role="tab" data-tab="prive" data-menu="lessen.prive" aria-selected="false">Privéles</button>
+      <button class="tab" role="tab" data-tab="mijn" data-menu="lessen.mijn" aria-selected="false">Mijn lessen</button>
+    </nav>
+    <nav class="tabs" role="tablist" aria-label="Lesgeven" id="tabsLesgeven" hidden>
+      <button class="tab" role="tab" data-modus="lesgeven" data-deeltab="aanvragen" data-menu="lessen.trainer" aria-selected="true">Aanvragen</button>
+      <button class="tab" role="tab" data-modus="lesgeven" data-deeltab="lesmomenten" data-menu="lessen.trainer" aria-selected="false">Lesmomenten</button>
+      <button class="tab" role="tab" data-modus="lesgeven" data-deeltab="agenda" data-menu="lessen.trainer" aria-selected="false">Agenda</button>
+      <button class="tab" role="tab" data-modus="lesgeven" data-deeltab="beschikbaarheid" data-menu="lessen.trainer" aria-selected="false">Mijn beschikbaarheid</button>
+    </nav>
+    <nav class="tabs" role="tablist" aria-label="Lessen opvolgen" id="tabsOpvolgen" hidden>
+      <button class="tab" role="tab" data-modus="opvolgen" data-deeltab="opvolging" data-menu="lessen.overzicht" aria-selected="true">Opvolging</button>
+      <button class="tab" role="tab" data-modus="opvolgen" data-deeltab="cijfers" data-menu="lessen.overzicht" aria-selected="false">Cijfers</button>
+      <button class="tab" role="tab" data-modus="opvolgen" data-deeltab="deelnemers" data-menu="lessen.overzicht" aria-selected="false">Deelnemers</button>
+      <button class="tab" role="tab" data-modus="opvolgen" data-deeltab="financieel" data-menu="lessen.overzicht" aria-selected="false">Financieel</button>
+      <button class="tab" role="tab" data-modus="opvolgen" data-deeltab="simulatie" data-menu="lessen.overzicht" aria-selected="false">Simulatie</button>
+    </nav>
+    <p class="wissel" id="wissel" hidden>
+      <a href="#lesgeven" id="naarLesgeven" data-menu="lessen.trainer" hidden>Naar lesgeven →</a>
+      <a href="#opvolgen" id="naarOpvolgen" data-menu="lessen.overzicht" hidden>Lessen opvolgen →</a>
+      <a href="#groep" id="naarLeden" hidden>Padellessen voor leden →</a>
+    </p>
+  </div>
   <p class="melding" id="melding" role="status"></p>
 
   <!-- ===================== Inschrijven ===================== -->
@@ -312,11 +339,11 @@ table.besch td.n2{background:var(--accent-soft);font-weight:700}
 
   <!-- ===================== Trainer ===================== -->
   <section id="v-trainer" hidden style="display:flex;flex-direction:column;gap:14px">
-    <section class="panel" aria-labelledby="aanvrTitel">
+    <section class="panel" aria-labelledby="aanvrTitel" data-deel="aanvragen">
       <div class="lijn" style="justify-content:space-between"><h2 id="aanvrTitel">Aanvragen privéles</h2><span class="muted" style="font-size:.82rem">Spreek momenten af met de lesnemer en klik dan op Inplannen.</span></div>
       <div id="tAanvragen"></div>
     </section>
-    <section class="panel" aria-labelledby="vkTitel">
+    <section class="panel" aria-labelledby="vkTitel" data-deel="beschikbaarheid">
       <div class="lijn" style="justify-content:space-between"><h2 id="vkTitel">Mijn voorkeursmomenten</h2><span class="muted" style="font-size:.82rem">Leden zien deze momenten bij een privélesaanvraag; de hoofdcoach ziet ze in het overzicht.</span></div>
       <div class="tbl"><div class="vkrooster" id="vkRooster"></div></div>
       <span class="muted" style="font-size:.8rem">Tik een vak aan of uit (per 2 uur, het hele jaar). Lichtgroen: geldt enkel in sommige maanden. Een precies moment of een seizoen voeg je hieronder toe.</span>
@@ -338,8 +365,8 @@ table.besch td.n2{background:var(--accent-soft);font-weight:700}
         <button type="button" id="afPlus">Toevoegen</button>
       </div>
     </section>
-    <div class="grid2">
-      <section class="panel" id="nieuwPaneel" aria-labelledby="nieuwTitel">
+    <div class="deelrij">
+      <section class="panel" id="nieuwPaneel" aria-labelledby="nieuwTitel" data-deel="lesmomenten">
         <h2 id="nieuwTitel">Nieuwe lesmomenten</h2>
         <div class="seg" role="group" aria-label="Pakket" id="tSoort">
           <button type="button" data-soort="groep" aria-pressed="true">Groepsles (3)</button>
@@ -367,7 +394,7 @@ table.besch td.n2{background:var(--accent-soft);font-weight:700}
         <div class="muted" style="font-size:.8rem" id="tPiek"></div>
       </section>
 
-      <section class="panel" aria-labelledby="agendaTitel" style="min-width:0">
+      <section class="panel" aria-labelledby="agendaTitel" style="min-width:0" data-deel="agenda">
         <div class="lijn" style="justify-content:space-between">
           <h2 id="agendaTitel">Agenda</h2>
           <span class="muted" style="font-size:.82rem" id="agendaUitleg"></span>
@@ -384,7 +411,7 @@ table.besch td.n2{background:var(--accent-soft);font-weight:700}
 
   <!-- ===================== Overzicht (hoofdcoach) ===================== -->
   <section id="v-overzicht" hidden style="display:flex;flex-direction:column;gap:14px">
-    <div class="panel">
+    <div class="panel" data-deel="cijfers deelnemers financieel">
       <div class="periode">
         <label class="veld"><span class="lbl">Periode</span><select id="oPeriode">
           <option value="seizoen">Seizoen (sinds 1 september)</option><option value="maand">Deze maand</option><option value="vorige">Vorige maand</option>
@@ -396,12 +423,12 @@ table.besch td.n2{background:var(--accent-soft);font-weight:700}
       </div>
     </div>
 
-    <section class="panel" aria-labelledby="opvTitel">
+    <section class="panel" aria-labelledby="opvTitel" data-deel="opvolging">
       <div class="lijn" style="justify-content:space-between"><h2 id="opvTitel">Opvolging</h2><span class="muted" style="font-size:.82rem">Altijd de toestand van vandaag, los van de gekozen periode</span></div>
       <div class="signalen" id="oOpvolging"></div>
     </section>
 
-    <section class="panel" aria-labelledby="beschTitel" style="min-width:0">
+    <section class="panel" aria-labelledby="beschTitel" style="min-width:0" data-deel="opvolging">
       <div class="lijn" style="justify-content:space-between"><h2 id="beschTitel">Beschikbaarheid coaches</h2>
         <div class="lijn"><button type="button" id="bVorige" aria-label="Vorige week">‹</button><span class="muted" style="font-size:.85rem" id="bWeek"></span><button type="button" id="bVolgende" aria-label="Volgende week">›</button></div></div>
       <div class="signalen" id="bSignalen"></div>
@@ -411,19 +438,19 @@ table.besch td.n2{background:var(--accent-soft);font-weight:700}
       <div class="muted" style="font-size:.8rem">Voorkeursmomenten die de coaches zelf invullen. Ochtend 7–12 u, middag 12–17 u, avond 17–23 u. Rood: afwezig of geen enkele coach.</div>
     </section>
 
-    <section aria-labelledby="kpiTitel" style="display:flex;flex-direction:column;gap:8px">
+    <section aria-labelledby="kpiTitel" style="display:flex;flex-direction:column;gap:8px" data-deel="cijfers">
       <h2 id="kpiTitel" style="margin:0">Kerncijfers in de periode</h2>
       <div class="tegels" id="oKpi"></div>
     </section>
 
-    <section class="panel" aria-labelledby="coachTitel" style="min-width:0">
+    <section class="panel" aria-labelledby="coachTitel" style="min-width:0" data-deel="cijfers">
       <h2 id="coachTitel">Per lesgever</h2>
       <div class="balken" id="oCoachBalk"></div>
       <div class="muted" style="font-size:.8rem">Donker: gegeven lessen · licht: geplande lessen.</div>
       <div class="tbl" id="oCoaches"></div>
     </section>
 
-    <div class="grid2b">
+    <div class="grid2b" data-deel="cijfers">
       <section class="panel" aria-labelledby="nivTitel" style="min-width:0">
         <h2 id="nivTitel">Lesniveau</h2>
         <div class="balken" id="oNiveaus"></div>
@@ -435,12 +462,12 @@ table.besch td.n2{background:var(--accent-soft);font-weight:700}
       </section>
     </div>
 
-    <section class="panel" aria-labelledby="deelnTitel" style="min-width:0">
+    <section class="panel" aria-labelledby="deelnTitel" style="min-width:0" data-deel="deelnemers">
       <div class="lijn" style="justify-content:space-between"><h2 id="deelnTitel">Deelnemers</h2><span class="muted" style="font-size:.82rem" id="oDeelnTeller"></span></div>
       <div class="tbl" id="oDeelnemers"></div>
     </section>
 
-    <section class="panel" aria-labelledby="finTitel" style="min-width:0">
+    <section class="panel" aria-labelledby="finTitel" style="min-width:0" data-deel="financieel">
       <h2 id="finTitel">Financieel</h2>
       <div class="info" id="oPrijsInfo"></div>
       <div class="tarieven" id="oTarieven"></div>
@@ -450,9 +477,9 @@ table.besch td.n2{background:var(--accent-soft);font-weight:700}
         <div class="tbl" id="oPerMaand"></div>
       </div>
     </section>
-    <section class="panel" aria-labelledby="simTitel" style="min-width:0;display:flex;flex-direction:column;gap:10px">
+    <section class="panel" aria-labelledby="simTitel" style="min-width:0;display:flex;flex-direction:column;gap:10px" data-deel="simulatie">
       <div class="lijn" style="justify-content:space-between"><h2 id="simTitel">Simulatie</h2><button type="button" id="simReset">Opnieuw beginnen</button></div>
-      <div class="info">Reken een lesaanbod door: geef per pakket het aantal reeksen (cycli) en lessen per reeks in. De prijzen per deelnemer per les komen uit de tarieven hierboven: pas je daar een prijs aan, dan rekent de simulatie meteen mee. De simulatie zelf bewaart niets.</div>
+      <div class="info">Reken een lesaanbod door: geef per pakket het aantal reeksen (cycli) en lessen per reeks in. De prijzen per deelnemer per les komen uit de tarieven op het tabblad Financieel: pas je daar een prijs aan, dan rekent de simulatie meteen mee. De simulatie zelf bewaart niets.</div>
       <div class="simkost">
         <label class="veld"><span class="lbl">Trainerskost groepsles (€ per uur)</span><input type="number" min="0" step="1" inputmode="decimal" id="simKostGroep"></label>
         <label class="veld"><span class="lbl">Trainerskost privéles (€ per uur)</span><input type="number" min="0" step="1" inputmode="decimal" id="simKostPrive"></label>
@@ -473,6 +500,16 @@ const TOKEN = BTC.token;
 const LADDER = [50, 100, 200, 300, 400, 500, 700, 1000];
 const DAG = ["", "ma", "di", "wo", "do", "vr", "za", "zo"], MND = ["jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec"];
 let O = null, SEL = null, D = null, T = null, SOORT = "groep", TSOORT = "groep", OPEN = null, TAB = "inschrijven", VOORSTEL = null, PLAN = null;
+/* Weergave: "lid" (Padellessen), "lesgeven" (trainer) of "opvolgen" (hoofdcoach). De rechten zitten in de database;
+   dit kiest enkel wat getoond wordt. Oude links (#trainer, #overzicht) blijven werken. */
+let MODUS = "lid", HC = false, GESTART = false;
+const DEEL = { lesgeven: "aanvragen", opvolgen: "opvolging" };
+const ROUTE = { "#groep": ["lid", "inschrijven"], "#prive": ["lid", "prive"], "#mijn": ["lid", "mijn"],
+  "#trainer": ["lesgeven", null], "#lesgeven": ["lesgeven", null], "#overzicht": ["opvolgen", "opvolging"], "#opvolgen": ["opvolgen", "opvolging"] };
+["aanvragen", "lesmomenten", "agenda", "beschikbaarheid"].forEach((k) => { ROUTE["#lesgeven-" + k] = ["lesgeven", k]; });
+["opvolging", "cijfers", "deelnemers", "financieel", "simulatie"].forEach((k) => { ROUTE["#opvolgen-" + k] = ["opvolgen", k]; });
+const KOP = { lid: ["Padellessen", null], lesgeven: ["Lesgeven", "lessen.trainer"], opvolgen: ["Lessen opvolgen", "lessen.overzicht"] };
+if (ROUTE[location.hash] && ROUTE[location.hash][0] !== "lid") document.body.classList.add("wacht");
 
 async function rpc(fn, args) {
   const r = await fetch(API + fn, { method: "POST", cache: "no-store", headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_token: TOKEN, ...(args || {}) }) });
@@ -504,18 +541,52 @@ async function laad() {
   const tr = [...new Set((D.momenten || []).map((m) => m.trainer))].sort();
   const huidig = $("fTrainer").value;
   $("fTrainer").innerHTML = `<option value="">Alle trainers</option>` + tr.map((t) => `<option ${t === huidig ? "selected" : ""}>${esc(t)}</option>`).join("");
-  $("tabTrainer").hidden = !D.trainer;
   tekenMomenten(); tekenMijn(); tekenPrive();
   if (D.trainer) await laadTrainer();
-  try { const mij = await rpc("club_mij"); $("tabOverzicht").hidden = !(mij.onderdelen && mij.onderdelen.hoofdcoach); } catch (_) {}
-  openTabUitHash();
+  try { const mij = await rpc("club_mij"); HC = !!(mij.onderdelen && mij.onderdelen.hoofdcoach); } catch (_) {}
+  if (!GESTART) { GESTART = true; uitHash(); }   // enkel bij het openen; daarna blijft het gekozen tabblad staan
+  toon();
 }
-function openTabUitHash() {
-  const t = { "#mijn": "mijn", "#prive": "prive", "#trainer": "trainer", "#overzicht": "overzicht", "#groep": "inschrijven" }[location.hash];
-  const knop = t && document.querySelector(`[data-tab="${t}"]`);
-  if (knop && !knop.hidden && TAB !== t) knop.click();
+/* ---------------------------------------------------------------- weergave en tabbladen */
+function mag(modus) {
+  if (modus === "lesgeven") return !!(D && D.trainer) && BTC.ziet("lessen.trainer");
+  if (modus === "opvolgen") return HC && BTC.ziet("lessen.overzicht");
+  return true;
 }
-addEventListener("hashchange", openTabUitHash);
+function uitHash() {
+  const r = ROUTE[location.hash]; if (!r) return false;
+  MODUS = r[0];
+  if (r[0] === "lid") TAB = r[1];
+  else if (r[1]) DEEL[r[0]] = r[1];
+  // Lesgeven zonder tabblad in de link (ook de oude #trainer): Aanvragen als er een nieuwe aanvraag wacht, anders de agenda.
+  else if (r[0] === "lesgeven") DEEL.lesgeven = T && (T.aanvragen || []).some((a) => a.status === "open") ? "aanvragen" : "agenda";
+  return true;
+}
+function toon() {
+  if (!mag(MODUS)) MODUS = "lid";
+  const lid = MODUS === "lid";
+  document.body.classList.remove("wacht");
+  $("tabsLid").hidden = !lid; $("tabsLesgeven").hidden = MODUS !== "lesgeven"; $("tabsOpvolgen").hidden = MODUS !== "opvolgen";
+  document.querySelectorAll("[data-tab]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === TAB)));
+  document.querySelectorAll("[data-deeltab]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.deeltab === DEEL[b.dataset.modus])));
+  ["inschrijven", "prive", "mijn"].forEach((k) => { $("v-" + k).hidden = !(lid && k === TAB); });
+  $("v-trainer").hidden = MODUS !== "lesgeven"; $("v-overzicht").hidden = MODUS !== "opvolgen";
+  document.querySelectorAll("#v-trainer [data-deel]").forEach((el) => { el.hidden = !el.dataset.deel.split(" ").includes(DEEL.lesgeven); });
+  document.querySelectorAll("#v-overzicht [data-deel]").forEach((el) => { el.hidden = !el.dataset.deel.split(" ").includes(DEEL.opvolgen); });
+  $("naarLesgeven").hidden = !(lid && mag("lesgeven")); $("naarOpvolgen").hidden = !(lid && mag("opvolgen")); $("naarLeden").hidden = lid;
+  $("wissel").hidden = $("naarLesgeven").hidden && $("naarOpvolgen").hidden && $("naarLeden").hidden;
+  const h1 = document.querySelector("header.top h1"); if (h1 && h1.textContent !== KOP[MODUS][0]) h1.textContent = KOP[MODUS][0];
+  document.title = "BTC " + KOP[MODUS][0];
+  if (BTC.plaats) BTC.plaats(lid ? null : { groep: "clubwerking", item: KOP[MODUS][1], kruimel: "Clubwerking · Lessen", href: "../#clubwerking" });
+  if (MODUS === "opvolgen" && !O) laadOverzicht().catch((err) => melding(err.message, "fout"));
+}
+// Tabblad binnen Lesgeven of Lessen opvolgen kiezen; de link in de adresbalk volgt, zodat herladen op hetzelfde tabblad uitkomt.
+function zetDeel(modus, deel) {
+  DEEL[modus] = deel;
+  try { history.replaceState(null, "", "#" + modus + "-" + deel); } catch (_) {}
+  toon();
+}
+addEventListener("hashchange", () => { if (uitHash()) { melding(""); toon(); } });
 
 /* ---------------------------------------------------------------- inschrijven */
 function tekenMomenten() {
@@ -725,7 +796,7 @@ function mijnKaart(x) {
 /* ---------------------------------------------------------------- trainer */
 async function laadTrainer() {
   T = await rpc("club_les_trainer");
-  if (T.fout) { $("tabTrainer").hidden = true; return; }
+  if (T.fout) { T = null; D.trainer = false; return; }
     $("tDatum").min = T.vroegst; $("tDatum").max = T.laatst;
   if (!$("tDatum").value) $("tDatum").value = T.vroegst;
   $("tGrens").textContent = `Vroegst ${datumKort(T.vroegst)} (8 dagen vooraf: leden boeken 7 dagen vooraf), laatst ${datumKort(T.laatst)} (5 weken).`;
@@ -1106,9 +1177,9 @@ $("simReset").addEventListener("click", () => { simStart(); tekenSimulatie(); })
 /* ---------------------------------------------------------------- acties */
 document.addEventListener("click", async (e) => {
   const tab = e.target.closest("[data-tab]");
-  if (tab) { TAB = tab.dataset.tab; document.querySelectorAll("[data-tab]").forEach((b) => b.setAttribute("aria-selected", String(b === tab)));
-    ["inschrijven", "prive", "mijn", "trainer", "overzicht"].forEach((k) => $("v-" + k).hidden = k !== TAB); melding("");
-    if (TAB === "overzicht" && !O) laadOverzicht().catch((err) => melding(err.message, "fout")); return; }
+  if (tab) { TAB = tab.dataset.tab; MODUS = "lid"; melding(""); toon(); return; }
+  const deeltab = e.target.closest("[data-deeltab]");
+  if (deeltab) { melding(""); zetDeel(deeltab.dataset.modus, deeltab.dataset.deeltab); return; }
   const s = e.target.closest("[data-soort]");
   if (s) { const g = s.parentElement; g.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === s)));
     if (g.id === "tSoort") zetSoort(s.dataset.soort); return; }
@@ -1144,6 +1215,7 @@ document.addEventListener("click", async (e) => {
     }
     if (a === "plan") {
       PLAN = id; zetSoort("individueel"); tekenAanvragen(); tekenThemas(true);
+      zetDeel("lesgeven", "lesmomenten");
       $("nieuwPaneel").scrollIntoView({ behavior: "smooth", block: "start" }); $("tDatum").focus({ preventScroll: true }); return;
     }
     if (a === "planvs") {
@@ -1157,6 +1229,7 @@ document.addEventListener("click", async (e) => {
       const duur = minuten(v.tot) - minuten(v.van); $("tDuur").value = duur >= 90 ? "90" : "60";
       VOORSTEL = null; $("tUitslag").innerHTML = "";
       if (dat < T.vroegst || dat > T.laatst) melding(`Let op: ${datumKort(dat)} valt buiten de periode waarin je lessen kan inplannen (${datumKort(T.vroegst)} – ${datumKort(T.laatst)}).`, "fout");
+      zetDeel("lesgeven", "lesmomenten");
       $("nieuwPaneel").scrollIntoView({ behavior: "smooth", block: "start" }); return;
     }
     if (a === "afwijzen" || a === "afsluiten") {

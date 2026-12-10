@@ -88,6 +88,15 @@
     "klassementsimulator": "interclub.simulator", "communicatie": "communicatie.canva", "commissie": "commissie",
     "interclubbijdrage": "commissie.bijdrage", "beheer": "beheer" };
   var menuStijl = null, menuData = null;
+  /* Een pagina met meer dan één weergave (bv. lessen: leden, lesgeven, lessen opvolgen) meldt met BTC.plaats()
+     bij welke knop van het hoofdmenu en welk item ze nu hoort, en wat er boven de titel moet staan. */
+  var plek = null;
+  function kruimelZet() {
+    var a = document.querySelector(".btc-band-terug a"); if (!a) return;
+    a.textContent = "← " + (plek && plek.kruimel ? plek.kruimel : "Ledenportaal");
+    a.setAttribute("href", plek && plek.href ? plek.href : "../");
+  }
+  function plaats(p) { plek = p || null; kruimelZet(); knoppenTeken(); }
   function menuToepassen(m) {
     if (!m || !m.alle || !m.zichtbaar) return;
     menuData = m;
@@ -146,7 +155,7 @@
   menuLaden();
 
   window.BTC = { token: lees(SLEUTEL), naarLogin: naarLogin, afmelden: afmelden, voorbeeldBalk: voorbeeldBalk, voorbeeldStop: voorbeeldStop, bezoek: bezoek,
-    menuVernieuw: menuVernieuw, ziet: ziet, menu: function () { return menuData; } };
+    menuVernieuw: menuVernieuw, ziet: ziet, menu: function () { return menuData; }, plaats: plaats };
   if (window.BTC_START) return;            // startpagina: zelf aanmelden, balk via club_mij
   /* window.BTC_GEEN_ZIJBALK = 1 vóór dit script: pagina over de volle breedte, zonder MyBTC en Clubkalender. */
   var metZijbalk = !window.BTC_GEEN_ZIJBALK;
@@ -177,6 +186,7 @@
       oud.classList.add("btc-oude-kop");
       var terug = document.querySelector("body > .wrap > nav.terug"); if (terug) terug.classList.add("btc-oude-kop");
       document.body.insertBefore(band, document.body.firstChild);
+      kruimelZet();
       // De band loopt altijd van rand tot rand, ook als de pagina zelf rond de body een marge of padding heeft.
       var cs = getComputedStyle(document.body);
       band.style.marginTop = "-" + (parseFloat(cs.paddingTop) + parseFloat(cs.marginTop)) + "px";
@@ -233,13 +243,20 @@
       { k: "samen.zoeker", n: "Spelerszoeker", u: "spelerszoeker/", d: "Plaats een oproep of doe mee" }] },
     { t: "lessen", n: "Lessen", p: [
       { k: "lessen", n: "Padellessen", u: "lessen/", d: "Groepsles of individuele les, op jouw niveau",
-        subs: [["lessen.groep", "Groepslessen"], ["lessen.prive", "Privéles"], ["lessen.mijn", "Mijn lessen"], ["lessen.trainer", "Lesmomenten (trainer)"], ["lessen.overzicht", "Overzicht coaches"]] }] },
+        subs: [["lessen.groep", "Groepslessen"], ["lessen.prive", "Privéles"], ["lessen.mijn", "Mijn lessen"]] }] },
+    /* Clubwerking (10/12/2026): ingedeeld in domeinen (dom), in deze volgorde: Interclub, Tornooien, Ladder, Lessen,
+       Commissie, Communicatie, Beheer. Een domein zonder zichtbare pagina's verschijnt niet. Tornooien en Ladder
+       hebben nog geen beheerpagina: voeg ze hier toe met dom "Tornooien" of "Ladder" zodra die er is. */
     { t: "clubwerking", n: "Clubwerking", p: [
-      { k: "commissie", o: "commissie", n: "Vergaderingen", u: "commissie/", d: "Agenda, verslagen, acties en beslissingen" },
-      { k: "interclub.overzicht", o: "interclub_beheer", n: "Inschrijvingen interclub", u: "interclub/#overzicht", d: "Overzicht, status en export", pg: "-" },
-      { k: "commissie.bijdrage", o: "commissie", n: "Interclubbijdrage", u: "interclubbijdrage/", d: "Simulatie per ploeg" },
-      { k: "communicatie", o: "communicatie", n: "Posts voor Canva", u: "communicatie/", d: "Interclubdata voor sociale media" },
-      { k: "beheer", o: "beheer", n: "Beheer", u: "beheer/", d: "Leden, rollen, zichtbaarheid en gebruik" }] },
+      { k: "interclub.overzicht", o: "interclub_beheer", dom: "Interclub", n: "Inschrijvingen interclub", u: "interclub/#overzicht", d: "Overzicht, status en export", pg: "-" },
+      { k: "commissie.bijdrage", o: "commissie", dom: "Interclub", n: "Interclubbijdrage", u: "interclubbijdrage/", d: "Simulatie per ploeg" },
+      { k: "lessen.trainer", o: "trainer", dom: "Lessen", n: "Lesgeven", u: "lessen/#lesgeven", d: "Aanvragen, lesmomenten, agenda en je beschikbaarheid", pg: "-" },
+      { k: "lessen.overzicht", o: "hoofdcoach", dom: "Lessen", n: "Lessen opvolgen", u: "lessen/#opvolgen", d: "Opvolging, cijfers, deelnemers en financieel", pg: "-" },
+      { k: "commissie", o: "commissie", dom: "Commissie", n: "Vergaderingen", u: "commissie/", d: "Agenda, verslagen, acties en beslissingen" },
+      { k: "communicatie", o: "communicatie", dom: "Communicatie", n: "Posts voor Canva", u: "communicatie/", d: "Interclubdata voor sociale media" },
+      { k: "beheer.leden", o: "beheer", dom: "Beheer", n: "Leden en rollen", u: "beheer/", d: "Codes, rollen, kapiteins en logboek" },
+      { k: "beheer.zichtbaarheid", o: "beheer", dom: "Beheer", n: "Zichtbaarheid", u: "beheer/#zichtbaarheid", d: "Wat elke rol ziet", pg: "-" },
+      { k: "beheer.gebruik", o: "beheer", dom: "Beheer", n: "Gebruik", u: "beheer/#gebruik", d: "Hoe de app gebruikt wordt", pg: "-" }] },
     { t: "profiel", n: "Profiel" }];
   var ICOON = {
     start: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
@@ -273,7 +290,8 @@
           ".btc-tabs [aria-current=page]::after{bottom:2px}" +
           ".btc-band-tekst{flex:0 1 auto}.btc-band-wie{margin-left:18px}}" +
         ".btc-paneel{position:absolute;z-index:60;width:380px;max-width:calc(100vw - 32px);background:var(--surface,#fff);color:var(--fg,#152B46);border:1px solid var(--line,#DED7C8);border-radius:12px;" +
-          "box-shadow:0 12px 32px rgba(21,43,70,.16);padding:8px;display:grid;gap:2px;font:15px/1.5 Montserrat,system-ui,sans-serif}" +
+          "box-shadow:0 12px 32px rgba(21,43,70,.16);padding:8px;display:grid;gap:2px;font:15px/1.5 Montserrat,system-ui,sans-serif;max-height:calc(100vh - 32px);overflow-y:auto}" +
+        ".btc-pn-dom{margin:8px 12px 0;font:700 12px 'League Spartan','Arial Narrow',Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--btc-band-groen)}.btc-pn-dom:first-child{margin-top:4px}" +
         ".btc-paneel[hidden]{display:none}" +
         ".btc-pn{display:grid;gap:1px;padding:10px 12px;border-radius:8px;color:inherit;text-decoration:none}" +
         ".btc-pn b{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:15px}.btc-pn span{color:var(--muted,#55657A);font-size:13px}" +
@@ -294,6 +312,7 @@
   function itemZichtbaar(x) { return (!x.o || knopOnd[x.o]) && ziet(x.k) && (!x.ladder || ladderOpen); }
   function groepItems(g) { return (g.p || []).filter(itemZichtbaar); }
   function hierGroep() {
+    if (plek && plek.groep) return plek.groep;
     var pg = paginaSleutel(), uit = null;
     GROEPEN.forEach(function (g) { (g.p || []).forEach(function (x) { if ((x.pg || x.u.split("/")[0]) === pg && !uit) uit = g.t; }); });
     return uit;
@@ -305,6 +324,8 @@
       nav = document.createElement("nav"); nav.className = "btc-tabs"; nav.setAttribute("aria-label", "Hoofdmenu");
       band.querySelector(".btc-band-wrap").insertBefore(nav, band.querySelector(".btc-band-wie"));
       var pn = document.createElement("div"); pn.className = "btc-paneel"; pn.id = "btcPaneel"; pn.hidden = true; document.body.appendChild(pn);
+      // Een link naar een andere weergave van dezelfde pagina (bv. lessen/#lesgeven) herlaadt niet: paneel zelf sluiten.
+      pn.addEventListener("click", function (e) { if (e.target.closest("a")) setTimeout(paneelSluit, 0); });
       nav.addEventListener("click", function (e) {
         var b = e.target.closest("button[data-groep]"); if (!b) return;
         e.stopPropagation(); paneelWissel(b);
@@ -341,11 +362,13 @@
     var pn = document.getElementById("btcPaneel"), was = !pn.hidden && pn.getAttribute("data-voor") === t;
     paneelSluit(); if (was) return;
     var g = GROEPEN.filter(function (x) { return x.t === t; })[0], nieuw = (menuData && menuData.nieuw) || [], pg = paginaSleutel();
+    var vorigDom = null;
     pn.innerHTML = groepItems(g).map(function (x) {
+      var kopje = x.dom && x.dom !== vorigDom ? '<p class="btc-pn-dom">' + esc(x.dom) + "</p>" : ""; vorigDom = x.dom || vorigDom;
       var subs = (x.subs || []).filter(function (s) { return ziet(s[0]); }), d = subs.length ? subs.map(function (s) { return s[1]; }).join(" · ") : x.d;
       var isNieuw = nieuw.indexOf(x.k) >= 0 || subs.some(function (s) { return nieuw.indexOf(s[0]) >= 0; });
-      var cur = (x.pg || x.u.split("/")[0]) === pg ? ' aria-current="page"' : "";
-      return '<a class="btc-pn" href="../' + esc(x.u) + '"' + cur + "><b>" + esc(x.n) + (isNieuw ? ' <span class="btc-nieuw">Nieuw</span>' : "") + "</b><span>" + esc(d) + "</span></a>";
+      var cur = (plek && plek.item ? x.k === plek.item : (x.pg || x.u.split("/")[0]) === pg) ? ' aria-current="page"' : "";
+      return kopje + '<a class="btc-pn" href="../' + esc(x.u) + '"' + cur + "><b>" + esc(x.n) + (isNieuw ? ' <span class="btc-nieuw">Nieuw</span>' : "") + "</b><span>" + esc(d) + "</span></a>";
     }).join("") + '<a class="btc-pn-alles" href="' + b.getAttribute("data-href") + '">Alles in ' + g.n + " tonen</a>";
     pn.setAttribute("data-voor", t); pn.hidden = false; b.setAttribute("aria-expanded", "true");
     var r = b.getBoundingClientRect(), w = pn.offsetWidth;

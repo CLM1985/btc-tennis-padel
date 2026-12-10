@@ -62,6 +62,16 @@ geeft enkel toegang tot die functies; tabellen en schema's zijn afgeschermd.
 - Geen wijziging in de database of de rechten: de sleutels `lessen.trainer` en `lessen.overzicht` in de
   zichtbaarheidsmatrix blijven dezelfde. Enkel de namen in de matrix: `sql/01_Governance_Clublogin_menu_namen.sql` (optioneel).
 
+### Goedkeuring, reeksen en gewenst aantal (10/12/2026)
+- **Groepsles**: trainer stelt voor → status `aangevraagd` (Wacht op goedkeuring) → een hoofdcoach keurt goed of af (met reden) op
+  Lessen opvolgen › Opvolging → status `voorgesteld` (Wacht op terrein) → trainer haalt in zijn agenda het bericht voor
+  Dominique op en meldt "Terrein gereserveerd" → `open`. Een hoofdcoach mag zijn eigen voorstel goedkeuren. Privélessen: geen goedkeuring.
+- **5 weken**: enkel de eerste les van een reeks moet binnen 5 weken vallen; de volgende hoogstens 4 weken na de eerste.
+- **Privéles**: het lid kan het gewenste aantal lessen opgeven (1–10, optioneel); de trainer ziet het bij de aanvraag.
+- Functies: `club_les_goedkeuringen`, `club_les_goedkeur`, `club_les_bericht`; `club_les_aanvraag` kreeg `p_aantal`.
+- Database: `sql/01_Governance_Clublogin_lessen_goedkeuring.sql` (eerst uitvoeren, dan pas de pagina publiceren);
+  test zonder gevolgen: `sql/01_Governance_Clublogin_lessen_goedkeuring_test.sql`.
+
 ## Clubwerking in domeinen (10/12/2026)
 - Volgorde: Interclub, Tornooien, Ladder, Lessen, Commissie, Communicatie, Beheer. Een domein zonder zichtbare pagina
   verschijnt niet; Tornooien en Ladder hebben nog geen beheerpagina en zijn dus nog niet te zien.

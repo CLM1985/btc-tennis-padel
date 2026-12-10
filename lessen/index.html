@@ -318,7 +318,8 @@ table.besch td.n2{background:var(--accent-soft);font-weight:700}
         <div class="veld"><span class="lbl">Wanneer past het jou? · tot 3 voorstellen (optioneel)</span>
           <div class="voorstellen" id="pVoorstellen"></div>
           <div class="lijn"><button type="button" id="pVsPlus">+ Voorstel toevoegen</button><span class="muted" style="font-size:.82rem" id="pVsPast"></span></div></div>
-        <label class="veld"><span class="lbl">Wensen (optioneel)</span><textarea id="pBericht" maxlength="500" placeholder="Bv. hoeveel lessen je ongeveer wil, wat je wil verbeteren"></textarea></label>
+        <label class="veld"><span class="lbl">Aantal lessen (optioneel)</span><select id="pAantal"><option value="">Weet ik nog niet</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></label>
+        <label class="veld"><span class="lbl">Wensen (optioneel)</span><textarea id="pBericht" maxlength="500" placeholder="Bv. wat je wil verbeteren"></textarea></label>
         <div class="akkoord">
           <label><input type="checkbox" id="pAkkoord"> Ik betaal 50% voorschot per ingeplande les. De rest betaal ik zodra de coach de les bevestigt.</label>
           <span class="muted" style="font-size:.82rem">Afzeggen na bevestiging: het voorschot blijft bij de club.</span>
@@ -399,8 +400,10 @@ table.besch td.n2{background:var(--accent-soft);font-weight:700}
           <h2 id="agendaTitel">Agenda</h2>
           <span class="muted" style="font-size:.82rem" id="agendaUitleg"></span>
         </div>
+        <div id="agendaBericht"></div>
         <div class="tbl" id="agenda"></div>
         <div class="muted" style="font-size:.8rem">
+          <b>Wacht op goedkeuring</b>: de hoofdcoach moet je groepsles nog goedkeuren; een afgekeurd voorstel toont de reden.
           <b>Wacht op terrein</b>: Dominique moet het terrein nog reserveren in Elit; nog niet zichtbaar voor leden. Klik op "Terrein gereserveerd" zodra het in Elit staat.
           <b>Open</b>: leden kunnen inschrijven. <b>Bevestigen</b> kan als de les volzet is; daarna krijgen de leden de vraag voor het restbedrag.
           Groepsles niet vol 48 uur vooraf: vervallen.
@@ -422,6 +425,12 @@ table.besch td.n2{background:var(--accent-soft);font-weight:700}
         <span class="muted" style="font-size:.82rem" id="oPeriodeTekst"></span>
       </div>
     </div>
+
+    <section class="panel" aria-labelledby="gkTitel" data-deel="opvolging">
+      <div class="lijn" style="justify-content:space-between"><h2 id="gkTitel">Goed te keuren groepslessen</h2><span class="muted" style="font-size:.82rem">Een trainer stelt voor; pas na goedkeuring wordt het terrein gereserveerd en zien leden de les.</span></div>
+      <div id="gkLijst"></div>
+      <div id="gkBericht"></div>
+    </section>
 
     <section class="panel" aria-labelledby="opvTitel" data-deel="opvolging">
       <div class="lijn" style="justify-content:space-between"><h2 id="opvTitel">Opvolging</h2><span class="muted" style="font-size:.82rem">Altijd de toestand van vandaag, los van de gekozen periode</span></div>
@@ -528,7 +537,7 @@ const AST = { open: ["Wacht op de coach", "warn"], ingepland: ["Ingepland", "ok"
 const datumNL = (s) => { const x = new Date(s); return `${x.getDate()} ${MND[x.getMonth()]}`; };
 const weeknr = (x) => { const t = new Date(Date.UTC(x.getFullYear(), x.getMonth(), x.getDate())); const dn = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - dn); const y = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return Math.ceil(((t - y) / 86400000 + 1) / 7); };
 function melding(t, soort) { const m = $("melding"); m.textContent = t || ""; m.className = "melding " + (soort || ""); }
-const STATUS = { open: ["Open", ""], bevestigd: ["Bevestigd", "ok"], vervallen: ["Vervallen", "bad"], gesloten: ["Gesloten", "bad"], voorbij: ["Voorbij", ""], voorgesteld: ["Wacht op terrein", "paars"] };
+const STATUS = { open: ["Open", ""], bevestigd: ["Bevestigd", "ok"], vervallen: ["Vervallen", "bad"], gesloten: ["Gesloten", "bad"], voorbij: ["Voorbij", ""], voorgesteld: ["Wacht op terrein", "paars"], aangevraagd: ["Wacht op goedkeuring", "warn"] };
 
 /* ---------------------------------------------------------------- laden */
 async function laad() {
@@ -730,7 +739,7 @@ function tekenPrive() {
       <div class="chips">${(a.themas || []).map((t) => `<span class="chip">${esc(t)}</span>`).join("")}</div>
       ${(a.voorstellen || []).length ? `<div class="vslijst"><b>Jouw voorstellen:</b>${a.voorstellen.map((v) => `<span class="${v.past ? "past" : ""}">${esc(vsTekst(v))}${v.past ? " ✓" : ""}</span>`).join("")}</div>` : ""}
       ${a.bericht ? `<div class="wens">${esc(a.bericht)}</div>` : ""}
-      <div class="muted" style="font-size:.82rem">Aangevraagd op ${datumNL(a.aangemaakt)}${a.lessen ? ` · ${a.lessen} ${a.lessen === 1 ? "les" : "lessen"} ingepland (zie Mijn lessen)` : ""}${a.reden ? ` · ${esc(a.reden)}` : ""}</div>
+      <div class="muted" style="font-size:.82rem">Aangevraagd op ${datumNL(a.aangemaakt)}${a.aantal ? ` · ${a.aantal} ${a.aantal === 1 ? "les" : "lessen"} gewenst` : ""}${a.lessen ? ` · ${a.lessen} ${a.lessen === 1 ? "les" : "lessen"} ingepland (zie Mijn lessen)` : ""}${a.reden ? ` · ${esc(a.reden)}` : ""}</div>
       ${a.status === "open" ? `<button type="button" data-act="intrekken" data-id="${a.id}">Aanvraag intrekken</button>` : ""}</article>`; }).join("")}</div>`
     : `<div class="leeg">Nog geen aanvragen.</div>`;
 }
@@ -756,10 +765,12 @@ async function verstuurAanvraag() {
   if (!$("pAkkoord").checked) { melding("Vink eerst het akkoord over het voorschot aan.", "fout"); return; }
   $("pVerstuur").disabled = true;
   try {
-    const j = await rpc("club_les_aanvraag", { p_trainer: coach, p_themas: dom, p_bericht: $("pBericht").value, p_akkoord: true,
-      p_voorstellen: VS.map((v) => v.soort === "week" ? { soort: "week", dag: +v.dag, van: v.van, tot: v.tot } : { soort: "datum", datum: v.datum, van: v.van, tot: v.tot }) });
+    const args = { p_trainer: coach, p_themas: dom, p_bericht: $("pBericht").value, p_akkoord: true,
+      p_voorstellen: VS.map((v) => v.soort === "week" ? { soort: "week", dag: +v.dag, van: v.van, tot: v.tot } : { soort: "datum", datum: v.datum, van: v.van, tot: v.tot }) };
+    if ($("pAantal").value) args.p_aantal = +$("pAantal").value;
+    const j = await rpc("club_les_aanvraag", args);
     if (j.fout) { melding("Aanvraag lukte niet: " + j.fout + ".", "fout"); return; }
-    $("pBericht").value = ""; $("pAkkoord").checked = false; VS = []; document.querySelectorAll("#pDomeinen input").forEach((i) => { i.checked = false; }); domeinGrens();
+    $("pBericht").value = ""; $("pAantal").value = ""; $("pAkkoord").checked = false; VS = []; document.querySelectorAll("#pDomeinen input").forEach((i) => { i.checked = false; }); domeinGrens();
     melding("Aanvraag verstuurd. Je coach neemt contact met je op.", "ok"); await laad();
   } finally { $("pVerstuur").disabled = false; }
 }
@@ -799,7 +810,7 @@ async function laadTrainer() {
   if (T.fout) { T = null; D.trainer = false; return; }
     $("tDatum").min = T.vroegst; $("tDatum").max = T.laatst;
   if (!$("tDatum").value) $("tDatum").value = T.vroegst;
-  $("tGrens").textContent = `Vroegst ${datumKort(T.vroegst)} (8 dagen vooraf: leden boeken 7 dagen vooraf), laatst ${datumKort(T.laatst)} (5 weken).`;
+  $("tGrens").textContent = `Eerste les: vroegst ${datumKort(T.vroegst)} (8 dagen vooraf: leden boeken 7 dagen vooraf), laatst ${datumKort(T.laatst)} (5 weken). De volgende lessen van een reeks mogen later vallen.`;
   $("tPiek").textContent = "Piekuren (max. 1 terrein voor lessen, enkel terrein 4): " + piekTekst(T.piekuren) + ". Geen lessen tijdens interclubthuiswedstrijden of tornooien op BTC.";
   $("agendaUitleg").textContent = "Jouw lesmomenten";
   tekenAanvragen(); tekenAanvraagKeuze(); tekenVoorkeur();
@@ -811,7 +822,7 @@ function tekenAanvragen() {
   $("tAanvragen").innerHTML = L.length ? `<div class="aanvragen">${L.map((a) => {
     const st = AST[a.status] || [a.status, ""];
     return `<article class="aanvraag ${PLAN === a.id ? "gekozen" : ""}"><div class="lijn" style="justify-content:space-between"><b>${esc(a.naam)}</b><span class="pill ${st[1]}">${a.status === "open" ? "Nieuw" : st[0]}</span></div>
-      <div class="muted" style="font-size:.82rem">Niveau ${(a.niveaus || []).map((n) => "P" + n).join(", ") || "–"} · aangevraagd op ${datumNL(a.aangemaakt)}${a.lessen ? ` · ${a.lessen} ${a.lessen === 1 ? "les" : "lessen"} ingepland` : ""}</div>
+      <div class="muted" style="font-size:.82rem">Niveau ${(a.niveaus || []).map((n) => "P" + n).join(", ") || "–"} · aangevraagd op ${datumNL(a.aangemaakt)}${a.aantal ? ` · wenst ${a.aantal} ${a.aantal === 1 ? "les" : "lessen"}` : ""}${a.lessen ? ` · ${a.lessen} ${a.lessen === 1 ? "les" : "lessen"} ingepland` : ""}</div>
       <div class="chips">${(a.themas || []).map((t) => `<span class="chip">${esc(naam(t))}</span>`).join("")}</div>
       ${(a.voorstellen || []).length ? `<div class="vslijst"><b>Voorstellen:</b>${a.voorstellen.map((v, i) => `<span class="${v.past ? "past" : ""}">${i + 1}. ${esc(vsTekst(v))}${v.past ? " · past" : ""}<button type="button" data-act="planvs" data-id="${a.id}" data-i="${i}">Gebruik</button></span>`).join("")}</div>` : `<div class="muted" style="font-size:.82rem">Geen voorstel van moment opgegeven.</div>`}
       ${a.bericht ? `<div class="wens">${esc(a.bericht)}</div>` : ""}
@@ -958,14 +969,14 @@ async function controleer() {
   const allesOk = ok.length === r.length;
   VOORSTEL = allesOk ? r : null;
   $("tUitslag").innerHTML = `<div class="controle">${j.momenten.map((c, i) => `<div class="${c.reden ? "nee" : ""}"><b style="color:${c.reden ? "var(--bad)" : "var(--ok)"}">${c.reden ? "✕" : "✓"}</b><b>${fmt(r[i].start)}</b><span>${c.reden ? esc(c.reden) : "kan"}</span></div>`).join("")}</div>
-    ${allesOk ? `<button type="button" class="primary" data-act="voorstel">${TSOORT === "individueel" ? `${r.length > 1 ? r.length + " privélessen" : "Privéles"} inplannen` : r.length > 1 ? `Reeks van ${r.length} lessen voorstellen` : "Lesmoment voorstellen"}</button><span class="muted" style="font-size:.82rem">Daarna krijg je het overzicht voor Dominique om de terreinen in Elit te reserveren.</span>` : `<p class="melding fout">${r.length > 1 ? "Een reeks kan enkel als alle lessen kunnen. Pas het uur, het terrein of het aantal weken aan." : "Dit moment kan niet. Kies een ander uur, terrein of andere datum."}</p>`}`;
+    ${allesOk ? `<button type="button" class="primary" data-act="voorstel">${TSOORT === "individueel" ? `${r.length > 1 ? r.length + " privélessen" : "Privéles"} inplannen` : r.length > 1 ? `Reeks van ${r.length} lessen voorstellen` : "Lesmoment voorstellen"}</button><span class="muted" style="font-size:.82rem">${TSOORT === "individueel" ? "Daarna krijg je het overzicht voor Dominique om de terreinen in Elit te reserveren." : "De hoofdcoach keurt een groepsles eerst goed. Daarna vind je in je agenda het bericht voor Dominique om het terrein te reserveren."}</span>` : `<p class="melding fout">${r.length > 1 ? "Een reeks kan enkel als alle lessen kunnen. Pas het uur, het terrein of het aantal weken aan." : "Dit moment kan niet. Kies een ander uur, terrein of andere datum."}</p>`}`;
 }
 async function stelVoor() {
   if (!VOORSTEL || !VOORSTEL.length) return;
   const j = await rpc("club_les_voorstellen", { p_momenten: VOORSTEL });
   if (j.fout) { $("tUitslag").innerHTML = `<p class="melding fout">${esc(j.fout)}</p>`; return; }
   VOORSTEL = null; const wasPrive = TSOORT === "individueel";
-  $("tUitslag").innerHTML = `<p class="melding ok">${j.ok.length} ${wasPrive ? `privéles${j.ok.length === 1 ? "" : "sen"} ingepland; de lesnemer ziet ${j.ok.length === 1 ? "ze" : "ze"} nu bij Mijn lessen` : `lesmoment${j.ok.length === 1 ? "" : "en"} voorgesteld`}${j.geweigerd.length ? ` · ${j.geweigerd.length} geweigerd` : ""}.</p>
+  $("tUitslag").innerHTML = `<p class="melding ok">${j.ok.length} ${wasPrive ? `privéles${j.ok.length === 1 ? "" : "sen"} ingepland; de lesnemer ziet ${j.ok.length === 1 ? "ze" : "ze"} nu bij Mijn lessen` : `lesmoment${j.ok.length === 1 ? "" : "en"} voorgesteld`}${j.geweigerd.length ? ` · ${j.geweigerd.length} geweigerd` : ""}.${j.goedkeuring ? " De hoofdcoach moet het voorstel eerst goedkeuren. Daarna staat het bericht voor Dominique in je agenda." : ""}</p>
     ${j.bericht ? `<div class="lbl">Bericht voor Dominique (e-mail of WhatsApp)</div><pre class="bericht" id="bericht">${esc(j.bericht)}</pre><button type="button" data-act="kopieer">Kopieer bericht</button><span class="melding" id="kopieMelding"></span>` : ""}`;
   await laadTrainer();
 }
@@ -980,13 +991,13 @@ function tekenAgenda() {
       <select data-act="bet" data-id="${i.id}" data-veld="voorschot" aria-label="Voorschot ${esc(i.naam)}">${BET.map((b) => `<option ${b === i.voorschot ? "selected" : ""}>${b}</option>`).join("")}</select>
       ${m.status === "bevestigd" || i.restbedrag !== "n.v.t." ? `<select data-act="bet" data-id="${i.id}" data-veld="restbedrag" aria-label="Restbedrag ${esc(i.naam)}">${REST.map((b) => `<option ${b === i.restbedrag ? "selected" : ""}>${b}</option>`).join("")}</select>` : ""}</div>`).join("");
     const acties = [];
-    if (m.status === "voorgesteld") acties.push(`<button type="button" data-act="terrein" data-id="${m.id}">Terrein gereserveerd</button>`);
+    if (m.status === "voorgesteld") acties.push(`<button type="button" data-act="bericht" data-id="${m.id}">Bericht voor Dominique</button>`, `<button type="button" data-act="terrein" data-id="${m.id}">Terrein gereserveerd</button>`);
     if (m.status === "open" && vol) acties.push(`<button type="button" class="primary" data-act="bevestig" data-id="${m.id}">Bevestigen</button>`);
-    if (["voorgesteld", "open"].includes(m.status)) acties.push(`<button type="button" data-act="sluit" data-id="${m.id}" style="color:var(--bad)">Sluiten</button>`);
+    if (["aangevraagd", "voorgesteld", "open"].includes(m.status)) acties.push(`<button type="button" data-act="sluit" data-id="${m.id}" style="color:var(--bad)">Sluiten</button>`);
     return `<tr><td><b>${fmt(m.start)}</b>–${eind(m.start, m.duur)}<div class="muted">terrein ${m.terrein}${m.reeks ? ` · reeks ${m.reeks}` : ""}</div></td><td>${esc(m.thema || "–")}</td>
       <td>${pakket(m.soort)}<div class="muted">${m.soort === "individueel" ? esc(m.lesnemer || "–") : niv(m)}</div></td>
       <td><b>${m.bezet} / ${m.plaatsen}</b><div class="namen">${namen || `<span class="muted">nog niemand</span>`}</div></td>
-      <td><span class="pill ${m.status === "open" && vol ? "warn" : s[1]}">${m.status === "open" && vol ? "Te bevestigen" : s[0]}</span></td>
+      <td><span class="pill ${m.status === "open" && vol ? "warn" : s[1]}">${m.status === "open" && vol ? "Te bevestigen" : m.status === "gesloten" && m.afkeur_reden ? "Afgekeurd" : s[0]}</span>${m.afkeur_reden ? `<div class="muted" style="font-size:.82rem;margin-top:4px">${esc(m.afkeur_reden)}</div>` : ""}</td>
       <td><div class="acties">${acties.join("")}</div></td></tr>`;
   }).join("")}</tbody></table>`;
 }
@@ -1029,7 +1040,23 @@ async function laadBeschikbaarheid() {
 $("bVorige").addEventListener("click", () => { const x = new Date(BWEEK + "T12:00"); x.setDate(x.getDate() - 7); BWEEK = isoD(x); laadBeschikbaarheid().catch((err) => melding(err.message, "fout")); });
 $("bVolgende").addEventListener("click", () => { const x = new Date(BWEEK + "T12:00"); x.setDate(x.getDate() + 7); BWEEK = isoD(x); laadBeschikbaarheid().catch((err) => melding(err.message, "fout")); });
 
+const berichtVak = (tekst, id) => `<div class="lbl" style="margin-top:8px">Bericht voor Dominique (e-mail of WhatsApp)</div><pre class="bericht" id="${id}">${esc(tekst)}</pre><div class="lijn"><button type="button" data-act="kopieer" data-doel="${id}">Kopieer bericht</button><span class="melding"></span></div>`;
+/* Groepslessen wachten op goedkeuring door een hoofdcoach (10/12/2026): per reeks goedkeuren of afkeuren met reden. */
+async function laadGoedkeuringen() {
+  const G = await rpc("club_les_goedkeuringen");
+  if (G.fout) { $("gkLijst").innerHTML = `<div class="leeg">${esc(G.fout)}</div>`; return; }
+  const L = G.reeksen || [];
+  $("gkLijst").innerHTML = L.length ? `<div class="aanvragen">${L.map((r) => `<article class="aanvraag">
+      <div class="lijn" style="justify-content:space-between"><b>${esc(r.trainer)}${r.eigen ? " (jouw voorstel)" : ""}</b><span class="pill warn">${r.lessen === 1 ? "1 les" : "Reeks van " + r.lessen + " lessen"}</span></div>
+      <div class="muted" style="font-size:.82rem">Groepsles ${r.niveau_min === r.niveau_max ? "P" + r.niveau_min : `P${r.niveau_min}–P${r.niveau_max}`} · voorgesteld op ${datumNL(r.aangemaakt)}</div>
+      <div class="vslijst">${r.momenten.map((m) => `<span>${fmt(m.start)}–${eind(m.start, m.duur)} · terrein ${m.terrein}${m.thema ? " · " + esc(m.thema) : ""}</span>`).join("")}</div>
+      <div class="lijn"><button type="button" class="primary" data-act="gk-ok" data-id="${r.moment}">Goedkeuren</button>
+        <input type="text" id="gkReden${r.moment}" maxlength="300" placeholder="Reden voor de trainer" aria-label="Reden voor de trainer" hidden style="flex:1 1 200px">
+        <button type="button" data-act="gk-nee" data-id="${r.moment}" style="color:var(--bad)">Afkeuren</button></div></article>`).join("")}</div>`
+    : `<div class="leeg">Geen voorstellen die op goedkeuring wachten.</div>`;
+}
 async function laadOverzicht() {
+  laadGoedkeuringen().catch((err) => { $("gkLijst").innerHTML = `<div class="leeg">${esc(err.message)}</div>`; });
   laadBeschikbaarheid().catch((err) => { $("bSignalen").innerHTML = `<div class="leeg">${esc(err.message)}</div>`; });
   const [van, tot] = periode();
   O = await rpc("club_les_overzicht", { p_van: van, p_tot: tot });
@@ -1214,7 +1241,10 @@ document.addEventListener("click", async (e) => {
       melding(j.fout ? j.fout : "Aanvraag ingetrokken.", j.fout ? "fout" : "ok"); await laad(); return;
     }
     if (a === "plan") {
-      PLAN = id; zetSoort("individueel"); tekenAanvragen(); tekenThemas(true);
+      PLAN = id; zetSoort("individueel"); tekenAanvragen();
+      { const aanv = (T.aanvragen || []).find((x) => x.id === id);
+        if (aanv && aanv.aantal) $("tWeken").value = String(Math.min(5, Math.max(1, aanv.aantal - (aanv.lessen || 0)))); }
+      tekenThemas(true);
       zetDeel("lesgeven", "lesmomenten");
       $("nieuwPaneel").scrollIntoView({ behavior: "smooth", block: "start" }); $("tDatum").focus({ preventScroll: true }); return;
     }
@@ -1239,7 +1269,26 @@ document.addEventListener("click", async (e) => {
       if (PLAN === id) PLAN = null;
       melding(a === "afwijzen" ? "Aanvraag afgewezen. Laat het de lesnemer ook even weten." : "Aanvraag afgesloten.", "ok"); await laadTrainer(); return;
     }
-    if (a === "kopieer") { try { await navigator.clipboard.writeText($("bericht").textContent); $("kopieMelding").textContent = "Gekopieerd."; } catch (_) { const r = document.createRange(); r.selectNodeContents($("bericht")); getSelection().removeAllRanges(); getSelection().addRange(r); $("kopieMelding").textContent = "Geselecteerd: kopieer met Ctrl+C."; } return; }
+    if (a === "kopieer") { const bron = $(b.dataset.doel || "bericht"), ml = b.nextElementSibling;
+      try { await navigator.clipboard.writeText(bron.textContent); if (ml) ml.textContent = "Gekopieerd."; } catch (_) { const r = document.createRange(); r.selectNodeContents(bron); getSelection().removeAllRanges(); getSelection().addRange(r); if (ml) ml.textContent = "Geselecteerd: kopieer met Ctrl+C."; } return; }
+    if (a === "bericht") {
+      const j = await rpc("club_les_bericht", { p_moment: id });
+      $("agendaBericht").innerHTML = j.fout ? `<p class="melding fout">${esc(j.fout)}</p>` : berichtVak(j.bericht, "berichtAgenda");
+      if (!j.fout) $("agendaBericht").scrollIntoView({ behavior: "smooth", block: "nearest" }); return;
+    }
+    if (a === "gk-ok" || a === "gk-nee") {
+      if (a === "gk-nee") {
+        const veld = $("gkReden" + id);
+        if (veld.hidden) { veld.hidden = false; veld.focus(); b.textContent = "Afkeuren bevestigen"; return; }
+        if (!veld.value.trim()) { melding("Geef een reden voor de trainer.", "fout"); veld.focus(); return; }
+      }
+      b.disabled = true;
+      const j = await rpc("club_les_goedkeur", { p_moment: id, p_actie: a === "gk-ok" ? "goedkeuren" : "afkeuren", p_reden: a === "gk-nee" ? $("gkReden" + id).value : null });
+      if (j.fout) { melding(j.fout, "fout"); b.disabled = false; return; }
+      melding(a === "gk-ok" ? "Goedgekeurd. De trainer krijgt een melding en laat het terrein reserveren." : "Afgekeurd. De trainer ziet de reden in zijn agenda.", "ok");
+      $("gkBericht").innerHTML = a === "gk-ok" && j.bericht ? berichtVak(j.bericht, "berichtGk") : "";
+      await laadOverzicht(); return;
+    }
     if (a === "terrein" || a === "bevestig" || a === "sluit") {
       if (a === "sluit" && b.dataset.zeker !== "1") { b.dataset.zeker = "1"; b.textContent = "Zeker sluiten?"; return; }
       const fn = { terrein: "club_les_terrein", bevestig: "club_les_bevestig", sluit: "club_les_sluit" }[a];

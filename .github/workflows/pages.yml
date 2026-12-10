@@ -37,6 +37,18 @@ jobs:
       - name: Code ophalen
         uses: actions/checkout@v4
 
+      # GitHub Pages laat browsers elk bestand 10 minuten bewaren. Zonder deze stap kan een nieuwe pagina dus nog
+      # even met een oud toegang.js werken (bv. een knop in het hoofdmenu die ontbreekt). Elke publicatie geeft de
+      # eigen scripts daarom een nieuw adres (toegang.js?v=<commit>); de bestanden in de repo zelf blijven ongewijzigd.
+      - name: Versie op de eigen scripts zetten
+        run: |
+          v="${GITHUB_SHA::8}"
+          find . -name '*.html' -not -path './.git/*' -print0 \
+            | xargs -0 sed -i -E 's#(<script[^>]* src="[^":?]+\.js)"#\1?v='"$v"'"#g'
+          echo "Gestempeld met $v:"
+          grep -rho --include='*.html' -E 'src="[^"]+\.js\?v=[0-9a-f]+"' . | sort | uniq -c
+          test "$(grep -rlE --include='*.html' '<script[^>]* src="[^":?]+\.js"' . | wc -l)" -eq 0
+
       - name: Pages instellen
         uses: actions/configure-pages@v5
 

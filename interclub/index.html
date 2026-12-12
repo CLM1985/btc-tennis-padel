@@ -79,6 +79,20 @@ fieldset{border:0;margin:0;padding:0;min-width:0;display:flex;flex-direction:col
 legend{font-weight:600;font-size:14px;padding:0;margin-bottom:6px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{position:relative}
+.routes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:520px){.routes{grid-template-columns:1fr}}
+.route{position:relative;display:block;cursor:pointer}
+.route input{position:absolute;opacity:0;pointer-events:none}
+.route span{display:flex;flex-direction:column;gap:4px;height:100%;box-sizing:border-box;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.route span b{font:700 17px/1.1 var(--display);text-transform:uppercase}
+.route span small{font-size:13px;color:var(--muted);line-height:1.4}
+.route input:checked+span{border-color:var(--court);box-shadow:0 0 0 2px var(--court)}
+.route input:focus-visible+span{outline:3px solid var(--court);outline-offset:2px}
+.indreeks{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.indreeks input{accent-color:var(--court);width:18px;height:18px;margin:0;flex:none}
+.indreeks small{display:block;color:var(--muted);font-size:13px}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.45}
+.check input{accent-color:var(--court);width:18px;height:18px;margin:2px 0 0;flex:none}
 .chip input,.reeks input{position:absolute;opacity:0;pointer-events:none}
 .chip span{display:inline-block;padding:7px 14px;border:1px solid var(--line);border-radius:999px;cursor:pointer;font-weight:600;font-size:14px;background:var(--bg)}
 .chip input:checked+span{background:var(--court);border-color:var(--court);color:var(--surface)}
@@ -272,6 +286,13 @@ footer{font-size:13px;color:var(--muted);text-align:center}
 
   <!-- ===================== Inschrijven ===================== -->
   <div id="paneIn" role="tabpanel" aria-labelledby="tabIn" hidden>
+  <section class="step" id="stapRoute" hidden style="margin-bottom:16px">
+    <h2>Hoe schrijf je in?</h2>
+    <div class="routes" role="radiogroup" aria-label="Hoe schrijf je in?">
+      <label class="route"><input type="radio" name="route" id="routePloeg" value="ploeg" checked><span><b>Met een ploeg</b><small id="routePloegTekst">Je bent kapitein en schrijft je ploeg in.</small></span></label>
+      <label class="route"><input type="radio" name="route" id="routeInd" value="individueel"><span><b>Individueel</b><small>Je hebt (nog) geen ploeg. Schrijf je in met je klassement. De commissie zoekt een plaats voor je in een ploeg.</small></span></label>
+    </div>
+  </section>
   <form id="form" novalidate autocomplete="off">
     <div style="display:flex;flex-direction:column;gap:16px">
       <div id="periodeInfo" class="notice" hidden></div>
@@ -296,6 +317,13 @@ footer{font-size:13px;color:var(--muted);text-align:center}
         <h2><span class="n">2</span>Kapitein</h2>
         <div class="kap"><span class="lbl">Kapitein:</span> <b id="kapNaam"></b> <span class="badge" id="kapBadge" hidden></span></div>
         <p class="hint">Je schrijft de ploeg in als kapitein. Een andere kapitein? Laat die zelf aanmelden en inschrijven.</p>
+        <fieldset id="fsSpeelt" hidden>
+          <legend>Speel je zelf mee in deze ploeg?</legend>
+          <div class="chips">
+            <label class="chip"><input type="radio" name="speelt" id="speeltJa" value="ja" checked><span>Ja, ik speel mee</span></label>
+            <label class="chip"><input type="radio" name="speelt" id="speeltNee" value="nee"><span>Nee, enkel kapitein</span></label>
+          </div>
+        </fieldset>
         <div class="grid2">
           <div class="f"><label for="email">E-mailadres</label><input type="email" id="email" autocomplete="email" maxlength="120" required></div>
           <div class="f"><label for="gsm">Gsm <span class="opt">(optioneel)</span></label><input type="tel" id="gsm" autocomplete="tel" maxlength="30"></div>
@@ -310,8 +338,8 @@ footer{font-size:13px;color:var(--muted);text-align:center}
       </section>
 
       <section class="step">
-        <h2><span class="n">3</span>Teamgenoten</h2>
-        <p class="hint">Zoek elke speler in de ledenlijst. Je kan enkel spelers kiezen die volgens het reglement speelgerechtigd zijn in de gekozen reeks (klassement en categorie). Staat iemand er niet in, kies dan "manueel invullen". Minstens 5 teamgenoten naast jezelf, maximaal 7. Teamgenoten met meldingen aan krijgen bericht dat ze ingeschreven zijn.</p>
+        <h2><span class="n">3</span>Spelers</h2>
+        <p class="hint"><span id="teamHint"></span> Zoek elke speler in de ledenlijst. Je kan enkel spelers kiezen die volgens het reglement speelgerechtigd zijn in de gekozen reeks (klassement en categorie). Staat iemand er niet in, kies dan "manueel invullen". Spelers met meldingen aan krijgen bericht dat ze ingeschreven zijn.</p>
         <div class="team" id="team"></div>
         <div class="notice" id="rotatieInfo" hidden aria-live="polite"></div>
         <div class="f"><label for="opmerking">Opmerking <span class="opt">(optioneel)</span></label><textarea id="opmerking" maxlength="500" placeholder="Bv. ploeg van vorig seizoen, nieuwe leden in de ploeg"></textarea></div>
@@ -337,6 +365,42 @@ footer{font-size:13px;color:var(--muted);text-align:center}
     </div>
     <p class="hint" id="geenBetaling" hidden>Over het inschrijvingsgeld krijg je later bericht van de padelcommissie.</p>
     <button type="button" class="ghost" id="nogEen">Nog een ploeg inschrijven</button>
+  </section>
+
+  <form id="formInd" novalidate autocomplete="off" hidden>
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <section class="step">
+        <h2><span class="n">1</span>Jouw gegevens</h2>
+        <div class="kap"><span class="lbl">Speler:</span> <b id="indNaam"></b> <span class="badge ok" id="indKlass" hidden></span></div>
+        <p class="hint">Naam en klassement komen uit de ledenlijst. Klopt iets niet? Contacteer de padelcommissie.</p>
+      </section>
+      <section class="step">
+        <h2><span class="n">2</span>In welke reeksen wil je spelen?</h2>
+        <p class="hint">Enkel de reeksen waarin je speelgerechtigd bent. Kies er één of meer.</p>
+        <div id="indReeksen" style="display:flex;flex-direction:column;gap:8px"></div>
+      </section>
+      <section class="step">
+        <h2><span class="n">3</span>Contact</h2>
+        <div class="grid2">
+          <div class="f"><label for="indEmail">E-mailadres</label><input type="email" id="indEmail" autocomplete="email" maxlength="120" required></div>
+          <div class="f"><label for="indGsm">Gsm <span class="opt">(optioneel)</span></label><input type="tel" id="indGsm" autocomplete="tel" maxlength="30"></div>
+        </div>
+        <label class="check"><input type="checkbox" id="indToestemming">Mijn e-mail en gsm mogen gedeeld worden met de kapitein van de ploeg waarin ik geplaatst word.</label>
+        <div class="f"><label for="indOpmerking">Opmerking <span class="opt">(optioneel)</span></label><textarea id="indOpmerking" maxlength="500" placeholder="Bv. graag in dezelfde ploeg als …"></textarea></div>
+      </section>
+      <p class="notice"><b>Geen garantie op een plaats.</b> De padelcommissie doet het maximale om iedereen een kans in de interclub te geven. Individueel inschrijven is gratis. Wie in een ploeg speelt, moet lid zijn in het nieuwe lidjaar.</p>
+      <div class="actions">
+        <p class="err" id="indFout" role="alert" hidden></p>
+        <button type="submit" class="primary" id="indVerzend">Individueel inschrijven</button>
+      </div>
+    </div>
+  </form>
+
+  <section class="step" id="klaarInd" hidden aria-live="polite">
+    <h2><span class="n">✓</span>Inschrijving ontvangen</h2>
+    <div class="ref"><code id="indRef"></code></div>
+    <dl class="sum" id="indSamenvatting"></dl>
+    <p class="hint">Je krijgt een melding zodra de padelcommissie je in een ploeg plaatst. Je inschrijving staat bij Mijn ploegen.</p>
   </section>
   </div>
 
@@ -393,6 +457,8 @@ footer{font-size:13px;color:var(--muted);text-align:center}
       <div class="telling" id="ovTelling"></div>
       <p class="hint">Inschrijvingen via de app én via het publieke formulier. Status en notities worden bewaard zodra je ze wijzigt en staan in het logboek.</p>
       <div id="ovLijst" style="display:flex;flex-direction:column;gap:12px"></div>
+      <h2 id="ovIndKop" hidden style="margin:12px 0 0;font:700 22px/1.1 var(--display)">Individuele spelers</h2>
+      <div id="ovInd" style="display:flex;flex-direction:column;gap:12px"></div>
     </div>
   </div>
 
@@ -406,7 +472,14 @@ footer{font-size:13px;color:var(--muted);text-align:center}
   const FN = "https://povgjkvmzfrhhaxfanwn.supabase.co/functions/v1/";   // Edge Functions (Mollie)
   const KEY = "sb_publishable_LfcbY6X1DgOBFW1rH3Umnw__RdObpur"; // publieke sleutel: enkel toegang tot functies die zelf de sessie controleren
   const TOKEN = window.BTC && window.BTC.token;
-  const MIN_TEAM = 5, MAX_TEAM = 7;
+  // Aantal spelers per ploeg volgens de periode (spelers_min/spelers_max; leeg = oude regel 6–8, kapitein speelt altijd mee).
+  const speeltMee = () => !periode || periode.spelers_min == null || !$("speeltNee").checked;
+  function grenzen(){
+    const min = periode && periode.spelers_min != null ? periode.spelers_min : 6;
+    const max = periode && periode.spelers_max != null ? periode.spelers_max : 8;
+    const k = speeltMee() ? 1 : 0;
+    return {min:min, max:max, teamMin:min - k, teamMax:max - k, velden:max};
+  }
   const CAT_NAAM = {"PADEL OPEN":"Open","PADEL DAMES":"Dames","PADEL GEMENGD":"Gemengd","PADEL OPEN 40":"Open 40+","PADEL DAMES 40":"Dames 40+"};
   const STATUS = ["nieuw","bevestigd","ingeschreven bij TV","geannuleerd"];
   const BETAAL = ["open","betaald","vrijgesteld","geannuleerd","terugbetaald"];
@@ -542,6 +615,7 @@ footer{font-size:13px;color:var(--muted);text-align:center}
     inp.addEventListener("blur", () => setTimeout(sluit, 120));
     wis.addEventListener("click", () => { zet("zoek","",null); inp.focus(); });
     st.el = wrap; st.input = inp;
+    st.zetLabel = (t, verpl) => { lab.textContent = t + " "; if(!verpl) lab.appendChild(el("span",{class:"opt",text:"(optioneel)"})); };
     return st;
   }
 
@@ -566,7 +640,11 @@ footer{font-size:13px;color:var(--muted);text-align:center}
       box.appendChild(el("label",{class:"chip"}, inp, el("span",{text:(CAT_NAAM[r.categorie]||r.categorie) + (multiComp ? " · " + r.competitie.replace(/^Padel /,"") : "")})));
     });
     $("reeksen").textContent = ""; $("fsReeks").hidden = true; $("keuze").hidden = true;
-    toonKapitein();
+    $("fsSpeelt").hidden = p.spelers_min == null; $("speeltJa").checked = true;
+    $("stapRoute").hidden = !p.individueel;
+    if(!p.individueel) $("routePloeg").checked = true;
+    indGeladen = null; toonRoute();
+    bouwVelden();
   }
   /* Wat het inschrijvingsgeld per ploeg dekt (padelcommissie, 9/12/2026). Enkel bij een bedrag per ploeg. */
   function toonInbegrepen(p){
@@ -617,7 +695,10 @@ footer{font-size:13px;color:var(--muted);text-align:center}
     const b = $("kapBadge");
     if(kapitein.klassement == null && kapitein.ongeldig == null){ b.hidden = true; return; }
     b.hidden = false;
-    if(kapitein.ongeldig){ b.className = "badge man"; b.textContent = "Niet speelgerechtigd in deze reeks (" + kapitein.ongeldig + "). Geen probleem als je zelf niet meespeelt."; }
+    if(kapitein.ongeldig){
+      b.className = speeltMee() && periode.spelers_min != null ? "badge nok" : "badge man";
+      b.textContent = "Niet speelgerechtigd in deze reeks (" + kapitein.ongeldig + ")." + (speeltMee() && periode.spelers_min != null ? " Kies „Nee, enkel kapitein” of een andere reeks." : " Geen probleem als je zelf niet meespeelt.");
+    }
     else { b.className = "badge ok"; b.textContent = "Lid " + periode.leden_jaar + (kapitein.klassement ? " · " + kapitein.klassement : ""); }
   }
   async function controleerKapitein(reeks){
@@ -647,8 +728,8 @@ footer{font-size:13px;color:var(--muted);text-align:center}
   function rotatieCheck(){
     const box = $("rotatieInfo");
     const rid = huidigeReeks(); const r = rid && periode ? periode.reeksen.find(x => x.reeks===rid) : null;
-    const pts = team.filter(v => v.modus==="lid" && !v.ongeldig).map(v => punten(v.klassement));
-    if(!kapitein.ongeldig && kapitein.klassement) pts.push(punten(kapitein.klassement));
+    const pts = team.slice(0, grenzen().teamMax).filter(v => v.modus==="lid" && !v.ongeldig).map(v => punten(v.klassement));
+    if(speeltMee() && !kapitein.ongeldig && kapitein.klassement) pts.push(punten(kapitein.klassement));
     const p = pts.filter(x => x != null);
     if(!r || p.length < 4){ box.hidden = true; return; }
     let ok = 0, tot = 0; const n = p.length;
@@ -660,14 +741,98 @@ footer{font-size:13px;color:var(--muted);text-align:center}
 
   function bouwVelden(){
     const box = $("team"); box.textContent = ""; team = [];
-    for(let i=1;i<=MAX_TEAM;i++){ const v = ledenVeld("tg"+i,"Teamgenoot " + i, i<=MIN_TEAM); team.push(v); box.appendChild(v.el); }
+    const g = grenzen();
+    for(let i=1;i<=g.velden;i++){ const v = ledenVeld("tg"+i,"Speler " + i, false); team.push(v); box.appendChild(v.el); }
+    pasVeldenAan();
   }
+  // labels, verplichte velden en zichtbaarheid volgens "speel je zelf mee"
+  function pasVeldenAan(){
+    const g = grenzen(), mee = speeltMee();
+    team.forEach((v,i) => {
+      const nr = i + (mee ? 2 : 1);   // speelt de kapitein mee, dan is hij speler 1
+      v.zetLabel("Speler " + nr, i < g.teamMin);
+      v.el.hidden = i >= g.teamMax;
+    });
+    $("teamHint").textContent = mee
+      ? "Minstens " + g.min + " spelers: jij en " + g.teamMin + " teamgenoten. Maximaal " + g.max + "."
+      : "Minstens " + g.min + " spelers naast jou als kapitein. Maximaal " + g.max + ".";
+    $("routePloegTekst").textContent = periode && periode.spelers_min != null
+      ? "Je bent kapitein en schrijft je ploeg in met minstens " + g.min + " spelers. Speel je zelf mee, dan tel jij mee als speler."
+      : "Je bent kapitein en schrijft je ploeg in.";
+    toonKapitein(); rotatieCheck();
+  }
+  ["speeltJa","speeltNee"].forEach(id => $(id).addEventListener("change", pasVeldenAan));
   function vulContact(){
     const v = data.vorig; if(!v) return;
     if(!$("email").value) $("email").value = v.email || "";
     if(!$("gsm").value) $("gsm").value = v.gsm || "";
     if(v.interclubleider != null && !document.querySelector("input[name=leider]:checked")) $(v.interclubleider ? "leiderJa" : "leiderNee").checked = true;
   }
+
+  /* ---------- Individueel inschrijven (beslissing padelcommissie 12/12/2026) ---------- */
+  // Gratis, zonder garantie op een plaats; de commissie plaatst de speler in een ploeg (club_ic_individueel_plaats).
+  let indGeladen = null;
+  const reeksTekst = id => {
+    const r = periode && periode.reeksen.find(x => x.reeks===id);
+    if(r) return (CAT_NAAM[r.categorie]||r.categorie) + " " + reeksNaam(r);
+    const m = /^(PADEL .+?) - (\w+)$/.exec(id || ""); return m ? (CAT_NAAM[m[1]]||m[1]) + " " + (/^\d{2,}$/.test(m[2]) ? "P" + m[2] : "Reeks " + m[2]) : (id || "");
+  };
+  function toonRoute(){
+    const ind = !!(periode && periode.individueel && $("routeInd").checked);
+    $("form").hidden = ind; $("klaar").hidden = true; $("klaarInd").hidden = true;
+    $("formInd").hidden = !ind;
+    if(ind) laadIndividueel();
+  }
+  ["routePloeg","routeInd"].forEach(id => $(id).addEventListener("change", toonRoute));
+  async function laadIndividueel(){
+    if(indGeladen === periode.id) return;
+    indGeladen = periode.id;
+    $("indNaam").textContent = kapitein.naam;
+    if(!$("indEmail").value && data.vorig) { $("indEmail").value = data.vorig.email || ""; $("indGsm").value = data.vorig.gsm || ""; }
+    const box = $("indReeksen"); box.textContent = ""; box.appendChild(el("p",{class:"hint",text:"Reeksen laden…"}));
+    $("indVerzend").disabled = false; $("indFout").hidden = true;
+    try{
+      const d = await rpc("club_ic_mijn_reeksen", {p_token:TOKEN, p_periode_id:periode.id});
+      if(d.fout) throw new Error(d.fout);
+      box.textContent = "";
+      const ok = (d.reeksen||[]).filter(r => r.ok);
+      const kl = (d.reeksen||[]).map(r => r.klassement).find(Boolean);
+      $("indKlass").hidden = !kl; $("indKlass").textContent = kl ? "Klassement " + kl : "";
+      const al = (data.mijn_individueel||[]).find(x => x.seizoen===periode.seizoen && x.jaar===periode.jaar);
+      if(d.ploeg || al){
+        box.appendChild(el("p",{class:"notice",text: d.ploeg ? "Je staat al in een ingeschreven ploeg (" + d.ploeg + "). Individueel inschrijven is dan niet nodig." : "Je bent al individueel ingeschreven (" + al.referentie + "). Je inschrijving staat bij Mijn ploegen."}));
+        $("indVerzend").disabled = true; return;
+      }
+      if(!ok.length){ box.appendChild(el("p",{class:"notice",text:"Je bent in geen enkele reeks speelgerechtigd (geen padelklassement of niet in de ledenlijst " + periode.leden_jaar + "). Contacteer de padelcommissie."})); $("indVerzend").disabled = true; return; }
+      ok.forEach((r,i) => box.appendChild(el("label",{class:"indreeks"},
+        el("input",{type:"checkbox",name:"indReeks",value:r.reeks,id:"ir"+i}),
+        el("span",{}, el("b",{text:(CAT_NAAM[r.categorie]||r.categorie) + " " + reeksNaam(r)}),
+          el("small",{text:(r.dag_uur || "speelmoment volgt") + " · P" + r.klassement_min + "–P" + r.klassement_max})))));
+    }catch(e){ if(e.message!=="niet aangemeld"){ box.textContent = ""; box.appendChild(el("p",{class:"notice","data-kind":"err",text:"Reeksen laden lukte niet: " + e.message})); } }
+  }
+  $("formInd").addEventListener("submit", async e => {
+    e.preventDefault();
+    const f = $("indFout"); f.hidden = true;
+    const toon = (msg, veld) => { f.textContent = msg; f.hidden = false; if(veld) veld.focus(); };
+    const reeksen = [...document.querySelectorAll("input[name=indReeks]:checked")].map(x => x.value);
+    const email = $("indEmail").value.trim();
+    if(!reeksen.length) return toon("Kies minstens één reeks.", document.querySelector("input[name=indReeks]"));
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toon("Vul een geldig e-mailadres in.", $("indEmail"));
+    const knop = $("indVerzend"); knop.disabled = true; knop.textContent = "Bezig met verzenden…";
+    try{
+      const r = await rpc("club_ic_individueel", {p_token:TOKEN, p_periode_id:periode.id, p_reeksen:reeksen, p_email:email,
+        p_gsm:$("indGsm").value.trim() || null, p_toestemming:$("indToestemming").checked, p_opmerking:$("indOpmerking").value.trim() || null});
+      if(r.fout) return toon("Inschrijven lukte niet: " + r.fout + ".");
+      $("indRef").textContent = r.referentie;
+      const sum = $("indSamenvatting"); sum.textContent = "";
+      [["Interclub", periode.seizoen + " " + periode.jaar + " · individueel"], ["Klassement", r.klassement || "–"],
+       ["Reeksen", (r.reeksen||[]).map(reeksTekst).join(", ")], ["Betaling", "Geen. Individueel inschrijven is gratis."]]
+        .forEach(([k,v]) => sum.append(el("dt",{text:k}), el("dd",{text:v})));
+      $("formInd").hidden = true; $("stapRoute").hidden = true; $("klaarInd").hidden = false; window.scrollTo({top:0, behavior:"smooth"});
+      herlaad();
+    }catch(err){ if(err.message!=="niet aangemeld") toon(err.name==="AbortError" ? "De server antwoordt niet. Probeer opnieuw." : "Verzenden lukte niet: " + err.message); }
+    finally{ knop.disabled = false; knop.textContent = "Individueel inschrijven"; }
+  });
 
   /* ---------- Verzenden ---------- */
   function fout(msg, veld){
@@ -688,17 +853,19 @@ footer{font-size:13px;color:var(--muted);text-align:center}
     const leider = document.querySelector("input[name=leider]:checked");
     const reeks = document.querySelector("input[name=reeks]:checked");
     if(!reeks) return fout(gekozenCat ? "Kies een niveau." : "Kies een categorie en een niveau.", document.querySelector(gekozenCat ? "input[name=reeks]" : "input[name=categorie]"));
-    const ongeldig = team.find(v => v.modus==="lid" && v.ongeldig);
+    const g = grenzen(), actief = team.slice(0, g.teamMax);
+    if(speeltMee() && periode.spelers_min != null && kapitein.ongeldig) return fout("Je bent niet speelgerechtigd in deze reeks (" + kapitein.ongeldig + "). Kies „Nee, enkel kapitein” of een andere reeks.", $("speeltNee"));
+    const ongeldig = actief.find(v => v.modus==="lid" && v.ongeldig);
     if(ongeldig) return fout(ongeldig.naam + " is niet speelgerechtigd in deze reeks (" + ongeldig.ongeldig + "). Kies een andere reeks of een andere speler.", ongeldig.input);
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return fout("Vul een geldig e-mailadres in.", $("email"));
     if(!leider) return fout("Duid aan of je de opleiding Interclubleider gevolgd hebt.", $("leiderJa"));
     const namen = [], ids = [];
-    for(const v of team){
+    for(const v of actief){
       const w = waarde(v); if(!w) continue;
       if(w.open) return fout("Kies " + v.input.value.trim() + " uit de lijst, of kies “manueel invullen”.", v.input);
       namen.push(w.naam); ids.push(w.speler_id);
     }
-    if(namen.length < MIN_TEAM){ const leeg = team.find(v => !waarde(v)); return fout("Vul minstens " + MIN_TEAM + " teamgenoten in.", leeg && leeg.input); }
+    if(namen.length < g.teamMin){ const leeg = actief.find(v => !waarde(v)); return fout("Vul minstens " + g.teamMin + " spelers in" + (speeltMee() ? " naast jezelf" : "") + ".", leeg && leeg.input); }
     const alle = ids.filter(x => x != null);
     if(new Set(alle).size !== alle.length) return fout("Dezelfde speler staat er meer dan één keer in.");
     const knop = $("verzend"); knop.disabled = true; knop.textContent = "Bezig met verzenden…";
@@ -706,9 +873,9 @@ footer{font-size:13px;color:var(--muted);text-align:center}
       const res = await rpc("club_ic_inschrijven", {
         p_token:TOKEN, p_periode_id:periode.id, p_reeks:reeks.value, p_email:email,
         p_gsm:$("gsm").value.trim() || null, p_interclubleider: leider.value==="ja",
-        p_teamgenoten:namen, p_teamgenoten_ids:ids, p_opmerking:$("opmerking").value.trim() || null});
+        p_teamgenoten:namen, p_teamgenoten_ids:ids, p_opmerking:$("opmerking").value.trim() || null, p_kapitein_speelt: speeltMee()});
       if(res && res.fout) return fout("Inschrijven lukte niet: " + res.fout + ".");
-      toonKlaar(res, reeks.value, namen.length + 1);
+      toonKlaar(res, reeks.value, namen.length + (speeltMee() ? 1 : 0));
       herlaad();
     }catch(err){
       if(err.message!=="niet aangemeld") fout(err.name==="AbortError" ? "De server antwoordt niet. Controleer je internetverbinding en probeer opnieuw." : "Verzenden lukte niet: " + err.message);
@@ -721,7 +888,7 @@ footer{font-size:13px;color:var(--muted);text-align:center}
     [["Interclub", periode.seizoen + " " + periode.jaar],
      ["Reeks", (CAT_NAAM[r.categorie]||r.categorie) + " " + reeksNaam(r) + " (" + r.punten_min + "–" + r.punten_max + " ptn)"],
      ["Speelmoment", r.dag_uur || "volgt"],
-     ["Kapitein", res.kapitein_naam + (res.kapitein_speelgerechtigd===false ? " (niet speelgerechtigd in deze reeks, ter info)" : "")],
+     ["Kapitein", res.kapitein_naam + (res.kapitein_speelt===false ? " (speelt niet mee)" : res.kapitein_speelgerechtigd===false ? " (niet speelgerechtigd in deze reeks, ter info)" : "")],
      ["Spelers", String(spelers)]].forEach(([k,v]) => sum.append(el("dt",{text:k}), el("dd",{text:v})));
     const bedrag = res.bedrag_eur == null ? null : (res.bedrag_per==="speler" ? res.bedrag_eur * spelers : res.bedrag_eur);
     if(bedrag > 0){
@@ -730,7 +897,7 @@ footer{font-size:13px;color:var(--muted);text-align:center}
       knop.textContent = "Betaal " + euro(bedrag) + " met Bancontact"; knop.disabled = false; knop.dataset.ref = res.referentie;
       $("betaalFout").hidden = true; $("betaal").hidden = false; $("geenBetaling").hidden = true;
     } else { $("betaal").hidden = true; $("geenBetaling").hidden = false; }
-    $("form").hidden = true; $("klaar").hidden = false; window.scrollTo({top:0, behavior:"smooth"});
+    $("form").hidden = true; $("stapRoute").hidden = true; $("klaar").hidden = false; window.scrollTo({top:0, behavior:"smooth"});
   }
   $("betaalKnop").addEventListener("click", e => startBetaling(e.currentTarget.dataset.ref, e.currentTarget, $("betaalFout")));
 
@@ -773,6 +940,7 @@ footer{font-size:13px;color:var(--muted);text-align:center}
   $("nogEen").addEventListener("click", () => {
     $("form").reset(); bouwVelden(); toonPeriode(periode); vulContact();
     $("klaar").hidden = true; $("form").hidden = false; $("kopieer").textContent = "Kopieer referentie"; window.scrollTo({top:0});
+    $("stapRoute").hidden = !periode.individueel;
   });
   $("form").addEventListener("submit", verzend);
 
@@ -783,9 +951,28 @@ footer{font-size:13px;color:var(--muted);text-align:center}
     t.appendChild(el("span",{class:"tag " + (x.betaalstatus==="betaald"||x.betaalstatus==="vrijgesteld" ? "ok" : x.betaalstatus==="open" ? "open" : "weg"), text:"betaling: " + x.betaalstatus}));
     return t;
   }
+  const IND_STATUS = {"wacht":["open","wacht op plaatsing"], "geplaatst":["ok","geplaatst"], "niet geplaatst":["weg","niet geplaatst"]};
   function toonMijn(){
     const box = $("mijnLijst"); box.textContent = "";
-    if(!data.mijn.length){ box.appendChild(el("p",{class:"notice",text:"Je staat nog in geen enkele ingeschreven ploeg voor de komende interclub."})); return; }
+    (data.mijn_individueel||[]).forEach(x => {
+      const [cls, txt] = IND_STATUS[x.status] || ["", x.status];
+      const k = el("article",{class:"kaart"},
+        el("div",{class:"kop"}, el("b",{text:x.seizoen + " " + x.jaar + " · Individueel"}), el("code",{text:x.referentie})),
+        el("div",{class:"tags"}, el("span",{class:"tag " + cls,text:txt + (x.status==="geplaatst" && x.geplaatst_referentie ? " in " + x.geplaatst_referentie : "")}), el("span",{class:"tag ok",text:"geen betaling"})),
+        el("p",{class:"spelers"}, "Reeksen: " + (x.reeksen||[]).map(reeksTekst).join(", ") + (x.klassement ? " · klassement " + x.klassement : "")));
+      if(x.status==="wacht"){
+        const b = el("button",{type:"button",class:"ghost",text:"Inschrijving intrekken"});
+        b.addEventListener("click", async () => {
+          if(!confirm("Je individuele inschrijving " + x.referentie + " intrekken?")) return;
+          b.disabled = true;
+          try{ const r = await rpc("club_ic_individueel_intrekken", {p_token:TOKEN, p_id:x.id}); if(r.fout) throw new Error(r.fout); await herlaad(); indGeladen = null; toonMijn(); }
+          catch(e){ b.disabled = false; if(e.message!=="niet aangemeld") alert("Intrekken lukte niet: " + e.message); }
+        });
+        k.appendChild(b);
+      }
+      box.appendChild(k);
+    });
+    if(!data.mijn.length){ if(!(data.mijn_individueel||[]).length) box.appendChild(el("p",{class:"notice",text:"Je staat nog in geen enkele ingeschreven ploeg voor de komende interclub."})); return; }
     data.mijn.forEach(x => {
       const reeks = (CAT_NAAM[x.categorie]||x.categorie) + " " + reeksNaam(x);
       const k = el("article",{class:"kaart"},
@@ -1081,8 +1268,51 @@ footer{font-size:13px;color:var(--muted);text-align:center}
     const pid = $("ovPeriode").value;
     const rijen = ov.inschrijvingen.filter(x => x.periode_id===pid);
     toonTelling();
+    toonIndividueel(pid);
     if(!rijen.length){ box.appendChild(el("p",{class:"notice",text:"Nog geen inschrijvingen voor deze interclub."})); return; }
     rijen.forEach(x => kaartOverzicht(box, x));
+  }
+  function toonIndividueel(pid){
+    const box = $("ovInd"); box.textContent = "";
+    const ind = (ov.individueel||[]).filter(x => x.periode_id===pid && x.status!=="ingetrokken");
+    $("ovIndKop").hidden = !ind.length;
+    const per = ov.periodes.find(p => p.id===pid) || {};
+    const ploegen = ov.inschrijvingen.filter(x => x.periode_id===pid && x.status!=="geannuleerd");
+    ind.forEach(x => {
+      const [cls, txt] = IND_STATUS[x.status] || ["", x.status];
+      const bew = el("span",{class:"bewaard","aria-live":"polite"});
+      const zet = async (status, ploegId, ctrl) => {
+        bew.textContent = "Bewaren…"; ctrl.disabled = true;
+        try{
+          const r = await rpc("club_ic_individueel_plaats", {p_token:TOKEN, p_id:x.id, p_status:status, p_interclub_id:ploegId});
+          if(r.fout) throw new Error(r.fout);
+          await laadOverzicht();
+        }catch(e){ bew.textContent = ""; ctrl.disabled = false; if(e.message!=="niet aangemeld") alert("Bewaren lukte niet: " + e.message); }
+      };
+      // ploegen in de gekozen reeksen eerst
+      const sorteer = [...ploegen].sort((a,b) => (x.reeksen.includes(b.reeks) ? 1 : 0) - (x.reeksen.includes(a.reeks) ? 1 : 0));
+      const sel = el("select",{"aria-label":"Plaatsen in ploeg"}, el("option",{value:"",text:"Kies een ploeg…"}));
+      sorteer.forEach(t => {
+        const op = el("option",{value:String(t.id),text:(x.reeksen.includes(t.reeks) ? "" : "(andere reeks) ") + (CAT_NAAM[t.categorie]||t.categorie) + " " + reeksNaam(t) + " · " + t.referentie + " · " + t.aantal_spelers + (per.spelers_max ? "/" + per.spelers_max : "") + " spelers"});
+        if(t.id===x.geplaatst_in) op.selected = true;
+        sel.appendChild(op);
+      });
+      const plaats = el("button",{type:"button",class:"ghost",text:x.status==="geplaatst" ? "Verplaatsen" : "Plaatsen"});
+      plaats.addEventListener("click", () => { if(!sel.value) return alert("Kies eerst een ploeg."); zet("geplaatst", Number(sel.value), plaats); });
+      const status = el("select",{"aria-label":"Status"});
+      ["wacht","niet geplaatst","ingetrokken"].concat(x.status==="geplaatst" ? ["geplaatst"] : []).forEach(o => { const op = el("option",{value:o,text:o}); if(o===x.status) op.selected = true; status.appendChild(op); });
+      status.addEventListener("change", () => { if(status.value!=="geplaatst") zet(status.value, null, status); });
+      box.appendChild(el("article",{class:"kaart"},
+        el("div",{class:"kop"}, el("b",{text:x.naam + (x.klassement ? " · " + x.klassement : "")}), el("code",{text:x.referentie})),
+        el("div",{class:"tags"}, el("span",{class:"tag " + cls,text:txt + (x.geplaatst_referentie ? " in " + x.geplaatst_referentie : "")}), el("span",{class:"tag",text:"via " + x.via})),
+        el("p",{class:"spelers"}, "Reeksen: " + (x.reeksen||[]).map(reeksTekst).join(", ")),
+        el("p",{class:"spelers"}, "Contact: " + x.email + (x.gsm ? " · " + x.gsm : "") + (x.toestemming ? " · mag gedeeld worden met de kapitein" : " · niet delen met de kapitein")),
+        x.opmerking ? el("p",{class:"spelers"}, "Opmerking: " + x.opmerking) : null,
+        el("div",{class:"ov-velden"}, el("div",{class:"f"}, el("label",{text:"Plaatsen in"}), sel), el("div",{class:"f"}, el("label",{text:" "}), plaats),
+          el("div",{class:"f"}, el("label",{text:"Status"}), status)),
+        bew,
+        el("p",{class:"hint",text:"Ingeschreven op " + new Date(x.aangemaakt).toLocaleString("nl-BE",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})})));
+    });
   }
   function toonTelling(){
     const rijen = ov.inschrijvingen.filter(x => x.periode_id===$("ovPeriode").value);
@@ -1092,7 +1322,8 @@ footer{font-size:13px;color:var(--muted);text-align:center}
      ["spelers", actief.reduce((s,x)=>s + (x.aantal_spelers||0), 0)],
      ["betaald", actief.filter(x => x.betaalstatus==="betaald"||x.betaalstatus==="vrijgesteld").length],
      ["bij TV", actief.filter(x => x.status==="ingeschreven bij TV").length],
-     ["na te kijken", actief.filter(x => !x.kapitein_gekoppeld || x.niet_gekoppeld > 0).length]]
+     ["na te kijken", actief.filter(x => !x.kapitein_gekoppeld || x.niet_gekoppeld > 0).length],
+     ["individueel wachtend", (ov.individueel||[]).filter(x => x.periode_id===$("ovPeriode").value && x.status==="wacht").length]]
       .forEach(([k,v]) => tel.appendChild(el("span",{}, el("b",{text:String(v)}), " " + k)));
   }
   function kaartOverzicht(box, x){
@@ -1119,7 +1350,7 @@ footer{font-size:13px;color:var(--muted);text-align:center}
       box.appendChild(el("article",{class:"kaart"},
         el("div",{class:"kop"}, el("b",{text:reeks}), el("code",{text:x.referentie})),
         el("p",{class:"spelers"}, "Kapitein: " + x.kapitein + " · " + x.email + (x.gsm ? " · " + x.gsm : "") + (x.interclubleider ? " · interclubleider" : "")),
-        el("p",{class:"spelers"}, "Teamgenoten (" + (x.teamgenoten||[]).length + "): " + (x.teamgenoten||[]).join(", ")),
+        el("p",{class:"spelers"}, (x.kapitein_speelt===false ? "Kapitein speelt niet mee · " : "") + "Spelers (" + x.aantal_spelers + "): " + (x.kapitein_speelt===false ? "" : x.kapitein + ", ") + (x.teamgenoten||[]).join(", ")),
         x.opmerking ? el("p",{class:"spelers"}, "Opmerking: " + x.opmerking) : null,
         waarschuw.length ? el("p",{class:"notice",text:"Na te kijken: " + waarschuw.join("; ") + "."}) : null,
         el("div",{class:"ov-velden"},

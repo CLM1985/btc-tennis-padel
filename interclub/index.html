@@ -58,6 +58,10 @@ main .wrap{display:flex;flex-direction:column;gap:16px;padding-block:20px 48px}
 .notice{border:1px solid var(--line);border-left:4px solid var(--warn);background:var(--surface);padding:10px 14px;border-radius:6px;font-size:14px}
 .notice[data-kind=err]{border-left-color:var(--err);background:var(--err-soft)}
 .notice[data-kind=ok]{border-left-color:var(--turf)}
+.cap{border-collapse:separate;border-spacing:0;width:100%;min-width:460px;font-size:14px;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:clip}
+.cap th,.cap td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--line)}
+.cap thead th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.cap tbody tr:last-child th,.cap tbody tr:last-child td{border-bottom:0}
 section.step{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:14px}
 .inbegrepen h2{font-size:19px}
 .inbegrepen h3{margin:4px 0 0;font:700 15px/1.2 var(--display)}
@@ -311,6 +315,7 @@ footer{font-size:13px;color:var(--muted);text-align:center}
           <div class="reeksen" id="reeksen"></div>
         </fieldset>
         <div class="keuze" id="keuze" hidden aria-live="polite"></div>
+        <p class="notice" id="capInfo" hidden aria-live="polite"></p>
       </section>
 
       <section class="step">
@@ -455,6 +460,7 @@ footer{font-size:13px;color:var(--muted);text-align:center}
         <button type="button" class="ghost" id="ovCsv">Download als CSV</button>
       </div>
       <div class="telling" id="ovTelling"></div>
+      <div id="ovCap" hidden style="overflow-x:auto"></div>
       <p class="hint">Inschrijvingen via de app én via het publieke formulier. Status en notities worden bewaard zodra je ze wijzigt en staan in het logboek.</p>
       <div id="ovLijst" style="display:flex;flex-direction:column;gap:12px"></div>
       <h2 id="ovIndKop" hidden style="margin:12px 0 0;font:700 22px/1.1 var(--display)">Individuele spelers</h2>
@@ -639,7 +645,7 @@ footer{font-size:13px;color:var(--muted);text-align:center}
       inp.addEventListener("change", ()=>{ gekozenCat = inp.value; toonReeksen(); });
       box.appendChild(el("label",{class:"chip"}, inp, el("span",{text:(CAT_NAAM[r.categorie]||r.categorie) + (multiComp ? " · " + r.competitie.replace(/^Padel /,"") : "")})));
     });
-    $("reeksen").textContent = ""; $("fsReeks").hidden = true; $("keuze").hidden = true;
+    $("reeksen").textContent = ""; $("fsReeks").hidden = true; $("keuze").hidden = true; $("capInfo").hidden = true;
     $("fsSpeelt").hidden = p.spelers_min == null; $("speeltJa").checked = true;
     $("stapRoute").hidden = !p.individueel;
     if(!p.individueel) $("routePloeg").checked = true;
@@ -687,6 +693,32 @@ footer{font-size:13px;color:var(--muted);text-align:center}
       k.append(". Controleer of je ploeg dan beschikbaar is.");
     } else k.append(". Het speelmoment wordt later bevestigd.");
     k.hidden = false;
+    toonCapaciteit(r);
+  }
+
+  /* ---------- Terreincapaciteit (4 terreinen; reglement art. 4.1 en 2.3) ---------- */
+  // Grens per standaard speelmoment en per dag uit de periode; telling = ingeschreven BTC-ploegen (niet geannuleerd).
+  const dagVan = du => (du || "").split(" ")[0];
+  function capStand(dagUur, bezetting, capMoment, capDag){
+    const per = {}; (bezetting||[]).forEach(b => per[b.dag_uur] = b.ploegen);
+    const moment = per[dagUur] || 0;
+    const dag = Object.keys(per).filter(k => dagVan(k)===dagVan(dagUur)).reduce((t,k) => t + per[k], 0);
+    return {moment:moment, dag:dag, vol:(capMoment && moment >= capMoment) || (capDag && dag >= capDag), shiften: capMoment && moment >= capMoment/2};
+  }
+  function toonCapaciteit(r){
+    const box = $("capInfo"); box.hidden = true; box.removeAttribute("data-kind");
+    if(!periode || !periode.cap_speelmoment || !r.dag_uur) return;
+    const c = capStand(r.dag_uur, periode.bezetting, periode.cap_speelmoment, periode.cap_dag);
+    if(c.vol){
+      box.setAttribute("data-kind","err");
+      box.textContent = "De terreincapaciteit is bereikt: er zijn al " + c.moment + " ploegen van BTC ingeschreven op " + r.dag_uur + " (grens " + periode.cap_speelmoment + ")" +
+        (periode.cap_dag && c.dag >= periode.cap_dag ? " en " + c.dag + " op " + dagVan(r.dag_uur).toLowerCase() + " (grens " + periode.cap_dag + ")" : "") +
+        ". Contacteer de padelcommissie voor je deze ploeg inschrijft.";
+      box.hidden = false;
+    } else if(c.shiften){
+      box.textContent = "Er zijn al " + c.moment + " ploegen van BTC ingeschreven op " + r.dag_uur + ". Thuiswedstrijden worden dan in shiften gespeeld: vroeger of later dan het standaarduur, binnen het toegelaten venster.";
+      box.hidden = false;
+    }
   }
 
   /* ---------- Kapitein: het aangemelde lid ---------- */
@@ -1268,9 +1300,11 @@ footer{font-size:13px;color:var(--muted);text-align:center}
     const pid = $("ovPeriode").value;
     const rijen = ov.inschrijvingen.filter(x => x.periode_id===pid);
     toonTelling();
+    toonCapOverzicht(pid);
     toonIndividueel(pid);
     if(!rijen.length){ box.appendChild(el("p",{class:"notice",text:"Nog geen inschrijvingen voor deze interclub."})); return; }
-    rijen.forEach(x => kaartOverzicht(box, x));
+    const boven = bovenCapaciteit(pid);
+    rijen.forEach(x => kaartOverzicht(box, x, boven.has(x.id)));
   }
   function toonIndividueel(pid){
     const box = $("ovInd"); box.textContent = "";
@@ -1314,6 +1348,34 @@ footer{font-size:13px;color:var(--muted);text-align:center}
         el("p",{class:"hint",text:"Ingeschreven op " + new Date(x.aangemaakt).toLocaleString("nl-BE",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})})));
     });
   }
+  function toonCapOverzicht(pid){
+    const box = $("ovCap"); box.textContent = "";
+    const per = ov.periodes.find(p => p.id===pid) || {};
+    const rijen = ov.inschrijvingen.filter(x => x.periode_id===pid && x.status!=="geannuleerd" && x.dag_uur);
+    if(!per.cap_speelmoment || !rijen.length){ box.hidden = true; return; }
+    const tel = {}; rijen.forEach(x => tel[x.dag_uur] = (tel[x.dag_uur]||0) + 1);
+    const dagen = {}; Object.keys(tel).forEach(k => dagen[dagVan(k)] = (dagen[dagVan(k)]||0) + tel[k]);
+    const tb = el("tbody");
+    Object.keys(tel).sort().forEach(k => {
+      const vol = tel[k] > per.cap_speelmoment || (per.cap_dag && dagen[dagVan(k)] > per.cap_dag);
+      tb.appendChild(el("tr",{}, el("th",{scope:"row",text:k}), el("td",{text:tel[k] + " / " + per.cap_speelmoment}),
+        el("td",{text:dagen[dagVan(k)] + (per.cap_dag ? " / " + per.cap_dag : "")}),
+        el("td",{}, el("span",{class:"tag " + (vol ? "weg" : tel[k] > per.cap_speelmoment/2 ? "open" : "ok"),text: vol ? "boven capaciteit" : tel[k] > per.cap_speelmoment/2 ? "shiften nodig" : "ok"}))));
+    });
+    box.appendChild(el("table",{class:"cap"}, el("thead",{}, el("tr",{}, el("th",{scope:"col",text:"Speelmoment"}), el("th",{scope:"col",text:"Ploegen"}), el("th",{scope:"col",text:"Hele dag"}), el("th",{scope:"col",text:"Terreinen"}))), tb));
+    box.hidden = false;
+  }
+  // inschrijvingen die boven de grens vallen (in volgorde van inschrijving)
+  function bovenCapaciteit(pid){
+    const per = ov.periodes.find(p => p.id===pid) || {}, boven = new Set();
+    if(!per.cap_speelmoment) return boven;
+    const m = {}, d = {};
+    ov.inschrijvingen.filter(x => x.periode_id===pid && x.status!=="geannuleerd" && x.dag_uur)
+      .sort((a,b) => new Date(a.aangemaakt) - new Date(b.aangemaakt))
+      .forEach(x => { m[x.dag_uur] = (m[x.dag_uur]||0) + 1; d[dagVan(x.dag_uur)] = (d[dagVan(x.dag_uur)]||0) + 1;
+        if(m[x.dag_uur] > per.cap_speelmoment || (per.cap_dag && d[dagVan(x.dag_uur)] > per.cap_dag)) boven.add(x.id); });
+    return boven;
+  }
   function toonTelling(){
     const rijen = ov.inschrijvingen.filter(x => x.periode_id===$("ovPeriode").value);
     const actief = rijen.filter(x => x.status!=="geannuleerd");
@@ -1326,7 +1388,7 @@ footer{font-size:13px;color:var(--muted);text-align:center}
      ["individueel wachtend", (ov.individueel||[]).filter(x => x.periode_id===$("ovPeriode").value && x.status==="wacht").length]]
       .forEach(([k,v]) => tel.appendChild(el("span",{}, el("b",{text:String(v)}), " " + k)));
   }
-  function kaartOverzicht(box, x){
+  function kaartOverzicht(box, x, bovenCap){
     {
       const reeks = (CAT_NAAM[x.categorie]||x.categorie) + " " + reeksNaam(x);
       const bew = el("span",{class:"bewaard","aria-live":"polite"});
@@ -1346,7 +1408,8 @@ footer{font-size:13px;color:var(--muted);text-align:center}
       const waarschuw = [];
       if(!x.kapitein_gekoppeld) waarschuw.push("kapitein niet gekoppeld aan de ledenlijst");
       if(x.niet_gekoppeld > 0) waarschuw.push(x.niet_gekoppeld + " teamgenoot/-genoten manueel ingevuld");
-      if(x.kapitein_speelgerechtigd===false) waarschuw.push("kapitein niet speelgerechtigd (" + (x.kapitein_reden||"") + ")");
+      if(x.kapitein_speelgerechtigd===false && x.kapitein_speelt!==false) waarschuw.push("kapitein niet speelgerechtigd (" + (x.kapitein_reden||"") + ")");
+      if(bovenCap) waarschuw.push("boven terreincapaciteit op " + x.dag_uur + " (commissie beslist: shiften, ander uur of niet inschrijven bij TV)");
       box.appendChild(el("article",{class:"kaart"},
         el("div",{class:"kop"}, el("b",{text:reeks}), el("code",{text:x.referentie})),
         el("p",{class:"spelers"}, "Kapitein: " + x.kapitein + " · " + x.email + (x.gsm ? " · " + x.gsm : "") + (x.interclubleider ? " · interclubleider" : "")),

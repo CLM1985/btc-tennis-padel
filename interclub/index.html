@@ -557,6 +557,7 @@ footer{font-size:13px;color:var(--muted);text-align:center}
     }
     st.markeer = (ok, reden, kl) => { st.ongeldig = ok ? null : (reden || "niet speelgerechtigd"); if(kl) st.klassement = kl; toonStatus(); };
     function zet(modus, naam, sid, kl){
+      setTimeout(() => st.onKies && st.onKies(), 0);
       st.modus = modus; st.naam = naam; st.speler_id = sid; st.klassement = kl || null; st.ongeldig = null;
       inp.value = naam; inp.removeAttribute("aria-invalid");
       if(modus==="lid"){ inp.readOnly = true; wis.hidden = false; toonStatus(); }
@@ -774,17 +775,26 @@ footer{font-size:13px;color:var(--muted);text-align:center}
   function bouwVelden(){
     const box = $("team"); box.textContent = ""; team = [];
     const g = grenzen();
-    for(let i=1;i<=g.velden;i++){ const v = ledenVeld("tg"+i,"Speler " + i, false); team.push(v); box.appendChild(v.el); }
+    for(let i=1;i<=g.velden;i++){ const v = ledenVeld("tg"+i,"Speler " + i, false); v.onKies = toonOptioneel; v.input.addEventListener("input", toonOptioneel); team.push(v); box.appendChild(v.el); }
     pasVeldenAan();
   }
   // labels, verplichte velden en zichtbaarheid volgens "speel je zelf mee"
+  // Optionele velden verschijnen één voor één: pas als alle vorige spelers ingevuld zijn (gekozen of manueel).
+  function toonOptioneel(){
+    const g = grenzen(); let vrij = true;
+    team.forEach((v,i) => {
+      const gevuld = v.modus==="lid" || (v.modus==="manueel" && v.input.value.trim()!=="");
+      v.el.hidden = i >= g.teamMax || (i >= g.teamMin && !vrij && !gevuld);
+      if(!gevuld) vrij = false;
+    });
+  }
   function pasVeldenAan(){
     const g = grenzen(), mee = speeltMee();
     team.forEach((v,i) => {
       const nr = i + (mee ? 2 : 1);   // speelt de kapitein mee, dan is hij speler 1
       v.zetLabel("Speler " + nr, i < g.teamMin);
-      v.el.hidden = i >= g.teamMax;
     });
+    toonOptioneel();
     $("teamHint").textContent = mee
       ? "Minstens " + g.min + " spelers: jij en " + g.teamMin + " teamgenoten. Maximaal " + g.max + "."
       : "Minstens " + g.min + " spelers naast jou als kapitein. Maximaal " + g.max + ".";

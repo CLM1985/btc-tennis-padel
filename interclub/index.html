@@ -112,9 +112,9 @@ legend{font-weight:600;font-size:14px;padding:0;margin-bottom:6px}
 .team{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media (max-width:520px){.team{grid-template-columns:1fr}}
 .actions{display:flex;flex-direction:column;gap:10px}
-button.primary,a.btn{appearance:none;border:0;border-radius:8px;background:var(--court);color:var(--surface);font:700 18px/1 var(--display);letter-spacing:.04em;text-transform:uppercase;padding:14px 18px;cursor:pointer;text-align:center;text-decoration:none;display:inline-block}
-button.primary[disabled]{opacity:.55;cursor:progress}
-a.btn.pay{background:var(--turf)}
+button.primary,a.btn,button.btn{appearance:none;border:0;border-radius:8px;background:var(--court);color:var(--surface);font:700 18px/1 var(--display);letter-spacing:.04em;text-transform:uppercase;padding:14px 18px;cursor:pointer;text-align:center;text-decoration:none;display:inline-block}
+button.primary[disabled],button.btn[disabled]{opacity:.55;cursor:progress}
+a.btn.pay,button.btn.pay{background:var(--turf)}
 button.ghost{appearance:none;background:var(--surface);border:1px solid var(--line);border-radius:6px;color:var(--ink);font:600 14px var(--body);padding:6px 10px;cursor:pointer}
 .err{color:var(--err);font-size:14px;margin:0}
 .ref code{font:700 28px/1 var(--display);letter-spacing:.06em;background:var(--court-soft);color:var(--court);padding:8px 12px;border-radius:6px;user-select:all}
@@ -328,11 +328,12 @@ footer{font-size:13px;color:var(--muted);text-align:center}
   <section class="step" id="klaar" hidden aria-live="polite">
     <h2><span class="n">✓</span>Inschrijving ontvangen</h2>
     <div class="ref"><code id="refCode"></code><button type="button" class="ghost" id="kopieer">Kopieer referentie</button></div>
-    <p class="hint">Vermeld deze referentie bij de betaling en in mails over deze ploeg. Je vindt ze ook bij Mijn ploegen.</p>
+    <p class="hint">Gebruik deze referentie in mails over deze ploeg. Je vindt ze ook bij Mijn ploegen.</p>
     <dl class="sum" id="samenvatting"></dl>
     <div id="betaal" hidden class="actions">
       <p id="betaalTekst" style="margin:0"></p>
-      <a class="btn pay" id="betaalLink" href="#" target="_blank" rel="noopener">Betaal inschrijvingsgeld</a>
+      <button type="button" class="btn pay" id="betaalKnop">Betaal met Bancontact</button>
+      <p class="err" id="betaalFout" hidden></p>
     </div>
     <p class="hint" id="geenBetaling" hidden>Over het inschrijvingsgeld krijg je later bericht van de padelcommissie.</p>
     <button type="button" class="ghost" id="nogEen">Nog een ploeg inschrijven</button>
@@ -402,12 +403,15 @@ footer{font-size:13px;color:var(--muted);text-align:center}
 (function(){
   "use strict";
   const API = "https://povgjkvmzfrhhaxfanwn.supabase.co/rest/v1/rpc/";
+  const FN = "https://povgjkvmzfrhhaxfanwn.supabase.co/functions/v1/";   // Edge Functions (Mollie)
   const KEY = "sb_publishable_LfcbY6X1DgOBFW1rH3Umnw__RdObpur"; // publieke sleutel: enkel toegang tot functies die zelf de sessie controleren
   const TOKEN = window.BTC && window.BTC.token;
   const MIN_TEAM = 5, MAX_TEAM = 7;
   const CAT_NAAM = {"PADEL OPEN":"Open","PADEL DAMES":"Dames","PADEL GEMENGD":"Gemengd","PADEL OPEN 40":"Open 40+","PADEL DAMES 40":"Dames 40+"};
   const STATUS = ["nieuw","bevestigd","ingeschreven bij TV","geannuleerd"];
-  const BETAAL = ["open","betaald","vrijgesteld","geannuleerd"];
+  const BETAAL = ["open","betaald","vrijgesteld","geannuleerd","terugbetaald"];
+  const BETAAL_INFO = "Je betaalt met Bancontact via Mollie. Op de betaalpagina staat Brusselse Tennisclub: dat is BTC Wemmel.";
+  const TERUG_REF = new URLSearchParams(location.search).get("betaling");   // terugkeer van Mollie
   const $ = id => document.getElementById(id);
   let data = null, periode = null, gekozenCat = null, team = [], kapitein = {speler_id:null, naam:"", ongeldig:null, klassement:null};
 
@@ -719,17 +723,49 @@ footer{font-size:13px;color:var(--muted);text-align:center}
      ["Speelmoment", r.dag_uur || "volgt"],
      ["Kapitein", res.kapitein_naam + (res.kapitein_speelgerechtigd===false ? " (niet speelgerechtigd in deze reeks, ter info)" : "")],
      ["Spelers", String(spelers)]].forEach(([k,v]) => sum.append(el("dt",{text:k}), el("dd",{text:v})));
-    if(veiligeLink(res.mollie_link)){
-      let tekst = "Betaal het inschrijvingsgeld via Mollie en vermeld referentie " + res.referentie + ".";
-      if(res.bedrag_eur != null){
-        const totaal = res.bedrag_per==="speler" ? res.bedrag_eur * spelers : res.bedrag_eur;
-        tekst = "Te betalen: " + euro(totaal) + (res.bedrag_per==="speler" ? " (" + spelers + " spelers × " + euro(res.bedrag_eur) + ")" : "") + ". " + tekst;
-      }
-      $("betaalTekst").textContent = tekst; $("betaalLink").href = res.mollie_link;
-      $("betaal").hidden = false; $("geenBetaling").hidden = true;
+    const bedrag = res.bedrag_eur == null ? null : (res.bedrag_per==="speler" ? res.bedrag_eur * spelers : res.bedrag_eur);
+    if(bedrag > 0){
+      $("betaalTekst").textContent = "Te betalen: " + euro(bedrag) + (res.bedrag_per==="speler" ? " (" + spelers + " spelers × " + euro(res.bedrag_eur) + ")" : "") + ". " + BETAAL_INFO;
+      const knop = $("betaalKnop");
+      knop.textContent = "Betaal " + euro(bedrag) + " met Bancontact"; knop.disabled = false; knop.dataset.ref = res.referentie;
+      $("betaalFout").hidden = true; $("betaal").hidden = false; $("geenBetaling").hidden = true;
     } else { $("betaal").hidden = true; $("geenBetaling").hidden = false; }
     $("form").hidden = true; $("klaar").hidden = false; window.scrollTo({top:0, behavior:"smooth"});
   }
+  $("betaalKnop").addEventListener("click", e => startBetaling(e.currentTarget.dataset.ref, e.currentTarget, $("betaalFout")));
+
+  /* ---------- Betaling via Mollie (Edge Function mollie-betaling) ---------- */
+  // De functie controleert de login (enkel de kapitein), maakt de betaling aan en geeft de betaalpagina terug.
+  // Na het betalen keert Mollie terug naar ?betaling=REF#mijn; de status zelf zet de webhook in de database.
+  async function startBetaling(ref, knop, foutEl){
+    const oud = knop.textContent; knop.disabled = true; knop.textContent = "Betaalpagina openen…"; foutEl.hidden = true;
+    const ctrl = new AbortController(); const t = setTimeout(()=>ctrl.abort(), 20000);
+    try{
+      const r = await fetch(FN + "mollie-betaling", {method:"POST", cache:"no-store", signal:ctrl.signal,
+        headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({referentie:ref, token:TOKEN, terug: location.origin + location.pathname + "#mijn"})});
+      const d = await r.json().catch(()=>null);
+      if(d && d.fout === "niet aangemeld"){ window.BTC.naarLogin(); return; }
+      if(!r.ok || !d || !veiligeLink(d.checkout)) throw new Error((d && d.fout) || ("fout " + r.status));
+      location.href = d.checkout;
+      setTimeout(() => { knop.disabled = false; knop.textContent = oud; }, 8000);   // terugknop van de browser
+    }catch(err){
+      foutEl.textContent = "Betalen lukte niet: " + (err.name==="AbortError" ? "de server antwoordt niet" : err.message) + ". Probeer opnieuw of contacteer de padelcommissie.";
+      foutEl.hidden = false; knop.disabled = false; knop.textContent = oud;
+    }finally{ clearTimeout(t); }
+  }
+  async function toonBetaalTerug(ref){
+    const box = el("div",{class:"notice",role:"status"}); $("paneMijn").prepend(box);
+    const ok = () => { const x = (data.mijn||[]).find(m => m.referentie===ref); return x && (x.betaalstatus==="betaald" || x.betaalstatus==="vrijgesteld"); };
+    for(let i = 0; i < 5 && !ok(); i++){
+      box.textContent = "Even geduld: we controleren je betaling voor " + ref + "…";
+      await new Promise(r => setTimeout(r, 2500)); await herlaad();
+    }
+    if(!$("paneMijn").hidden) toonMijn();
+    if(ok()){ box.dataset.kind = "ok"; box.textContent = "Betaling ontvangen voor " + ref + ". Bedankt!"; }
+    else { box.dataset.kind = "err"; box.textContent = "We zien nog geen geslaagde betaling voor " + ref + ". Heb je de betaling afgebroken? Probeer dan opnieuw met de knop hieronder. Heb je wel betaald, dan wordt de status binnen enkele minuten bijgewerkt."; }
+  }
+
   $("kopieer").addEventListener("click", async () => {
     try{ await navigator.clipboard.writeText($("refCode").textContent); $("kopieer").textContent = "Gekopieerd"; }
     catch(_){ const s = getSelection(), rg = document.createRange(); rg.selectNodeContents($("refCode")); s.removeAllRanges(); s.addRange(rg); $("kopieer").textContent = "Geselecteerd, kopieer met Ctrl+C"; }
@@ -758,9 +794,11 @@ footer{font-size:13px;color:var(--muted);text-align:center}
         el("p",{class:"spelers"}, "Kapitein: " + x.kapitein + (x.ben_kapitein ? " (jij)" : "")),
         el("p",{class:"spelers"}, "Teamgenoten: " + (x.teamgenoten||[]).join(", ")),
         el("p",{class:"spelers"}, "Speelmoment: " + (x.dag_uur || "volgt") + " · " + x.punten_min + "–" + x.punten_max + " ptn"));
-      if(x.ben_kapitein && x.betaalstatus==="open" && veiligeLink(x.mollie_link)){
-        const a = el("a",{class:"btn pay",href:x.mollie_link,target:"_blank",rel:"noopener",text:"Betaal inschrijvingsgeld"});
-        k.append(el("p",{class:"hint",text:(x.te_betalen_eur != null ? "Te betalen: " + euro(x.te_betalen_eur) + ". " : "") + "Vermeld referentie " + x.referentie + "."}), a);
+      if(x.ben_kapitein && x.betaalstatus==="open" && x.status!=="geannuleerd" && x.te_betalen_eur > 0){
+        const knop = el("button",{type:"button",class:"btn pay",text:"Betaal " + euro(x.te_betalen_eur) + " met Bancontact"});
+        const f = el("p",{class:"err"}); f.hidden = true;
+        knop.addEventListener("click", () => startBetaling(x.referentie, knop, f));
+        k.append(el("p",{class:"hint",text:"Te betalen: " + euro(x.te_betalen_eur) + ". " + BETAAL_INFO}), knop, f);
       }
       box.appendChild(k);
     });
@@ -1317,6 +1355,7 @@ footer{font-size:13px;color:var(--muted);text-align:center}
       toonTab(h==="#mijn" ? "tabMijn" : (h==="#overzicht" && data.beheer) ? "tabOv" : h==="#kalender" ? "tabKal" : h==="#resultaten" ? "tabRes"
             : h==="#inschrijven" ? "tabIn" : periodes.length ? "tabIn" : "tabKal");
       erKlaar.then(() => { if(h==="#eindronde" && !$("tabEr").hidden) toonTab("tabEr"); });
+      if(TERUG_REF) toonBetaalTerug(TERUG_REF);
     }catch(err){
       if(err.message==="niet aangemeld") return;
       $("laden").hidden = true;

@@ -494,8 +494,8 @@ async function registraties() {
       <td>${(m.leden || []).map(lidTekst).join("<br>")}</td>
       <td>${m.email ? `<a href="mailto:${esc(m.email)}">${esc(m.email)}</a>` : "–"}</td>
       <td>${new Date(m.aangemaakt).toLocaleString("nl-BE", { dateStyle: "short", timeStyle: "short" })}</td>
-      <td><button class="btn ghost" data-af="${m.id}" type="button">Afgehandeld</button></td></tr>`).join("")}</tbody></table></div>
-    <p class="msg">Gebruik onderaan "Account intrekken" en/of "Wachtwoordlink maken" en stuur de link naar het contactadres.</p>`
+      <td>${m.soort === "wachtwoord vergeten" ? (m.leden || []).map(l => `<button class="btn" data-link="${l.speler_id}" type="button">Link maken${(m.leden || []).length > 1 ? " · " + esc(l.naam.split(" ").slice(-1)[0]) : ""}</button> `).join("") : ""}<button class="btn ghost" data-af="${m.id}" type="button">Afgehandeld</button></td></tr>`).join("")}</tbody></table></div>
+    <p class="msg">Wachtwoord vergeten: klik "Link maken". De mail met de link staat dan klaar; de melding sluit vanzelf. Andere meldingen: gebruik onderaan "Account intrekken" en/of "Wachtwoordlink maken".</p>`
     : `<p class="msg">Geen open meldingen.</p>`;
   $("rDubbel").innerHTML = r.dubbel.length ? `<div class="tbl"><table><thead><tr><th>Lid</th><th>Speler-ID</th><th>Lidnummer TV</th><th>Geboortejaar</th><th></th></tr></thead><tbody>${r.dubbel.map(d => `
     <tr><td><b>${esc(d.naam)}</b></td><td>${d.speler_id}</td>
@@ -550,6 +550,8 @@ $("aOpruimen").addEventListener("click", async () => {
   $("aOpruimen").hidden = true; registraties();
 });
 $("rMeld").addEventListener("click", async e => {
+  const l = e.target.closest("[data-link]");
+  if (l) { await maakLink(l.dataset.link); registraties(); return; }
   const b = e.target.closest("[data-af]"); if (!b) return;
   b.disabled = true;
   const r = await rpc("club_beheer_melding_af", { p_token: token, p_id: +b.dataset.af });
@@ -572,17 +574,24 @@ async function zetInstelling() {
 }
 $("rOpen").addEventListener("change", zetInstelling);
 $("rMinZet").addEventListener("click", zetInstelling);
-$("rLinkMaak").addEventListener("click", async () => {
-  const id = $("rSpeler").value.replace(/\D/g, ""); if (!id) return;
+$("rLinkMaak").addEventListener("click", () => maakLink($("rSpeler").value.replace(/\D/g, "")));
+async function maakLink(id) {
+  if (!id) return;
   const r = await rpc("club_beheer_wachtwoord_link", { p_token: token, p_speler: +id });
   if (r.fout) { $("rLinkBox").innerHTML = `<p class="err">${esc(r.fout)}</p>`; return; }
   const url = new URL("../?wachtwoord=" + r.link, location.href).href;
   $("rLinkBox").innerHTML = `<div class="codebox" role="status"><span>Link voor <b>${esc(r.naam)}</b>${r.heeft_account ? " (nieuw wachtwoord)" : " (eerste wachtwoord; het lid vult zelf zijn e-mailadres in)"}. Maar één keer zichtbaar, 24 uur geldig. Stuur ze persoonlijk door.</span>
     <span class="code" id="rLinkTekst" style="font-size:13px;word-break:break-all">${esc(url)}</span>
-    <span><button class="btn" id="rLinkKopieer" type="button">Kopieer</button> <button class="btn ghost" id="rLinkSluit" type="button">Sluiten</button></span></div>`;
+    <span>${r.email ? `<a class="btn" href="${mailto(r.email, r.naam, url)}">Mail naar ${esc(r.email)}</a> ` : ""}<button class="btn${r.email ? " ghost" : ""}" id="rLinkKopieer" type="button">Kopieer</button> <button class="btn ghost" id="rLinkSluit" type="button">Sluiten</button></span></div>`;
+  $("rLinkBox").scrollIntoView({ behavior: "smooth", block: "center" });
   $("rLinkKopieer").onclick = async () => { try { await navigator.clipboard.writeText(url); $("rLinkKopieer").textContent = "Gekopieerd"; } catch (err) { getSelection().selectAllChildren($("rLinkTekst")); } };
   $("rLinkSluit").onclick = () => { $("rLinkBox").innerHTML = ""; };
-});
+}
+function mailto(email, naam, url) {
+  const voornaam = (naam || "").split(" ").slice(-1)[0];
+  const body = `Dag ${voornaam},\n\nMet deze link kies je een nieuw wachtwoord voor de clubapp van BTC Wemmel:\n${url}\n\nDe link is 24 uur geldig en werkt één keer. Daarna meld je aan met je e-mailadres en je nieuwe wachtwoord.\n\nHeb je dit niet zelf aangevraagd? Dan mag je deze mail negeren.\n\nSportieve groeten,\nPadelcommissie BTC Wemmel`;
+  return "mailto:" + encodeURIComponent(email) + "?subject=" + encodeURIComponent("Nieuw wachtwoord clubapp BTC Wemmel") + "&body=" + encodeURIComponent(body);
+}
 let intrekBevestig = null;
 $("rIntrek").addEventListener("click", async () => {
   const id = $("rSpeler").value.replace(/\D/g, ""); if (!id) return;

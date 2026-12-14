@@ -135,6 +135,12 @@ do $$ declare t text; begin
 end $$;
 revoke all on sequence club.zoek_pogingen_id_seq, club.registratie_meldingen_id_seq from public, anon, authenticated;
 
+-- Sessies en agendalinks hingen via een foreign key aan club.toegang (de code-login). Leden die zich registreren
+-- hebben geen code, dus die koppeling moet weg (gevonden bij de test van 14/12/2026). Wie een account intrekt,
+-- beëindigt de sessies zelf (club_beheer_account_intrekken).
+alter table club.sessies drop constraint if exists sessies_speler_id_fkey;
+alter table club.agenda drop constraint if exists agenda_speler_id_fkey;
+
 -- ------------------------------------------------------------------ 3. hulpfuncties (niet publiek)
 create or replace function club.email_norm(p text) returns text
 language sql immutable set search_path = '' as $$ select nullif(lower(btrim(coalesce(p,''))), '') $$;
@@ -645,3 +651,7 @@ end $$;
 -- drop function public.club_beheer_archief(text), public.club_beheer_heropen(text,int,date,text),
 --   public.club_beheer_archief_opruimen(text,int,boolean);  (na het terugzetten van v_lid:) drop table club.toegang_uitzonderingen;
 -- (club.huidig_lidjaar() en club.toegang_vanaf_jaar() mogen blijven bestaan.)
+-- Foreign keys terugzetten kan enkel als alle sessies en agendalinks bij een lid met code horen:
+--   delete from club.sessies s where not exists (select 1 from club.toegang t where t.speler_id = s.speler_id);
+--   alter table club.sessies add constraint sessies_speler_id_fkey foreign key (speler_id) references club.toegang(speler_id) on delete cascade;
+--   (idem voor club.agenda)

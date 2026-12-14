@@ -5,7 +5,11 @@
 --  * Laagdrempelig: QR-code of link → naam typen → (bij dubbele naam: geboortejaar) → e-mail + wachtwoord → meteen actief.
 --    Geen goedkeuring vooraf; misbruik wordt in een sportclub niet verwacht. Vergissingen: knop "Dit ben ik / naam al in gebruik".
 --  * Toegang (beslist 14/12/2026): leden van het lopende lidjaar; vanaf 1/1 ook al de leden van het volgende lidjaar.
---    Harde grens op 1/4. Nu (dec 2026) enkel 2026; 1/1–31/3/2027: 2026 en 2027; vanaf 1/4/2027 enkel 2027.
+--    Lidmaatschap loopt tot 31/3; daarna nog één maand toegang (tot 30/4). Vanaf 1/5 gaat wie niet hernieuwde naar het archief.
+--    Nu (dec 2026) enkel 2026; 1/1–30/4/2027: 2026 en 2027; vanaf 1/5/2027 enkel 2027.
+--  * Archief: account blijft bewaard maar kan niet aanmelden. Bij hernieuwing werkt het vanzelf weer.
+--    De beheerder kan een lid uit het archief tijdelijk terug openzetten tot een gekozen datum (club.toegang_uitzonderingen).
+--    Definitief wissen: enkel als de beheerder een bewaartermijn instelt (standaard geen) en "Archief opruimen" gebruikt.
 --  * Lijst niet laten leeglopen: enkel exacte naam (volgorde, hoofdletters en accenten maken niet uit), geen suggesties,
 --    geen lidnummer of klassement in het antwoord, begrenzing per IP-adres.
 --
@@ -19,15 +23,37 @@ language sql stable set search_path = '' as $$
   select extract(year from ((now() at time zone 'Europe/Brussels')::date - interval '3 months'))::int
 $$;
 
--- Lid = lid van het lopende lidjaar; vanaf 1 januari ook lid van het volgende lidjaar (vroege hernieuwing).
---   december 2026: enkel 2026 · 1/1–31/3/2027: 2026 en 2027 · vanaf 1/4/2027: enkel 2027 · vanaf 1/1/2028: 2027 en 2028
+-- Oudste lidjaar dat nog toegang geeft: het lopende lidjaar, verlengd met één maand (tot 30/4).
+create or replace function club.toegang_vanaf_jaar() returns int
+language sql stable set search_path = '' as $$
+  select extract(year from ((now() at time zone 'Europe/Brussels')::date - interval '4 months'))::int
+$$;
+
+-- Uitzonderingen: leden uit het archief die de beheerder tijdelijk terug toegang geeft
+create table if not exists club.toegang_uitzonderingen (
+  speler_id int primary key,
+  tot date not null,
+  reden text,
+  door int not null,
+  aangemaakt timestamptz not null default now()
+);
+alter table club.toegang_uitzonderingen enable row level security;
+revoke all on club.toegang_uitzonderingen from public, anon, authenticated;
+
+-- Lid met toegang:
+--   * lid van het lopende lidjaar (met één maand speling tot 30/4);
+--   * vanaf 1 januari ook lid van het volgende lidjaar (vroege hernieuwing);
+--   * of een uitzondering van de beheerder die nog loopt.
+--   dec 2026: 2026 · 1/1–30/4/2027: 2026 en 2027 · vanaf 1/5/2027: 2027 · vanaf 1/1/2028: 2027 en 2028
 -- Was: de laatste twee jaren in de ledenlijst (daardoor kwamen leden van 2025 nog binnen).
 -- Geldt meteen voor alle pagina's en sessies (club.sessie gebruikt deze view).
 create or replace view club.v_lid as
-  select distinct on (speler_id) speler_id, naam, geslacht, padel, jaar
-    from public.leden
-   where jaar between club.huidig_lidjaar() and extract(year from (now() at time zone 'Europe/Brussels'))::int
-   order by speler_id, jaar desc;
+  select distinct on (l.speler_id) l.speler_id, l.naam, l.geslacht, l.padel, l.jaar
+    from public.leden l
+   where l.jaar between club.toegang_vanaf_jaar() and extract(year from (now() at time zone 'Europe/Brussels'))::int
+      or exists (select 1 from club.toegang_uitzonderingen u
+                  where u.speler_id = l.speler_id and u.tot >= (now() at time zone 'Europe/Brussels')::date)
+   order by l.speler_id, l.jaar desc;
 
 -- ------------------------------------------------------------------ 2. tabellen
 -- Lidnummer en geboortejaar van Tennis Vlaanderen (later via de scraper; nu manueel via beheer voor dubbele namen)
@@ -92,11 +118,13 @@ create table if not exists club.wachtwoord_links (
 create table if not exists club.registratie_instelling (
   id int primary key default 1 check (id = 1),
   open boolean not null default true,
-  min_leeftijd int,                       -- null = geen grens (te beslissen door de RvB); enkel als het geboortejaar gekend is
+  min_leeftijd int,                       -- null = geen grens (beslist 14/12/2026); enkel als het geboortejaar gekend is
+  archief_bewaren_maanden int,            -- null = archief niet wissen (standaard); anders: accounts wissen na zoveel maanden in het archief
   gewijzigd_door int,
   gewijzigd_op timestamptz
 );
 insert into club.registratie_instelling (id) values (1) on conflict do nothing;
+alter table club.registratie_instelling add column if not exists archief_bewaren_maanden int;
 
 do $$ declare t text; begin
   foreach t in array array['lid_gegevens','accounts','registratie_sleutels','zoek_pogingen','registratie_meldingen',
@@ -292,6 +320,10 @@ begin
      and a.wachtwoord_hash = extensions.crypt(coalesce(p_wachtwoord,''), a.wachtwoord_hash)
      and exists (select 1 from club.v_lid v where v.speler_id = a.speler_id);
   if v_ok is null then
+    if exists (select 1 from club.accounts a where a.email = v_email
+                 and a.wachtwoord_hash = extensions.crypt(coalesce(p_wachtwoord,''), a.wachtwoord_hash)) then
+      return jsonb_build_object('fout','je lidmaatschap is niet meer actief. Hernieuw je lidmaatschap of neem contact op met de padelcommissie');
+    end if;
     if not exists (select 1 from club.accounts where email = v_email) then
       perform extensions.crypt('x', extensions.gen_salt('bf', 10));     -- zelfde rekentijd
     end if;
@@ -407,7 +439,8 @@ begin
       'leden', (select count(*) from club.v_lid),
       'open_meldingen', (select count(*) from club.registratie_meldingen where afgehandeld_op is null),
       'geboortejaren', (select count(*) from club.lid_gegevens where geboortejaar is not null),
-      'dubbele_namen', (select count(*) from (select club.naam_sleutel(naam) from club.v_lid group by 1 having count(*) > 1) d)),
+      'dubbele_namen', (select count(*) from (select club.naam_sleutel(naam) from club.v_lid group by 1 having count(*) > 1) d),
+      'gearchiveerd', (select count(*) from club.accounts a where not exists (select 1 from club.v_lid v where v.speler_id = a.speler_id))),
     'meldingen', coalesce((select jsonb_agg(jsonb_build_object('id', m.id, 'soort', m.soort, 'email', m.email, 'bericht', m.bericht,
         'aangemaakt', m.aangemaakt,
         'leden', (select jsonb_agg(jsonb_build_object('speler_id', i, 'naam', club.naam(i),
@@ -492,6 +525,77 @@ begin
 exception when others then return jsonb_build_object('fout', sqlerrm);
 end $$;
 
+-- Archief: accounts van wie geen toegang meer heeft (niet hernieuwd) + lopende uitzonderingen
+create or replace function public.club_beheer_archief(p_token text)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare me int := club.sessie(p_token);
+begin
+  if me is null or not club.heeft(me, array['beheerder']) then return jsonb_build_object('fout','enkel voor beheerders'); end if;
+  return jsonb_build_object(
+    'bewaren_maanden', (select archief_bewaren_maanden from club.registratie_instelling where id = 1),
+    'gearchiveerd', coalesce((select jsonb_agg(jsonb_build_object('speler_id', a.speler_id, 'naam', l.naam, 'email', a.email,
+          'laatste_lidjaar', l.jaar) order by l.naam)
+        from club.accounts a
+        join lateral (select naam, jaar from public.leden x where x.speler_id = a.speler_id order by jaar desc limit 1) l on true
+       where not exists (select 1 from club.v_lid v where v.speler_id = a.speler_id)), '[]'::jsonb),
+    'uitzonderingen', coalesce((select jsonb_agg(jsonb_build_object('speler_id', u.speler_id,
+          'naam', (select naam from public.leden x where x.speler_id = u.speler_id order by jaar desc limit 1),
+          'tot', u.tot, 'reden', u.reden, 'door', club.naam(u.door),
+          'lopend', u.tot >= (now() at time zone 'Europe/Brussels')::date) order by u.tot desc)
+        from club.toegang_uitzonderingen u), '[]'::jsonb));
+end $$;
+
+-- Lid uit het archief terug openzetten tot een datum (of een lid zonder lopend lidmaatschap toegang geven).
+-- p_tot null = uitzondering stoppen.
+create or replace function public.club_beheer_heropen(p_token text, p_speler int, p_tot date, p_reden text default null)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare me int := club.sessie(p_token);
+begin
+  if me is null or not club.heeft(me, array['beheerder']) then return jsonb_build_object('fout','enkel voor beheerders'); end if;
+  if not exists (select 1 from public.leden where speler_id = p_speler) then return jsonb_build_object('fout','onbekend speler-ID'); end if;
+  if p_tot is null then
+    delete from club.toegang_uitzonderingen where speler_id = p_speler;
+    insert into club.logboek (door, actie, speler_id, detail) values (me, 'toegang uitzondering gestopt', p_speler, null);
+    return jsonb_build_object('ok', true);
+  end if;
+  if p_tot < (now() at time zone 'Europe/Brussels')::date then return jsonb_build_object('fout','de datum ligt in het verleden'); end if;
+  if p_tot > (now() at time zone 'Europe/Brussels')::date + 366 then return jsonb_build_object('fout','maximaal één jaar vooruit'); end if;
+  insert into club.toegang_uitzonderingen (speler_id, tot, reden, door)
+  values (p_speler, p_tot, nullif(left(btrim(coalesce(p_reden,'')), 200), ''), me)
+  on conflict (speler_id) do update set tot = excluded.tot, reden = excluded.reden, door = me, aangemaakt = now();
+  insert into club.logboek (door, actie, speler_id, detail) values (me, 'toegang heropend', p_speler, 'tot ' || p_tot || coalesce(' – ' || p_reden, ''));
+  return jsonb_build_object('ok', true);
+exception when others then return jsonb_build_object('fout', sqlerrm);
+end $$;
+
+-- Archief opruimen: enkel als er een bewaartermijn is ingesteld. Wist e-mailadres en wachtwoord van wie al
+-- langer dan de termijn geen toegang meer heeft (gerekend vanaf 1/5 na het laatste lidjaar).
+create or replace function public.club_beheer_archief_opruimen(p_token text, p_bewaren_maanden int default null, p_uitvoeren boolean default false)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare me int := club.sessie(p_token); v_m int; n int;
+begin
+  if me is null or not club.heeft(me, array['beheerder']) then return jsonb_build_object('fout','enkel voor beheerders'); end if;
+  if p_bewaren_maanden is not null then
+    update club.registratie_instelling set archief_bewaren_maanden = nullif(p_bewaren_maanden, 0), gewijzigd_door = me, gewijzigd_op = now() where id = 1;
+    insert into club.logboek (door, actie, speler_id, detail) values (me, 'bewaartermijn archief', null, coalesce(nullif(p_bewaren_maanden,0)::text || ' maanden', 'niet wissen'));
+  end if;
+  select archief_bewaren_maanden into v_m from club.registratie_instelling where id = 1;
+  if v_m is null then return jsonb_build_object('bewaren_maanden', null, 'te_wissen', 0); end if;
+  select count(*) into n from club.accounts a
+   where not exists (select 1 from club.v_lid v where v.speler_id = a.speler_id)
+     and make_date((select max(jaar) from public.leden x where x.speler_id = a.speler_id) + 1, 5, 1)
+         + make_interval(months => v_m) <= (now() at time zone 'Europe/Brussels')::date;
+  if p_uitvoeren and n > 0 then
+    delete from club.accounts a
+     where not exists (select 1 from club.v_lid v where v.speler_id = a.speler_id)
+       and make_date((select max(jaar) from public.leden x where x.speler_id = a.speler_id) + 1, 5, 1)
+           + make_interval(months => v_m) <= (now() at time zone 'Europe/Brussels')::date;
+    insert into club.logboek (door, actie, speler_id, detail) values (me, 'archief opgeruimd', null, n || ' accounts gewist');
+  end if;
+  return jsonb_build_object('bewaren_maanden', v_m, 'te_wissen', n, 'gewist', case when p_uitvoeren then n else 0 end);
+exception when others then return jsonb_build_object('fout', sqlerrm);
+end $$;
+
 -- ------------------------------------------------------------------ 9. menu (zichtbaarheid): nieuw tabblad Beheer → Registraties
 insert into club.menu (sleutel, ouder, naam, volgorde, toegelaten, vrijgegeven, vast)
 values ('beheer.registraties', 'beheer', 'Registraties', 7, array['beheerder'], true, true)
@@ -515,7 +619,10 @@ do $$ declare f text; begin
     'public.club_beheer_registratie_instelling(text,boolean,int)',
     'public.club_beheer_wachtwoord_link(text,int)',
     'public.club_beheer_account_intrekken(text,int)',
-    'public.club_beheer_lid_gegevens(text,int,int,int)'] loop
+    'public.club_beheer_lid_gegevens(text,int,int,int)',
+    'public.club_beheer_archief(text)',
+    'public.club_beheer_heropen(text,int,date,text)',
+    'public.club_beheer_archief_opruimen(text,int,boolean)'] loop
     execute format('revoke all on function %s from public', f);
     execute format('grant execute on function %s to anon, authenticated', f);
   end loop;
@@ -535,4 +642,6 @@ end $$;
 --   club.aanvrager(), club.naam_sleutel(text), club.email_geldig(text), club.email_norm(text);
 -- drop table club.accounts, club.registratie_sleutels, club.zoek_pogingen, club.registratie_meldingen,
 --   club.wachtwoord_links, club.registratie_instelling, club.lid_gegevens;
--- (club.huidig_lidjaar() mag blijven bestaan.)
+-- drop function public.club_beheer_archief(text), public.club_beheer_heropen(text,int,date,text),
+--   public.club_beheer_archief_opruimen(text,int,boolean);  (na het terugzetten van v_lid:) drop table club.toegang_uitzonderingen;
+-- (club.huidig_lidjaar() en club.toegang_vanaf_jaar() mogen blijven bestaan.)

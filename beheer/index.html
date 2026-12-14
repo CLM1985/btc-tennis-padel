@@ -236,6 +236,25 @@ details.tabel > summary{font-size:13px;color:var(--accent);font-weight:600;curso
         <p class="msg">Vul het geboortejaar in, dan kan het lid zich zelf registreren. Te vinden op het profiel bij Tennis Vlaanderen (adres …/dashboard/resultaten?userId=<i>speler-ID</i>).</p>
         <div id="rDubbel"></div>
       </div>
+      <div class="card" style="grid-template-columns:minmax(0,1fr)">
+        <h2>Archief</h2>
+        <p class="msg">Het lidmaatschap loopt tot 31/3; daarna nog één maand toegang. Wie op 1/5 niet hernieuwd heeft, komt in het archief: het account blijft bewaard maar kan niet aanmelden. Bij hernieuwing werkt het vanzelf weer. Hier kun je iemand tijdelijk terug toegang geven.</p>
+        <div id="rArchief"><p class="msg">Laden…</p></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-top:8px">
+          <label for="aSpeler">Speler-ID<input id="aSpeler" inputmode="numeric" style="width:10em"></label>
+          <label for="aTot">Toegang tot<input id="aTot" type="date"></label>
+          <label for="aReden">Reden<input id="aReden" maxlength="200" placeholder="bv. wedstrijdleider, hernieuwing loopt"></label>
+          <button class="btn" id="aHeropen" type="button">Toegang openzetten</button>
+        </div>
+        <details style="margin-top:10px"><summary class="msg">Archief opruimen (standaard: niets wissen)</summary>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-top:8px">
+            <label for="aMaanden">Bewaren (maanden, leeg = niet wissen)<input id="aMaanden" inputmode="numeric" style="width:7em"></label>
+            <button class="btn ghost" id="aTermijn" type="button">Opslaan en controleren</button>
+            <button class="btn ghost" id="aOpruimen" type="button" hidden>Nu wissen</button>
+          </div>
+        </details>
+        <p id="aMsg" class="msg" role="status"></p>
+      </div>
       <div class="card">
         <h2>Wachtwoordlink of account intrekken</h2>
         <p class="msg">Wachtwoordlink: voor wie zijn wachtwoord kwijt is, of om een lid meteen toegang te geven. 24 uur geldig, één keer bruikbaar; het lid kiest zelf zijn wachtwoord. Account intrekken: als iemand zich per vergissing onder een andere naam registreerde (de code blijft ongemoeid).</p>
@@ -467,7 +486,7 @@ async function registraties() {
   catch (err) { $("rTellers").innerHTML = `<p class="err">Nog niet beschikbaar: het script 01_Governance_Clublogin_registratie.sql is nog niet uitgevoerd.</p>`; $("rMeld").innerHTML = ""; $("rDubbel").innerHTML = ""; return; }
   if (r.fout) { $("rTellers").innerHTML = `<p class="err">${esc(r.fout)}</p>`; return; }
   const t = r.tellers;
-  $("rTellers").innerHTML = `<p class="msg">Lidjaar ${r.lidjaar}–${r.lidjaar + 1} · <span class="chip">${t.accounts} van ${t.leden} leden met een account</span> ${t.open_meldingen ? `<span class="chip warn">${t.open_meldingen} open meldingen</span>` : '<span class="chip">geen open meldingen</span>'} · ${t.dubbele_namen} dubbele namen · ${t.geboortejaren} geboortejaren gekend</p>`;
+  $("rTellers").innerHTML = `<p class="msg">Lidjaar ${r.lidjaar}–${r.lidjaar + 1} · <span class="chip">${t.accounts} van ${t.leden} leden met een account</span> ${t.open_meldingen ? `<span class="chip warn">${t.open_meldingen} open meldingen</span>` : '<span class="chip">geen open meldingen</span>'} · ${t.dubbele_namen} dubbele namen · ${t.geboortejaren} geboortejaren gekend · ${t.gearchiveerd} gearchiveerd</p>`;
   $("rOpen").checked = r.instelling.open; $("rMin").value = r.instelling.min_leeftijd ?? "";
   const lidTekst = l => `<b>${esc(l.naam)}</b> <span class="msg">#${l.speler_id}${l.geboortejaar ? " · °" + l.geboortejaar : ""}${l.account ? " · account: " + esc(l.account) : " · geen account"}</span>`;
   $("rMeld").innerHTML = r.meldingen.length ? `<div class="tbl"><table><thead><tr><th>Soort</th><th>Lid</th><th>Contact</th><th>Gemeld</th><th></th></tr></thead><tbody>${r.meldingen.map(m => `
@@ -484,7 +503,52 @@ async function registraties() {
       <td><input id="dg${d.speler_id}" inputmode="numeric" maxlength="4" style="width:6em" value="${d.geboortejaar ?? ""}" aria-label="Geboortejaar ${esc(d.naam)} ${d.speler_id}"></td>
       <td><button class="btn ghost" data-lg="${d.speler_id}" type="button">Opslaan</button></td></tr>`).join("")}</tbody></table></div>`
     : `<p class="msg">Geen dubbele namen in het lopende lidjaar.</p>`;
+  archief();
 }
+async function archief() {
+  const r = await rpc("club_beheer_archief", { p_token: token }).catch(err => ({ fout: err.message }));
+  if (r.fout) { $("rArchief").innerHTML = `<p class="err">${esc(r.fout)}</p>`; return; }
+  $("aMaanden").value = r.bewaren_maanden ?? "";
+  const uit = r.uitzonderingen.length ? `<h3 class="msg" style="margin:6px 0">Toegang opengezet</h3><div class="tbl"><table><thead><tr><th>Lid</th><th>Tot</th><th>Reden</th><th></th></tr></thead><tbody>${r.uitzonderingen.map(u => `
+    <tr><td><b>${esc(u.naam || "")}</b> <span class="msg">#${u.speler_id}</span></td><td>${new Date(u.tot).toLocaleDateString("nl-BE")}${u.lopend ? "" : ' <span class="chip">verlopen</span>'}</td>
+      <td>${esc(u.reden || "")}<br><span class="msg">door ${esc(u.door || "")}</span></td>
+      <td><button class="btn ghost" data-stop="${u.speler_id}" type="button">Stoppen</button></td></tr>`).join("")}</tbody></table></div>` : "";
+  const arch = r.gearchiveerd.length ? `<div class="tbl"><table><thead><tr><th>Lid</th><th>E-mailadres</th><th>Laatste lidjaar</th><th></th></tr></thead><tbody>${r.gearchiveerd.map(a => `
+    <tr><td><b>${esc(a.naam)}</b> <span class="msg">#${a.speler_id}</span></td><td>${esc(a.email)}</td><td>${a.laatste_lidjaar}</td>
+      <td><button class="btn ghost" data-kies="${a.speler_id}" type="button">Openzetten…</button></td></tr>`).join("")}</tbody></table></div>`
+    : `<p class="msg">Geen gearchiveerde accounts.</p>`;
+  $("rArchief").innerHTML = arch + uit;
+}
+$("rArchief").addEventListener("click", async e => {
+  const k = e.target.closest("[data-kies]");
+  if (k) { $("aSpeler").value = k.dataset.kies; $("aTot").focus(); return; }
+  const s = e.target.closest("[data-stop]"); if (!s) return;
+  const r = await rpc("club_beheer_heropen", { p_token: token, p_speler: +s.dataset.stop, p_tot: null });
+  $("aMsg").textContent = r.fout ? r.fout : "Uitzondering gestopt.";
+  registraties();
+});
+$("aHeropen").addEventListener("click", async () => {
+  const id = $("aSpeler").value.replace(/\D/g, ""), tot = $("aTot").value;
+  if (!id || !tot) { $("aMsg").textContent = "Vul het speler-ID en de datum in."; return; }
+  const r = await rpc("club_beheer_heropen", { p_token: token, p_speler: +id, p_tot: tot, p_reden: $("aReden").value });
+  $("aMsg").textContent = r.fout ? r.fout : "Toegang opengezet tot " + new Date(tot).toLocaleDateString("nl-BE") + ".";
+  if (!r.fout) { ["aSpeler", "aTot", "aReden"].forEach(i => $(i).value = ""); registraties(); }
+});
+$("aTermijn").addEventListener("click", async () => {
+  const m = $("aMaanden").value.replace(/\D/g, "");
+  const r = await rpc("club_beheer_archief_opruimen", { p_token: token, p_bewaren_maanden: m ? +m : 0, p_uitvoeren: false });
+  if (r.fout) { $("aMsg").textContent = r.fout; return; }
+  $("aOpruimen").hidden = !r.te_wissen;
+  $("aMsg").textContent = r.bewaren_maanden == null ? "Opgeslagen: het archief wordt niet gewist." : `Opgeslagen: ${r.bewaren_maanden} maanden. ${r.te_wissen} account(s) komen nu in aanmerking om gewist te worden.`;
+});
+let wisBevestig = false;
+$("aOpruimen").addEventListener("click", async () => {
+  if (!wisBevestig) { wisBevestig = true; $("aOpruimen").textContent = "Zeker? Dit kan niet ongedaan gemaakt worden"; return; }
+  wisBevestig = false; $("aOpruimen").textContent = "Nu wissen";
+  const r = await rpc("club_beheer_archief_opruimen", { p_token: token, p_bewaren_maanden: null, p_uitvoeren: true });
+  $("aMsg").textContent = r.fout ? r.fout : `${r.gewist} account(s) gewist.`;
+  $("aOpruimen").hidden = true; registraties();
+});
 $("rMeld").addEventListener("click", async e => {
   const b = e.target.closest("[data-af]"); if (!b) return;
   b.disabled = true;

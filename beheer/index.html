@@ -211,18 +211,72 @@ details.tabel > summary{font-size:13px;color:var(--accent);font-weight:600;curso
       <button class="tab" role="tab" data-k="gebruik" data-menu="beheer.gebruik" aria-selected="false">Gebruik</button>
       <button class="tab" role="tab" data-k="whatsapp" data-menu="beheer.whatsapp" aria-selected="false">WhatsApp-groepen</button>
       <button class="tab" role="tab" data-k="zicht" data-menu="beheer.zichtbaarheid" aria-selected="false">Zichtbaarheid</button>
+      <button class="tab" role="tab" data-k="registraties" data-menu="beheer.registraties" aria-selected="false">Registraties</button>
+    </div>
+
+    <div id="v-registraties" hidden style="display:grid;gap:16px;grid-template-columns:minmax(0,1fr);min-width:0">
+      <div class="card">
+        <h2>Registraties</h2>
+        <p class="msg">Leden maken zelf een account via de QR-code of link: naam typen, e-mailadres en wachtwoord kiezen. Bij een dubbele naam vraagt de app het geboortejaar. De code-login blijft daarnaast werken.</p>
+        <div id="rTellers"><p class="msg">Laden…</p></div>
+        <div class="roles"><label><input type="checkbox" id="rOpen"> Registreren is open</label></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end">
+          <label for="rMin">Minimumleeftijd (leeg = geen grens)<input id="rMin" inputmode="numeric" style="width:7em"></label>
+          <button class="btn ghost" id="rMinZet" type="button">Opslaan</button>
+        </div>
+        <p class="msg">De leeftijdsgrens werkt enkel voor leden van wie het geboortejaar gekend is. Wie te jong is, komt bij de meldingen.</p>
+        <p id="rInstMsg" class="msg" role="status"></p>
+      </div>
+      <div class="card" style="grid-template-columns:minmax(0,1fr)">
+        <h2>Meldingen</h2>
+        <div id="rMeld"></div>
+      </div>
+      <div class="card" style="grid-template-columns:minmax(0,1fr)">
+        <h2>Dubbele namen</h2>
+        <p class="msg">Vul het geboortejaar in, dan kan het lid zich zelf registreren. Te vinden op het profiel bij Tennis Vlaanderen (adres …/dashboard/resultaten?userId=<i>speler-ID</i>).</p>
+        <div id="rDubbel"></div>
+      </div>
+      <div class="card" style="grid-template-columns:minmax(0,1fr)">
+        <h2>Archief</h2>
+        <p class="msg">Het lidmaatschap loopt tot 31/3; daarna nog één maand toegang. Wie op 1/5 niet hernieuwd heeft, komt in het archief: het account blijft bewaard maar kan niet aanmelden. Bij hernieuwing werkt het vanzelf weer. Hier kun je iemand tijdelijk terug toegang geven.</p>
+        <div id="rArchief"><p class="msg">Laden…</p></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-top:8px">
+          <label for="aSpeler">Speler-ID<input id="aSpeler" inputmode="numeric" style="width:10em"></label>
+          <label for="aTot">Toegang tot<input id="aTot" type="date"></label>
+          <label for="aReden">Reden<input id="aReden" maxlength="200" placeholder="bv. wedstrijdleider, hernieuwing loopt"></label>
+          <button class="btn" id="aHeropen" type="button">Toegang openzetten</button>
+        </div>
+        <details style="margin-top:10px"><summary class="msg">Archief opruimen (standaard: niets wissen)</summary>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-top:8px">
+            <label for="aMaanden">Bewaren (maanden, leeg = niet wissen)<input id="aMaanden" inputmode="numeric" style="width:7em"></label>
+            <button class="btn ghost" id="aTermijn" type="button">Opslaan en controleren</button>
+            <button class="btn ghost" id="aOpruimen" type="button" hidden>Nu wissen</button>
+          </div>
+        </details>
+        <p id="aMsg" class="msg" role="status"></p>
+      </div>
+      <div class="card">
+        <h2>Wachtwoordlink of account intrekken</h2>
+        <p class="msg">Wachtwoordlink: voor wie zijn wachtwoord kwijt is, of om een lid meteen toegang te geven. 24 uur geldig, één keer bruikbaar; het lid kiest zelf zijn wachtwoord. Account intrekken: als iemand zich per vergissing onder een andere naam registreerde (de code blijft ongemoeid).</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end">
+          <label for="rSpeler">Speler-ID (Tennis Vlaanderen)<input id="rSpeler" inputmode="numeric" style="width:11em"></label>
+          <button class="btn" id="rLinkMaak" type="button">Wachtwoordlink maken</button>
+          <button class="btn ghost" id="rIntrek" type="button">Account intrekken</button>
+        </div>
+        <div id="rLinkBox"></div>
+      </div>
     </div>
 
     <div id="v-leden" class="card">
       <h2>Leden &amp; codes</h2>
-      <label for="lzoek">Zoek een lid op naam of lidnummer<input id="lzoek" autocomplete="off" placeholder="Minstens 2 tekens"></label>
+      <label for="lzoek">Zoek een lid op naam of speler-ID<input id="lzoek" autocomplete="off" placeholder="Minstens 2 tekens"></label>
       <div id="codebox"></div>
       <div id="ltabel"><p class="msg">Zoek een lid om een code aan te maken of een rol toe te kennen. Kapitein is automatisch: dat volgt uit de interclubploegen.</p></div>
     </div>
 
     <div id="v-kapiteins" class="card" hidden>
       <h2>Kapiteins</h2>
-      <p class="msg">Kapiteins worden automatisch gekoppeld op naam. Lukt dat niet, vul dan het lidnummer in.</p>
+      <p class="msg">Kapiteins worden automatisch gekoppeld op naam. Lukt dat niet, vul dan het speler-ID (Tennis Vlaanderen) in.</p>
       <div id="ktabel"></div>
     </div>
 
@@ -371,7 +425,8 @@ addEventListener("hashchange", tabUitHash);
 document.querySelector(".tabs").addEventListener("click", e => {
   const b = e.target.closest(".tab"); if (!b) return;
   document.querySelectorAll(".tab").forEach(x => x.setAttribute("aria-selected", String(x === b)));
-  ["leden","kapiteins","logboek","gebruik","whatsapp","zicht"].forEach(k => $("v-" + k).hidden = k !== b.dataset.k);
+  ["leden","kapiteins","logboek","gebruik","whatsapp","zicht","registraties"].forEach(k => $("v-" + k).hidden = k !== b.dataset.k);
+  if (b.dataset.k === "registraties") registraties();
   if (b.dataset.k === "zicht") zicht();
   if (b.dataset.k === "whatsapp") waGroepen();
   if (b.dataset.k === "kapiteins") kapiteins();
@@ -424,6 +479,120 @@ $("ltabel").addEventListener("change", async e => {
   c.disabled = false;
 });
 
+// ---- registraties (zelf registreren op naam) ----
+async function registraties() {
+  let r;
+  try { r = await rpc("club_beheer_registraties", { p_token: token }); }
+  catch (err) { $("rTellers").innerHTML = `<p class="err">Nog niet beschikbaar: het script 01_Governance_Clublogin_registratie.sql is nog niet uitgevoerd.</p>`; $("rMeld").innerHTML = ""; $("rDubbel").innerHTML = ""; return; }
+  if (r.fout) { $("rTellers").innerHTML = `<p class="err">${esc(r.fout)}</p>`; return; }
+  const t = r.tellers;
+  $("rTellers").innerHTML = `<p class="msg">Lidjaar ${r.lidjaar}–${r.lidjaar + 1} · <span class="chip">${t.accounts} van ${t.leden} leden met een account</span> ${t.open_meldingen ? `<span class="chip warn">${t.open_meldingen} open meldingen</span>` : '<span class="chip">geen open meldingen</span>'} · ${t.dubbele_namen} dubbele namen · ${t.geboortejaren} geboortejaren gekend · ${t.gearchiveerd} gearchiveerd</p>`;
+  $("rOpen").checked = r.instelling.open; $("rMin").value = r.instelling.min_leeftijd ?? "";
+  const lidTekst = l => `<b>${esc(l.naam)}</b> <span class="msg">#${l.speler_id}${l.geboortejaar ? " · °" + l.geboortejaar : ""}${l.account ? " · account: " + esc(l.account) : " · geen account"}</span>`;
+  $("rMeld").innerHTML = r.meldingen.length ? `<div class="tbl"><table><thead><tr><th>Soort</th><th>Lid</th><th>Contact</th><th>Gemeld</th><th></th></tr></thead><tbody>${r.meldingen.map(m => `
+    <tr><td><span class="chip warn">${esc(m.soort)}</span>${m.bericht ? `<br><span class="msg">${esc(m.bericht)}</span>` : ""}</td>
+      <td>${(m.leden || []).map(lidTekst).join("<br>")}</td>
+      <td>${m.email ? `<a href="mailto:${esc(m.email)}">${esc(m.email)}</a>` : "–"}</td>
+      <td>${new Date(m.aangemaakt).toLocaleString("nl-BE", { dateStyle: "short", timeStyle: "short" })}</td>
+      <td><button class="btn ghost" data-af="${m.id}" type="button">Afgehandeld</button></td></tr>`).join("")}</tbody></table></div>
+    <p class="msg">Gebruik onderaan "Account intrekken" en/of "Wachtwoordlink maken" en stuur de link naar het contactadres.</p>`
+    : `<p class="msg">Geen open meldingen.</p>`;
+  $("rDubbel").innerHTML = r.dubbel.length ? `<div class="tbl"><table><thead><tr><th>Lid</th><th>Speler-ID</th><th>Lidnummer TV</th><th>Geboortejaar</th><th></th></tr></thead><tbody>${r.dubbel.map(d => `
+    <tr><td><b>${esc(d.naam)}</b></td><td>${d.speler_id}</td>
+      <td><input id="dl${d.speler_id}" inputmode="numeric" style="width:8em" value="${d.lidnummer ?? ""}" aria-label="Lidnummer ${esc(d.naam)} ${d.speler_id}"></td>
+      <td><input id="dg${d.speler_id}" inputmode="numeric" maxlength="4" style="width:6em" value="${d.geboortejaar ?? ""}" aria-label="Geboortejaar ${esc(d.naam)} ${d.speler_id}"></td>
+      <td><button class="btn ghost" data-lg="${d.speler_id}" type="button">Opslaan</button></td></tr>`).join("")}</tbody></table></div>`
+    : `<p class="msg">Geen dubbele namen in het lopende lidjaar.</p>`;
+  archief();
+}
+async function archief() {
+  const r = await rpc("club_beheer_archief", { p_token: token }).catch(err => ({ fout: err.message }));
+  if (r.fout) { $("rArchief").innerHTML = `<p class="err">${esc(r.fout)}</p>`; return; }
+  $("aMaanden").value = r.bewaren_maanden ?? "";
+  const uit = r.uitzonderingen.length ? `<h3 class="msg" style="margin:6px 0">Toegang opengezet</h3><div class="tbl"><table><thead><tr><th>Lid</th><th>Tot</th><th>Reden</th><th></th></tr></thead><tbody>${r.uitzonderingen.map(u => `
+    <tr><td><b>${esc(u.naam || "")}</b> <span class="msg">#${u.speler_id}</span></td><td>${new Date(u.tot).toLocaleDateString("nl-BE")}${u.lopend ? "" : ' <span class="chip">verlopen</span>'}</td>
+      <td>${esc(u.reden || "")}<br><span class="msg">door ${esc(u.door || "")}</span></td>
+      <td><button class="btn ghost" data-stop="${u.speler_id}" type="button">Stoppen</button></td></tr>`).join("")}</tbody></table></div>` : "";
+  const arch = r.gearchiveerd.length ? `<div class="tbl"><table><thead><tr><th>Lid</th><th>E-mailadres</th><th>Laatste lidjaar</th><th></th></tr></thead><tbody>${r.gearchiveerd.map(a => `
+    <tr><td><b>${esc(a.naam)}</b> <span class="msg">#${a.speler_id}</span></td><td>${esc(a.email)}</td><td>${a.laatste_lidjaar}</td>
+      <td><button class="btn ghost" data-kies="${a.speler_id}" type="button">Openzetten…</button></td></tr>`).join("")}</tbody></table></div>`
+    : `<p class="msg">Geen gearchiveerde accounts.</p>`;
+  $("rArchief").innerHTML = arch + uit;
+}
+$("rArchief").addEventListener("click", async e => {
+  const k = e.target.closest("[data-kies]");
+  if (k) { $("aSpeler").value = k.dataset.kies; $("aTot").focus(); return; }
+  const s = e.target.closest("[data-stop]"); if (!s) return;
+  const r = await rpc("club_beheer_heropen", { p_token: token, p_speler: +s.dataset.stop, p_tot: null });
+  $("aMsg").textContent = r.fout ? r.fout : "Uitzondering gestopt.";
+  registraties();
+});
+$("aHeropen").addEventListener("click", async () => {
+  const id = $("aSpeler").value.replace(/\D/g, ""), tot = $("aTot").value;
+  if (!id || !tot) { $("aMsg").textContent = "Vul het speler-ID en de datum in."; return; }
+  const r = await rpc("club_beheer_heropen", { p_token: token, p_speler: +id, p_tot: tot, p_reden: $("aReden").value });
+  $("aMsg").textContent = r.fout ? r.fout : "Toegang opengezet tot " + new Date(tot).toLocaleDateString("nl-BE") + ".";
+  if (!r.fout) { ["aSpeler", "aTot", "aReden"].forEach(i => $(i).value = ""); registraties(); }
+});
+$("aTermijn").addEventListener("click", async () => {
+  const m = $("aMaanden").value.replace(/\D/g, "");
+  const r = await rpc("club_beheer_archief_opruimen", { p_token: token, p_bewaren_maanden: m ? +m : 0, p_uitvoeren: false });
+  if (r.fout) { $("aMsg").textContent = r.fout; return; }
+  $("aOpruimen").hidden = !r.te_wissen;
+  $("aMsg").textContent = r.bewaren_maanden == null ? "Opgeslagen: het archief wordt niet gewist." : `Opgeslagen: ${r.bewaren_maanden} maanden. ${r.te_wissen} account(s) komen nu in aanmerking om gewist te worden.`;
+});
+let wisBevestig = false;
+$("aOpruimen").addEventListener("click", async () => {
+  if (!wisBevestig) { wisBevestig = true; $("aOpruimen").textContent = "Zeker? Dit kan niet ongedaan gemaakt worden"; return; }
+  wisBevestig = false; $("aOpruimen").textContent = "Nu wissen";
+  const r = await rpc("club_beheer_archief_opruimen", { p_token: token, p_bewaren_maanden: null, p_uitvoeren: true });
+  $("aMsg").textContent = r.fout ? r.fout : `${r.gewist} account(s) gewist.`;
+  $("aOpruimen").hidden = true; registraties();
+});
+$("rMeld").addEventListener("click", async e => {
+  const b = e.target.closest("[data-af]"); if (!b) return;
+  b.disabled = true;
+  const r = await rpc("club_beheer_melding_af", { p_token: token, p_id: +b.dataset.af });
+  if (r.fout) { b.disabled = false; $("rInstMsg").textContent = r.fout; return; }
+  registraties();
+});
+$("rDubbel").addEventListener("click", async e => {
+  const b = e.target.closest("[data-lg]"); if (!b) return;
+  const id = b.dataset.lg, nr = $("dl" + id).value.replace(/\D/g, ""), gb = $("dg" + id).value.replace(/\D/g, "");
+  if (gb && gb.length !== 4) { $("rInstMsg").textContent = "Geboortejaar: 4 cijfers."; return; }
+  const r = await rpc("club_beheer_lid_gegevens", { p_token: token, p_speler: +id, p_lidnummer: nr ? +nr : null, p_geboortejaar: gb ? +gb : null });
+  $("rInstMsg").textContent = r.fout ? r.fout : "Opgeslagen.";
+  if (!r.fout) registraties();
+});
+async function zetInstelling() {
+  const min = $("rMin").value.replace(/\D/g, "");
+  const r = await rpc("club_beheer_registratie_instelling", { p_token: token, p_open: $("rOpen").checked, p_min_leeftijd: min ? +min : null });
+  $("rInstMsg").textContent = r.fout ? r.fout : "Opgeslagen.";
+  registraties();
+}
+$("rOpen").addEventListener("change", zetInstelling);
+$("rMinZet").addEventListener("click", zetInstelling);
+$("rLinkMaak").addEventListener("click", async () => {
+  const id = $("rSpeler").value.replace(/\D/g, ""); if (!id) return;
+  const r = await rpc("club_beheer_wachtwoord_link", { p_token: token, p_speler: +id });
+  if (r.fout) { $("rLinkBox").innerHTML = `<p class="err">${esc(r.fout)}</p>`; return; }
+  const url = new URL("../?wachtwoord=" + r.link, location.href).href;
+  $("rLinkBox").innerHTML = `<div class="codebox" role="status"><span>Link voor <b>${esc(r.naam)}</b>${r.heeft_account ? " (nieuw wachtwoord)" : " (eerste wachtwoord; het lid vult zelf zijn e-mailadres in)"}. Maar één keer zichtbaar, 24 uur geldig. Stuur ze persoonlijk door.</span>
+    <span class="code" id="rLinkTekst" style="font-size:13px;word-break:break-all">${esc(url)}</span>
+    <span><button class="btn" id="rLinkKopieer" type="button">Kopieer</button> <button class="btn ghost" id="rLinkSluit" type="button">Sluiten</button></span></div>`;
+  $("rLinkKopieer").onclick = async () => { try { await navigator.clipboard.writeText(url); $("rLinkKopieer").textContent = "Gekopieerd"; } catch (err) { getSelection().selectAllChildren($("rLinkTekst")); } };
+  $("rLinkSluit").onclick = () => { $("rLinkBox").innerHTML = ""; };
+});
+let intrekBevestig = null;
+$("rIntrek").addEventListener("click", async () => {
+  const id = $("rSpeler").value.replace(/\D/g, ""); if (!id) return;
+  if (intrekBevestig !== id) { intrekBevestig = id; $("rIntrek").textContent = "Zeker? Klik opnieuw"; return; }
+  intrekBevestig = null; $("rIntrek").textContent = "Account intrekken";
+  const r = await rpc("club_beheer_account_intrekken", { p_token: token, p_speler: +id });
+  $("rLinkBox").innerHTML = r.fout ? `<p class="err">${esc(r.fout)}</p>` : `<p class="ok">Account ingetrokken; het lid is overal afgemeld. Maak eventueel een wachtwoordlink voor de juiste persoon.</p>`;
+  registraties();
+});
+
 // ---- kapiteins ----
 async function kapiteins() {
   $("ktabel").innerHTML = `<p class="msg">Laden…</p>`;
@@ -431,11 +600,11 @@ async function kapiteins() {
   if (r.fout) { $("ktabel").innerHTML = `<p class="err">${esc(r.fout)}</p>`; return; }
   const k = r.kapiteins, nok = k.filter(x => x.koppeling === "niet gekoppeld").length, zonder = k.filter(x => x.speler_id && !x.code).length;
   $("ktabel").innerHTML = `<p class="msg">${k.length} ploegen · ${nok ? `<span class="chip bad">${nok} niet gekoppeld</span>` : '<span class="chip">alle gekoppeld</span>'} · ${zonder} kapiteins nog zonder code</p>
-    <div class="tbl"><table><thead><tr><th>Ploeg</th><th>Kapitein</th><th>Koppeling</th><th>Code</th><th>Lidnummer</th></tr></thead><tbody>${k.map(x => `
+    <div class="tbl"><table><thead><tr><th>Ploeg</th><th>Kapitein</th><th>Koppeling</th><th>Code</th><th>Speler-ID</th></tr></thead><tbody>${k.map(x => `
       <tr><td>${esc(x.ploeg)}<br><span class="msg">${esc(x.reeks)}</span></td><td>${esc(x.kapitein)}</td>
       <td><span class="chip ${x.koppeling === "niet gekoppeld" ? "bad" : ""}">${esc(x.koppeling)}</span></td>
       <td>${x.speler_id ? (x.code ? '<span class="chip">actief</span>' : '<span class="chip warn">geen</span>') : ""}</td>
-      <td><span style="display:inline-flex;gap:6px"><input id="k${x.ploeg_id}" inputmode="numeric" style="width:9em" value="${x.speler_id ?? ""}" aria-label="Lidnummer kapitein ${esc(x.ploeg)}"><button class="btn ghost" data-koppel="${x.ploeg_id}" type="button">Zet</button></span></td></tr>`).join("")}</tbody></table></div><p id="kmsg" class="msg"></p>`;
+      <td><span style="display:inline-flex;gap:6px"><input id="k${x.ploeg_id}" inputmode="numeric" style="width:9em" value="${x.speler_id ?? ""}" aria-label="Speler-ID kapitein ${esc(x.ploeg)}"><button class="btn ghost" data-koppel="${x.ploeg_id}" type="button">Zet</button></span></td></tr>`).join("")}</tbody></table></div><p id="kmsg" class="msg"></p>`;
 }
 $("ktabel").addEventListener("click", async e => {
   const b = e.target.closest("[data-koppel]"); if (!b) return;

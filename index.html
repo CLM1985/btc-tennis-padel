@@ -319,7 +319,17 @@ dialog.rl::backdrop{background:rgba(21,43,70,.45)}
       <button class="doe" type="submit">Aanmelden</button>
       <div class="hits" id="wKies" hidden role="group" aria-label="Kies wie je bent"></div>
       <p class="err" id="wFout" role="alert"></p>
-      <p>Voor het eerst hier? Kies <b>Eerste keer</b>. Wachtwoord vergeten? Vraag een nieuwe link aan de padelcommissie.</p>
+      <p><button type="button" class="link" id="wVergeten">Wachtwoord vergeten?</button></p>
+      <p>Voor het eerst hier? Kies <b>Eerste keer</b>.</p>
+    </form>
+    <form class="lvorm" id="mVergeten" hidden novalidate>
+      <p>Vul het e-mailadres van je account in. De padelcommissie stuurt je een link om een nieuw wachtwoord te kiezen.</p>
+      <label for="vMail">E-mailadres<input id="vMail" type="email" autocomplete="email" required></label>
+      <label class="hp" aria-hidden="true">Website<input id="vWeb" tabindex="-1" autocomplete="off"></label>
+      <button class="doe" type="submit">Nieuwe link aanvragen</button>
+      <p class="err" id="vFout" role="alert"></p>
+      <p class="ok" id="vOk" role="status" hidden></p>
+      <p><button type="button" class="link" id="vTerug">Terug naar aanmelden</button></p>
     </form>
     <form class="lvorm" id="mReg" hidden novalidate>
       <div class="lvorm" id="rStap1">
@@ -973,9 +983,9 @@ const LINK=new URLSearchParams(location.search).get("wachtwoord");
 const VIA_QR=new URLSearchParams(location.search).has("welkom");
 function kiesModus(m){
   $("lmodus").querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.m===m)));
-  $("mWw").hidden=m!=="ww"; $("mCode").hidden=m!=="code"; $("mReg").hidden=m!=="reg"; $("mReset").hidden=m!=="reset";
-  $("lmodus").hidden=m==="reset"||!WW;
-  ["wFout","rFout","sFout","lfout"].forEach(i=>$(i).textContent="");
+  $("mWw").hidden=m!=="ww"; $("mCode").hidden=m!=="code"; $("mReg").hidden=m!=="reg"; $("mReset").hidden=m!=="reset"; $("mVergeten").hidden=m!=="vergeten";
+  $("lmodus").hidden=m==="reset"||m==="vergeten"||!WW;
+  ["wFout","rFout","sFout","lfout","vFout"].forEach(i=>$(i).textContent="");
   try{ if(m==="ww"||m==="code") localStorage.setItem("btc-login-modus",m); }catch(e){}
 }
 async function toonLoginModus(){
@@ -1058,6 +1068,17 @@ $("mReset").addEventListener("submit",async e=>{
   const r=await rpc("club_wachtwoord_link_gebruik",{p_link:LINK,p_wachtwoord:$("sWw").value,p_email:$("sMail").value.trim()||null}).catch(err=>({fout:err.message}));
   if(r.fout){ $("sFout").textContent="Opslaan lukte niet: "+r.fout+"."; return; }
   await naAanmelden(r.token);
+});
+// Wachtwoord vergeten: altijd hetzelfde antwoord, de commissie stuurt de link
+$("wVergeten").addEventListener("click",()=>{ $("vMail").value=$("wMail").value; $("vOk").hidden=true; $("mVergeten").querySelector("button.doe").hidden=false; kiesModus("vergeten"); $("loginTitel").textContent="Wachtwoord vergeten"; $("vMail").focus(); });
+$("vTerug").addEventListener("click",()=>{ $("loginTitel").textContent="Aanmelden"; kiesModus("ww"); });
+$("mVergeten").addEventListener("submit",async e=>{
+  e.preventDefault(); $("vFout").textContent=""; $("vOk").hidden=true;
+  if(!$("vMail").value.trim()){ $("vFout").textContent="Vul je e-mailadres in."; return; }
+  const r=await rpc("club_wachtwoord_vergeten",{p_email:$("vMail").value,p_website:$("vWeb").value}).catch(err=>({fout:err.message}));
+  if(r.fout){ $("vFout").textContent=r.fout.charAt(0).toUpperCase()+r.fout.slice(1)+"."; return; }
+  $("vOk").textContent="Bedankt. Als dit e-mailadres bij ons gekend is, stuurt de padelcommissie je zo snel mogelijk een link om een nieuw wachtwoord te kiezen. Check ook je spam.";
+  $("vOk").hidden=false; $("mVergeten").querySelector("button.doe").hidden=true;
 });
 // Profiel: eigen wachtwoord instellen of wijzigen
 let ACC=null;

@@ -50,9 +50,11 @@ revoke all on club.toegang_uitzonderingen from public, anon, authenticated;
 create or replace view club.v_lid as
   select distinct on (l.speler_id) l.speler_id, l.naam, l.geslacht, l.padel, l.jaar
     from public.leden l
-   where l.jaar between club.toegang_vanaf_jaar() and extract(year from (now() at time zone 'Europe/Brussels'))::int
-      or exists (select 1 from club.toegang_uitzonderingen u
-                  where u.speler_id = l.speler_id and u.tot >= (now() at time zone 'Europe/Brussels')::date)
+   -- grenzen als subselect: één keer berekend i.p.v. per rij (anders 9 s voor club_mij, 14/12/2026)
+   where l.jaar between (select extract(year from ((now() at time zone 'Europe/Brussels')::date - interval '4 months'))::int)
+                    and (select extract(year from (now() at time zone 'Europe/Brussels'))::int)
+      or l.speler_id in (select u.speler_id from club.toegang_uitzonderingen u
+                          where u.tot >= (now() at time zone 'Europe/Brussels')::date)
    order by l.speler_id, l.jaar desc;
 
 -- ------------------------------------------------------------------ 2. tabellen

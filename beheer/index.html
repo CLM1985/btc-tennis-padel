@@ -43,7 +43,7 @@ body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px
 .wrap{max-width:960px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 header{background:var(--band)}
 header .wrap{display:flex;gap:16px;align-items:center;padding-block:20px 22px}
-header img{width:44px;height:auto;display:block}:root[data-theme="dark"] header img{background:#DCE4D2;border-radius:4px;padding:4px}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) header img{background:#DCE4D2;border-radius:4px;padding:4px}}
+header img{width:44px;height:auto;display:block}header .logo-donker{display:none}:root[data-theme="dark"] header .logo-licht{display:none}:root[data-theme="dark"] header .logo-donker{display:block}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) header .logo-licht{display:none}:root:not([data-theme="light"]) header .logo-donker{display:block}}
 .eyebrow{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--title2);margin:0 0 6px}
 h1{font-family:var(--display);font-weight:800;font-size:clamp(28px,5vw,40px);line-height:.95;margin:0;text-transform:uppercase;color:var(--title)}
 h1 span{color:var(--title2)}
@@ -188,7 +188,7 @@ details.tabel > summary{font-size:13px;color:var(--accent);font-weight:600;curso
 </head>
 <body>
 <header><div class="wrap">
-  <img src="../app/logo-btc.png" alt="BTC Wemmel">
+  <img class="logo-licht" src="../app/logo-btc.png" alt="BTC Wemmel"><img class="logo-donker" src="../app/logo-btc-donker.png" alt="">
   <div><p class="eyebrow">BTC Wemmel · padel</p><h1>Toegang <span>beheer</span></h1></div>
   <div class="who"><a class="home" href="../">← Ledenportaal</a><div id="who" hidden><span id="whoName"></span><button class="btn ghost" id="logout" type="button">Afmelden</button></div></div>
 </div></header>

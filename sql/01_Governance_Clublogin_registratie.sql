@@ -4,7 +4,8 @@
 -- Beslissingen CLM 7/12/2026
 --  * Laagdrempelig: QR-code of link → naam typen → (bij dubbele naam: geboortejaar) → e-mail + wachtwoord → meteen actief.
 --    Geen goedkeuring vooraf; misbruik wordt in een sportclub niet verwacht. Vergissingen: knop "Dit ben ik / naam al in gebruik".
---  * Toegang enkel voor leden van het lopende lidjaar (1/4–31/3) of het volgende. Harde grens op 1/4; lid 2025 niet meer.
+--  * Toegang (beslist 14/12/2026): leden van het lopende lidjaar; vanaf 1/1 ook al de leden van het volgende lidjaar.
+--    Harde grens op 1/4. Nu (dec 2026) enkel 2026; 1/1–31/3/2027: 2026 en 2027; vanaf 1/4/2027 enkel 2027.
 --  * Lijst niet laten leeglopen: enkel exacte naam (volgorde, hoofdletters en accenten maken niet uit), geen suggesties,
 --    geen lidnummer of klassement in het antwoord, begrenzing per IP-adres.
 --
@@ -18,13 +19,14 @@ language sql stable set search_path = '' as $$
   select extract(year from ((now() at time zone 'Europe/Brussels')::date - interval '3 months'))::int
 $$;
 
--- Lid = lid van het lopende lidjaar of al van het volgende (vroege hernieuwing).
+-- Lid = lid van het lopende lidjaar; vanaf 1 januari ook lid van het volgende lidjaar (vroege hernieuwing).
+--   december 2026: enkel 2026 · 1/1–31/3/2027: 2026 en 2027 · vanaf 1/4/2027: enkel 2027 · vanaf 1/1/2028: 2027 en 2028
 -- Was: de laatste twee jaren in de ledenlijst (daardoor kwamen leden van 2025 nog binnen).
 -- Geldt meteen voor alle pagina's en sessies (club.sessie gebruikt deze view).
 create or replace view club.v_lid as
   select distinct on (speler_id) speler_id, naam, geslacht, padel, jaar
     from public.leden
-   where jaar between club.huidig_lidjaar() and club.huidig_lidjaar() + 1
+   where jaar between club.huidig_lidjaar() and extract(year from (now() at time zone 'Europe/Brussels'))::int
    order by speler_id, jaar desc;
 
 -- ------------------------------------------------------------------ 2. tabellen

@@ -172,7 +172,7 @@
       if (!oud) return;
       var h1 = oud.querySelector("h1");
       var band = document.createElement("header"); band.className = "btc-band";
-      band.innerHTML = '<div class="btc-band-wrap"><a class="btc-band-logo" href="../" aria-label="Naar het ledenportaal"><img src="../app/logo-btc.jpg" alt=""></a>' +
+      band.innerHTML = '<div class="btc-band-wrap"><a class="btc-band-logo" href="../" aria-label="Naar het ledenportaal"><img src="../app/logo-btc.png" alt=""></a>' +
         '<div class="btc-band-tekst"><p class="btc-band-terug"><a href="../">← Ledenportaal</a></p><h1 class="btc-band-titel"></h1><div class="btc-band-meta"></div></div>' +
         '<div class="btc-band-wie" hidden><span class="btc-band-naam"></span><button type="button" class="btc-band-af">Afmelden</button></div></div>';
       var titel = band.querySelector(".btc-band-titel");
@@ -207,7 +207,9 @@
         ".btc-oude-kop{display:none!important}" +
         ".btc-band{display:block;box-sizing:border-box;align-self:stretch;background:var(--btc-band);color:var(--btc-band-fg);font:15px/1.5 Montserrat,system-ui,sans-serif;margin-bottom:20px}" +
         ".btc-band-wrap{max-width:1360px;margin:0 auto;display:flex;gap:16px;align-items:center;padding:20px max(16px,env(safe-area-inset-right,0px)) 22px max(16px,env(safe-area-inset-left,0px))}" +
-        ".btc-band-logo img{display:block;width:50px;height:auto;background:#fff;border-radius:4px;padding:4px}" +
+        ".btc-band-logo img{display:block;width:44px;height:auto}" +
+        ":root[data-theme=dark] .btc-band-logo img{background:#DCE4D2;border-radius:4px;padding:4px}" +
+        "@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .btc-band-logo img{background:#DCE4D2;border-radius:4px;padding:4px}}" +
         ".btc-band-tekst{flex:1;min-width:0}" +
         ".btc-band-terug{margin:0 0 6px;font-size:12px;letter-spacing:.2em;text-transform:uppercase}" +
         ".btc-band-terug a{color:var(--btc-band-groen);text-decoration:none;font-weight:600}.btc-band-terug a:hover{text-decoration:underline}" +

@@ -74,10 +74,26 @@ geeft enkel toegang tot die functies; tabellen en schema's zijn afgeschermd.
 
 ## Clubwerking in domeinen (10/12/2026)
 - Volgorde: Interclub, Tornooien, Ladder, Lessen, Commissie, Communicatie, Beheer. Een domein zonder zichtbare pagina
-  verschijnt niet; Tornooien en Ladder hebben nog geen beheerpagina en zijn dus nog niet te zien.
+  verschijnt niet. Tornooien bevat Vrijwilligers (15/12/2026); Ladder heeft nog geen beheerpagina.
 - De indeling staat op twee plaatsen die gelijk moeten blijven: `GROEPEN` in `toegang.js` (veld `dom`, hoofdmenu op
   elke onderliggende pagina) en het blok `#clubwerking` in `index.html` (startpagina).
 - Beheer heeft drie tegels: Leden en rollen (`beheer/`), Zichtbaarheid (`beheer/#zichtbaarheid`), Gebruik (`beheer/#gebruik`).
+
+## Vrijwilligers tornooien (`vrijwilligers/`, 15/12/2026)
+- Shiftplanning voor de eigen tornooien: wie helpt wanneer als wedstrijdleider, aan het onthaal (ballen, uitslagen)
+  of bij de prijsuitreiking. SQL: `sql/04_Tornooien_Vrijwilligers.sql` (tabellen `club.vrw_*`, functies `club_vrw_*`).
+- Toegang: rol **vrijwilliger** (nieuw, enkel toe te kennen door een beheerder), commissie en beheerder.
+  Menu `vrijwilligers` start niet vrijgegeven: zet het open in Beheer › Zichtbaarheid zodra de planning klaar is.
+- Drie tabbladen: Planning (inschrijven, namen van de andere vrijwilligers zichtbaar), Mijn shifts, Beheer
+  (commissie en beheerder: leden toewijzen of weghalen, shifts toevoegen, aanpassen, schrappen, wedstrijdleider per tornooi).
+- Regels in de database: enkel leden; wedstrijdleider-shifts enkel met de rol wedstrijdleider; geen dubbele of
+  overlappende shifts; niet boven het gevraagde aantal. Uitschrijven kan tot 7 dagen voor de shift, daarna enkel
+  "vervanging vragen". Uitschrijven en vervanging vragen geven een melding aan alle beheerders en de wedstrijdleider
+  van dat tornooi; toewijzen, weghalen en schrappen een melding aan het lid. Alles komt in het logboek.
+- Eigen shifts staan in MyBTC (`club_mijn_week`, soort `vrijwilliger`) en in de agendafeed (`club.agenda_ics`).
+  Commissie en beheerders zien in MyBTC ook de open shifts en de gevraagde vervangingen.
+- Geen gedeelde planning met KOTK. Startgegevens 2027: 6 tornooien (W13, W17, W18, W22, W24, weektornooi KOTK
+  16–22/8) en 51 shifts, wedstrijdleider standaard Chris Meert (aan te passen in Beheer).
 
 ## Tornooien (`tornooien/`)
 - Lijst van alle interne BTC-padeltornooien (`club_tornooien_lijst`) voor wie aangemeld is: naam, datum, aantal reeksen.

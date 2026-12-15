@@ -357,7 +357,7 @@ const URL_ = "https://povgjkvmzfrhhaxfanwn.supabase.co/rest/v1/rpc/";
 const KEY = "sb_publishable_LfcbY6X1DgOBFW1rH3Umnw__RdObpur";
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const ROLLEN = [["commissie","Commissie"],["bestuur","Bestuur"],["wedstrijdleider","Wedstrijdleider"],["trainer","Trainer"],["hoofdcoach","Hoofdcoach"],["communicatie","Communicatie"],["beheerder","Beheerder"]];
+const ROLLEN = [["commissie","Commissie"],["bestuur","Bestuur"],["wedstrijdleider","Wedstrijdleider"],["trainer","Trainer"],["hoofdcoach","Hoofdcoach"],["communicatie","Communicatie"],["vrijwilliger","Vrijwilliger"],["beheerder","Beheerder"]];
 let token = null, gekozen = null, mij = null, leden = [], bevestig = null;
 try { token = localStorage.getItem("btc-club-token"); } catch (e) {}
 
@@ -643,7 +643,7 @@ $("watabel").addEventListener("click", async e => {
 
 // ---- zichtbaarheid per rol ----
 const ZROL = { lid: "Lid", kapitein: "Kapitein", trainer: "Trainer", hoofdcoach: "Hoofdcoach", wedstrijdleider: "Wedstrijd\u00ADleider",
-  communicatie: "Commu\u00ADnicatie", commissie: "Commissie", bestuur: "Bestuur", beheerder: "Beheerder" };
+  communicatie: "Commu\u00ADnicatie", vrijwilliger: "Vrijwil\u00ADliger", commissie: "Commissie", bestuur: "Bestuur", beheerder: "Beheerder" };
 let Z = null, ZOPEN = {};
 async function zicht() {
   let r;
@@ -707,7 +707,7 @@ async function logboek() {
 const PAGINA = { start: "Mijn padel (start)", lessen: "Padellessen", interclub: "Interclub", opstellingsplanner: "Opstellingsplanner",
   klassementsimulator: "Klassementsimulator", ladder: "Mijn ladder", "ladder-inschrijving": "Ladderinschrijving", tornooien: "Tornooien",
   commissie: "Commissie", beheer: "Toegang beheer" };
-const ROLNAAM = { lid: "Alle leden", kapitein: "Kapiteins", trainer: "Trainers", hoofdcoach: "Hoofdcoach", commissie: "Commissie", bestuur: "Bestuur", wedstrijdleider: "Wedstrijdleiders", beheerder: "Beheerders" };
+const ROLNAAM = { lid: "Alle leden", kapitein: "Kapiteins", trainer: "Trainers", hoofdcoach: "Hoofdcoach", commissie: "Commissie", bestuur: "Bestuur", wedstrijdleider: "Wedstrijdleiders", vrijwilliger: "Vrijwilligers", beheerder: "Beheerders" };
 const WDAG = ["ma", "di", "wo", "do", "vr", "za", "zo"];
 let G = null, G0 = null, GDAGEN = 30, GLID = null, GVOLG = 0;
 const nl = (v, d) => Number(v || 0).toLocaleString("nl-BE", { maximumFractionDigits: d || 0 });

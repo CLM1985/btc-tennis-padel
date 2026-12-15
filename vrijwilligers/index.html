@@ -241,7 +241,7 @@ function telHtml(s) {
 }
 function kaartHtml(t, s) {
   const namen = s.mensen.map((m) => m.ik ? "Jij" : naamVol(m.naam));
-  const extra = namen.length ? namen.join(", ") : (taak(s.taak).vereist_rol ? "enkel gediplomeerd" : "");
+  const extra = namen.join(", ");
   return `<button type="button" class="kaart${ikOp(s) ? " ik" : ""}" data-shift="${s.id}">
     <span class="t"><b>${esc(shiftNaam(t, s))}</b><small>${uur(s.start)}–${uur(s.einde)}${extra ? " · " + esc(extra) : ""}</small></span>${telHtml(s)}</button>`;
 }

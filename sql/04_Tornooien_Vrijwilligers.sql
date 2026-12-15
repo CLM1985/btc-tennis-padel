@@ -175,7 +175,7 @@ revoke all on club.vrw_tornooien, club.vrw_taken, club.vrw_shifts, club.vrw_insc
 
 insert into club.vrw_taken (code, naam, omschrijving, vereist_rol, volgorde) values
   ('wl', 'Wedstrijdleider', 'Leidt de speeldag: aanmelden duo''s, planning, uitslagen in Elit. Verplicht aanwezig (Tennis en Padel Vlaanderen).', 'wedstrijdleider', 1),
-  ('onthaal', 'Onthaal, ballen en uitslagen', 'Duo''s aanmelden bij aankomst, ballen uitdelen, uitslagen doorgeven aan de wedstrijdleider, planbord bijhouden.', null, 2),
+  ('onthaal', 'Assistent(en)', 'Duo''s aanmelden bij aankomst, ballen uitdelen, uitslagen doorgeven aan de wedstrijdleider, planbord bijhouden.', null, 2),
   ('prijzen', 'Prijsuitreiking en foto', 'Prijzen klaarzetten, prijsuitreiking na elke finale, foto''s voor de communicatie (namen enkel met akkoord).', null, 3)
 on conflict (code) do nothing;
 

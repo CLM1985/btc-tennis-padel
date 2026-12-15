@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<script src="../thema.js"></script>
+<script src="../toegang.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#152B46">
+<link rel="icon" type="image/png" sizes="48x48" href="../app/favicon-48.png">
+<link rel="apple-touch-icon" href="../app/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="BTC Padel">
+<script>if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("../sw.js",{scope:"../"}).catch(function(){})});</script>
+<meta name="robots" content="noindex">
+<title>BTC Planning thuiswedstrijden</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@600;700;800&family=Montserrat:wght@400;500;600;700&display=swap">
+<style>
+/* Planning thuiswedstrijden interclub (15/12/2026), Clubwerking › Interclub. Volgens de mock-up
+   "Interclubplanning thuiswedstrijden": per speelweekend een tijdlijn per dag met twee terreinblokken; een
+   thuisontmoeting verslepen = voorlopig uur; afvinken na invoer in Elit; na de ophaling bij Tennis Vlaanderen
+   bevestigd of afwijking. Daaronder de te boeken terreinen en het reservatierooster.
+   Alle gegevens, regels en controles zitten in de database (club_icp_*); deze pagina toont en vraagt enkel.
+   Volle breedte, zonder MyBTC en Clubkalender (data-zonder-zijbalk). */
+:root{
+  --bg:#F3F1E9; --kaart:#DFE7EE; --salie:#DCE4D2; --baan:#F3F1E9; --blok:#DFE7EE; --zand:#E7E1D5;
+  --ink:#152B46; --muted:#5B6A57; --lijn:#C9D3DC; --accent:#435B28; --on-accent:#F3F1E9; --lime:#C5E75A;
+  --rood:#A3341F; --roodbg:#F1DCD3; --amber:#7A5200; --amberbg:#F2E6C4; --rand:rgba(21,43,70,.35);
+  --f-display:"League Spartan","Arial Narrow",system-ui,sans-serif;
+  --f-body:"Montserrat",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0E1A2A; --kaart:#15263B; --salie:#172B26; --baan:#0E1A2A; --blok:#1E3149; --zand:#1B2C42;
+  --ink:#F3F1E9; --muted:#A3B1C1; --lijn:#2A3D55; --accent:#C5E75A; --on-accent:#152B46;
+  --rood:#E58B6C; --roodbg:#3A2320; --amber:#E4B45A; --amberbg:#3A2F1A; --rand:rgba(243,241,233,.35); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1A2A; --kaart:#15263B; --salie:#172B26; --baan:#0E1A2A; --blok:#1E3149; --zand:#1B2C42;
+  --ink:#F3F1E9; --muted:#A3B1C1; --lijn:#2A3D55; --accent:#C5E75A; --on-accent:#152B46;
+  --rood:#E58B6C; --roodbg:#3A2320; --amber:#E4B45A; --amberbg:#3A2F1A; --rand:rgba(243,241,233,.35); color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14.5px;line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+.wrap{max-width:1600px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1,h2,h3,h4{font-family:var(--f-display);font-weight:700;margin:0;line-height:1.05}
+h1{font-size:2rem}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.muted{color:var(--muted)}
+.knop{height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--accent);background:none;color:var(--accent);font-weight:600;font-size:13.5px;cursor:pointer;white-space:nowrap}
+.knop.vol{border-color:var(--accent);background:var(--accent);color:var(--on-accent)}
+.knop.klein{height:30px;padding:0 10px;font-size:12px}
+.knop:disabled{opacity:.45;cursor:not-allowed}
+.melding{margin:0;background:var(--salie);border-left:4px solid var(--ink);border-radius:10px;padding:10px 14px;font-size:.9rem}
+.melding:empty{display:none}.melding.fout{border-left-color:var(--rood)}.melding.ok{border-left-color:var(--accent)}
+.intro{margin:0;max-width:900px;color:var(--muted)}
+.test{margin:0;background:var(--zand);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:600}
+.kopregel{display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap}
+.kopregel select{height:40px;border-radius:10px;border:1px solid var(--lijn);background:var(--kaart);font-weight:600;padding:0 10px;max-width:100%}
+.kopregel .info{font-size:13px;color:var(--muted)}
+body.bezig main{opacity:.6;pointer-events:none}
+/* Voortgang */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.step{background:var(--salie);border-radius:10px;padding:10px 12px;min-width:0}
+.step b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.step .n{font:800 26px var(--f-display);display:block;margin-top:4px}
+.step small{color:var(--muted);font-size:12px}
+.step.on{background:var(--kaart);box-shadow:inset 0 -3px 0 var(--lime)}
+@media(max-width:700px){.steps{grid-template-columns:repeat(2,1fr)}}
+/* Speelweekends en acties */
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tab{background:var(--salie);color:var(--ink);border:0;border-radius:10px;padding:8px 12px;text-align:left;font-weight:600;font-size:13.5px;cursor:pointer}
+.tab small{display:block;font-weight:500;color:var(--muted)}
+.tab[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.tab[aria-selected=true] small{color:var(--bg);opacity:.8}
+.badge{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;border-radius:999px;padding:1px 7px;background:var(--roodbg);color:var(--rood)}
+.badge.ok{background:var(--bg);color:var(--accent)}.badge.dv{background:var(--amberbg);color:var(--amber)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar .ruimte{flex:1}
+/* Tijdlijn per dag */
+.day{background:var(--kaart);border-radius:14px;padding:14px 14px 10px}
+.day h2{font-size:22px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.day h2 span{font:600 12px var(--f-body)}
+.scroll{overflow-x:auto;overflow-y:hidden;margin-top:10px;padding-bottom:6px}
+.tl{min-width:760px;padding-right:14px}
+.row{display:flex}
+.lab{flex:0 0 96px;font-size:12px;font-weight:700;color:var(--accent);padding:8px 8px 0 0;text-transform:uppercase;letter-spacing:.05em}
+.track{position:relative;flex:1;min-width:0}
+.hours .track{height:20px}
+.hours i{position:absolute;top:0;font:600 11px var(--f-body);font-style:normal;color:var(--muted);transform:translateX(-50%)}
+.lane .track{background:var(--baan);border-radius:8px;margin-bottom:6px;transition:box-shadow .12s}
+.lane.target .track{box-shadow:inset 0 0 0 2px var(--accent)}
+.tick{position:absolute;top:0;bottom:0;width:1px;background:var(--lijn);opacity:.7}
+.band{position:absolute;top:0;bottom:0;background:rgba(67,91,40,.13);border-left:2px solid var(--accent);border-right:2px solid var(--accent);pointer-events:none}
+.band b{position:absolute;right:4px;bottom:2px;font-size:10px;color:var(--accent)}
+.it{position:absolute;height:62px;border-radius:8px;padding:5px 8px;overflow:hidden;background:var(--blok);box-shadow:inset 0 0 0 1.5px var(--rand);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.it b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it span{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it span.kp{font-weight:600}
+.it.vast{cursor:default;opacity:.6}
+.it.vl{background:var(--baan);box-shadow:none;outline:2px dashed var(--accent);outline-offset:-2px}
+.it.el{background:var(--salie);box-shadow:inset 0 0 0 2px var(--accent)}
+.it.cf{background:var(--accent);color:var(--on-accent);box-shadow:none}
+.it.cf b::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--lime);margin-right:5px}
+.it.ow{background:var(--amberbg);outline-color:var(--amber);color:var(--amber)}
+.it.dv,.it.dvx{background-image:repeating-linear-gradient(135deg,rgba(122,82,0,.18) 0 6px,transparent 6px 12px)}
+.it.dv{background-color:var(--amberbg);color:var(--amber);box-shadow:inset 0 0 0 2px var(--amber)}
+.it.cx{background-color:var(--roodbg);color:var(--rood);box-shadow:inset 0 0 0 2px var(--rood);outline:0}
+.it.drag{cursor:grabbing;z-index:5;opacity:.92;box-shadow:0 6px 16px rgba(0,0,0,.3),inset 0 0 0 2px var(--ink)}
+.ghost{position:absolute;height:62px;border-radius:8px;outline:2px dashed var(--amber);outline-offset:-2px;pointer-events:none;display:flex;align-items:flex-end;justify-content:flex-end;padding:3px 6px}
+.ghost span{font-size:10px;font-weight:700;color:var(--amber)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px}
+.legend i{display:inline-block;width:22px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+/* Elit-lijst, te boeken terreinen, rooster */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:900px){.cols{grid-template-columns:1fr}}
+.card{background:var(--salie);border-radius:14px;padding:16px;min-width:0}
+.card h3{font-size:20px;margin-bottom:4px}
+.card p{margin:0 0 10px;font-size:13px}
+.chg{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--lijn);font-size:13px}
+.chg input{width:18px;height:18px;accent-color:var(--accent);margin-top:1px;flex:none}
+.chg em{font-style:normal;font-weight:700}
+.chg .knop{margin:6px 6px 0 0}
+.leeg{border-top:1px solid var(--lijn);padding-top:10px;color:var(--muted);font-size:13px}
+.pill{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;margin-left:4px}
+.pill.t{background:var(--accent);color:var(--on-accent)}.pill.u{box-shadow:inset 0 0 0 1px var(--muted);color:var(--muted)}
+.pill.a{background:var(--amberbg);color:var(--amber)}.pill.r{background:var(--roodbg);color:var(--rood)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td{padding:5px 8px 5px 0;border-top:1px solid var(--lijn);vertical-align:top}
+tr.dh td{border:0;padding-top:12px;font:800 15px var(--f-display)}
+td.u{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rg{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:1000px){.rg{grid-template-columns:1fr}}
+.rd h4{font-size:16px;margin:0 0 6px}
+.rh{display:grid;grid-template-columns:44px repeat(4,1fr);font-size:11px;font-weight:700;color:var(--accent);text-align:center;padding-bottom:3px}
+.rb{position:relative;background:var(--baan);border-radius:8px;overflow:hidden;background-image:repeating-linear-gradient(to bottom,transparent 0 15px,var(--lijn) 15px 16px)}
+.rt{position:absolute;left:0;width:38px;text-align:right;font-size:10px;line-height:16px;color:var(--muted);font-variant-numeric:tabular-nums}
+.rv{position:absolute;top:0;bottom:0;width:1px;background:var(--lijn)}
+.bk{position:absolute;border-radius:6px;background:var(--blok);box-shadow:inset 0 0 0 1.5px var(--ink);padding:2px 6px;font-size:11px;line-height:1.25;overflow:hidden;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.bk b{font-size:12px}
+.bk.cx{background:var(--roodbg);color:var(--rood);box-shadow:inset 0 0 0 1.5px var(--rood);opacity:.9}
+.noot{font-size:12.5px;background:var(--zand);border-radius:12px;padding:12px 16px;margin:0}
+.noot ul{margin:6px 0 0;padding-left:18px}.noot li{margin:3px 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-zonder-zijbalk>
+<div class="wrap">
+  <header class="top"><h1>Planning thuiswedstrijden</h1></header>
+  <p class="melding" id="melding" role="status" aria-live="polite"></p>
+  <main id="hoofd" hidden style="display:flex;flex-direction:column;gap:14px">
+    <p class="intro">Sleep een thuisontmoeting naar een ander uur of een ander terreinblok. Het groene vak toont het venster waarbinnen de thuisploeg het aanvangsuur zelf mag kiezen. Voer de gewijzigde uren daarna in Elit in en vink ze af; na de volgende ophaling bij Tennis Vlaanderen zijn ze bevestigd.</p>
+    <div class="kopregel">
+      <select id="periode" aria-label="Periode" hidden></select>
+      <span class="info" id="kopInfo"></span>
+    </div>
+    <p class="test" id="test" hidden></p>
+    <section class="steps" id="steps" aria-label="Voortgang"></section>
+    <nav class="tabs" id="tabs" role="tablist" aria-label="Speelweekend"></nav>
+    <div class="bar" id="bar"></div>
+    <div id="days" style="display:flex;flex-direction:column;gap:14px"></div>
+    <div class="legend">
+      <span><i style="background:var(--blok);box-shadow:inset 0 0 0 1.5px var(--rand)"></i>Standaarduur (TV)</span>
+      <span><i style="background:var(--baan);outline:2px dashed var(--accent);outline-offset:-2px"></i>Voorlopig verzet</span>
+      <span><i style="background:var(--salie);box-shadow:inset 0 0 0 2px var(--accent)"></i>Ingevoerd in Elit</span>
+      <span><i style="background:var(--accent)"></i>Bevestigd door TV</span>
+      <span><i style="background:var(--roodbg);box-shadow:inset 0 0 0 2px var(--rood)"></i>Overlapt op zelfde terreinen</span>
+      <span><i style="background:var(--amberbg)"></i>Buiten venster: akkoord tegenstander nodig</span>
+      <span><i style="background:var(--amberbg) repeating-linear-gradient(135deg,rgba(122,82,0,.3) 0 4px,transparent 4px 8px);box-shadow:inset 0 0 0 2px var(--amber)"></i>Afwijking: TV toont ander uur dan gepland</span>
+    </div>
+    <div class="cols">
+      <section class="card">
+        <h3>In te voeren in Elit</h3>
+        <p class="muted">Wijzigingen van dit weekend. Vink af zodra het nieuwe uur in Elit staat; na de volgende ophaling bij Tennis Vlaanderen wordt het bevestigd of als afwijking getoond.</p>
+        <div id="elit"></div>
+      </section>
+      <section class="card">
+        <h3>Terreinen te boeken</h3>
+        <p class="muted">Voor wie de reservaties doet: van wanneer tot wanneer welke terreinen vastgelegd moeten worden. Volgt de planning hierboven.</p>
+        <table id="share"></table>
+        <div style="margin-top:12px"><button type="button" class="knop" id="bCopy">Kopieer als tekst</button></div>
+      </section>
+    </div>
+    <section class="card">
+      <h3>Reservatierooster</h3>
+      <p class="muted">Dezelfde boekingen per terrein en per half uur.</p>
+      <div class="rg" id="grid"></div>
+    </section>
+    <div class="noot" id="noot"></div>
+  </main>
+</div>
+
+<script>
+(() => {
+const API = "https://povgjkvmzfrhhaxfanwn.supabase.co/rest/v1/rpc/", KEY = "sb_publishable_LfcbY6X1DgOBFW1rH3Umnw__RdObpur";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const DAG = ["Zondag", "Maandag", "Dinsdag", "Woensdag", "Donderdag", "Vrijdag", "Zaterdag"];
+const MND = ["jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec"];
+let D = null, M = [], PER = null, TEST = false, SCHRIJF = false, WK = null;
+let DUR = 150, MARGE = 30, SLUIT = 1350, BLOKKEN = [], VENSTERS = {};
+
+async function rpc(fn, args) {
+  const r = await fetch(API + fn, { method: "POST", cache: "no-store", headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_token: BTC.token, ...(args || {}) }) });
+  if (!r.ok) throw new Error("de server antwoordt niet (" + r.status + ")");
+  const j = await r.json();
+  if (j && j.fout === "niet aangemeld") { BTC.naarLogin(); throw new Error("niet aangemeld"); }
+  return j;
+}
+function melding(t, soort) { const m = $("melding"); m.innerHTML = t || ""; m.className = "melding " + (soort || ""); }
+const hoofd = (s) => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+const hm = (s) => { const [a, b] = String(s).split(":"); return +a * 60 + +b; };
+const klok = (t) => String(Math.floor(t / 60)).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0");
+const fmt = (t) => klok(t).replace(":", "u");
+const P = (s) => s ? { dag: s.slice(0, 10), t: hm(s.slice(11, 16)) } : null;
+const datum = (dag) => new Date(dag + "T12:00");
+const dagNaam = (dag) => DAG[datum(dag).getDay()];
+const dagKort = (dag) => { const x = datum(dag); return x.getDate() + " " + MND[x.getMonth()]; };
+const werkdag = (dag) => { const n = datum(dag).getDay(); return n >= 1 && n <= 5; };
+function maandag(dag) { const x = datum(dag); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"); }
+function kort(p) {
+  const m = /^PADEL\s+(.+?)\s+-\s+(\S+)\s+ploeg\s+(\S+)$/i.exec(p || "");
+  if (m) { const a = m[1].toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase()); return a + (/\d$/.test(a) ? "-" : " ") + m[2] + " " + m[3]; }
+  return String(p || "").replace(/^PADEL\s+/i, "").replace(/\s+ploeg\s+/i, " ");
+}
+
+// Gegevens van de database omzetten naar het bord
+function verwerk(d) {
+  D = d; const I = d.instellingen || {};
+  DUR = +I.duur_min || 150; MARGE = +I.marge_min || 30; SLUIT = hm(I.sluit || "22:30");
+  BLOKKEN = (I.blokken || []).map((b) => ({ blok: b.blok, naam: b.naam, terreinen: b.terreinen, s0: hm(b.slot_start), stap: +b.slot_min }));
+  if (BLOKKEN.length < 2) BLOKKEN = [{ blok: 1, naam: "Terrein 1–2", terreinen: "Padel 1 + 2", s0: 510, stap: 60 }, { blok: 2, naam: "Terrein 3–4", terreinen: "Padel 3 + 4", s0: 540, stap: 90 }];
+  VENSTERS = {}; (I.vensters || []).forEach((v) => { VENSTERS[v.standaard] = [hm(v.van), hm(v.tot)]; });
+  PER = (d.periodes || []).find((p) => p.id === d.periode) || null; TEST = !!(PER && PER.test); SCHRIJF = !!d.schrijven;
+  M = (d.ontmoetingen || []).map((o) => {
+    const std = P(o.standaard), eff = P(o.effectief), plan = P(o.gepland) || std;
+    return { id: o.id, team: kort(o.ploeg), ronde: o.ronde || "", kap: o.kapitein || "", opp: o.tegenstander || "", status: o.status,
+      blok: o.blok, lane: o.blok || 1, std, plan, tv: P(o.tv), afw: P(o.afw_van), gesp: P(o.gespeeld_uur), elit: !!o.elit,
+      dag: eff.dag, t: eff.t, wk: maandag(std.dag), win: VENSTERS[klok(std.t)] || [std.t, std.t], venster: !!VENSTERS[klok(std.t)],
+      vast: !SCHRIJF || (o.gespeeld && !TEST) };
+  });
+  const weken = [...new Set(M.map((m) => m.wk))].sort();
+  if (!weken.includes(WK)) {
+    const vandaag = new Date().toISOString().slice(0, 10);
+    WK = (TEST ? weken[0] : weken.find((w) => M.some((m) => m.wk === w && m.dag >= vandaag))) || weken[0] || null;
+  }
+  [...new Set(M.map((m) => m.dag))].forEach(banen);
+}
+const opDag = (dag) => M.filter((m) => m.dag === dag);
+const ov = (a, b) => a.t < b.t + DUR && b.t < a.t + DUR;
+// Terreinblok: vastgelegd in de database, anders het eerste vrije blok (altijd in dezelfde volgorde berekend)
+function banen(dag) {
+  const l = opDag(dag).sort((a, b) => a.t - b.t || a.id - b.id), gezet = l.filter((m) => m.blok);
+  gezet.forEach((m) => { m.lane = m.blok; });
+  l.filter((m) => !m.blok).forEach((m) => { m.lane = [1, 2].find((L) => !gezet.some((p) => p.lane === L && ov(p, m))) || 1; gezet.push(m); });
+}
+const conflict = (m) => M.some((o) => o !== m && o.dag === m.dag && o.lane === m.lane && ov(o, m));
+const buiten = (m) => m.venster && m.dag === m.std.dag && (m.t < m.win[0] || m.t > m.win[1]);
+const gewijzigd = (m) => m.status !== "standaard" || !!m.afw;
+function cls(m) {
+  const k = conflict(m);
+  if (m.status === "afwijking") return k ? "cx dvx" : "dv";
+  if (k) return "cx";
+  if (m.status === "bevestigd") return "cf";
+  if (m.status === "elit") return "el";
+  if (m.status === "voorlopig") return buiten(m) ? "vl ow" : "vl";
+  return "";
+}
+const STATUS = { standaard: "standaarduur", voorlopig: "voorlopig, nog niet in Elit", elit: "ingevoerd in Elit, wacht op Tennis Vlaanderen", bevestigd: "bevestigd door Tennis Vlaanderen", afwijking: "afwijking: Tennis Vlaanderen toont een ander uur dan gepland" };
+const blokNaam = (L) => (BLOKKEN.find((b) => b.blok === L) || {}).naam || "";
+const terreinen = (L) => (BLOKKEN.find((b) => b.blok === L) || {}).terreinen || "";
+function bereik(dag) {
+  const l = opDag(dag); let [s, e] = werkdag(dag) ? [1050, 1410] : [510, 1290];
+  l.forEach((m) => { [m.t, m.std.dag === dag ? m.std.t : m.t, m.plan.dag === dag ? m.plan.t : m.t].forEach((t) => { s = Math.min(s, Math.floor(t / 60) * 60 - 30); e = Math.max(e, t + DUR + 30); }); });
+  return [s, e];
+}
+const pct = (t, r) => (t - r[0]) / (r[1] - r[0]) * 100;
+
+// Te boeken terreinen: begin op de slotgrens vóór of op het aanvangsuur; einde minstens de marge na 2u30,
+// doorgetrokken tot de volgende slotgrens; op een weekdag (vrijdagavond) tot sluiting. Sluit aan op een volgende ontmoeting.
+function boekingen(dag) {
+  const uit = [];
+  BLOKKEN.forEach((B) => {
+    const l = opDag(dag).filter((m) => m.lane === B.blok).sort((a, b) => a.t - b.t);
+    const r = l.map((m, i) => ({ m, b: Math.max(B.s0 + Math.floor((m.t - B.s0) / B.stap) * B.stap, i ? Math.min(l[i - 1].t + DUR, m.t) : 0),
+      e: werkdag(dag) ? SLUIT : Math.min(B.s0 + Math.ceil((m.t + DUR + MARGE - B.s0) / B.stap) * B.stap, SLUIT) }));
+    r.forEach((k, i) => { if (r[i + 1] && k.e > r[i + 1].b) k.e = Math.max(r[i + 1].b, k.m.t + 30); k.e = Math.max(k.e, k.b + 30); });
+    uit.push(...r);
+  });
+  return uit;
+}
+
+function teken() {
+  const H = M, cx = H.filter(conflict), ch = H.filter(gewijzigd);
+  const todo = H.filter((m) => m.status === "voorlopig"), wacht = H.filter((m) => m.status === "elit"), dv = H.filter((m) => m.status === "afwijking");
+  const cf = H.filter((m) => m.status === "bevestigd" || (m.status === "standaard" && m.afw));
+  const opgehaald = D.laatste_ophaling ? "laatste ophaling " + dagKort(D.laatste_ophaling.slice(0, 10)) + " " + fmt(hm(D.laatste_ophaling.slice(11, 16))) : "thuisontmoetingen";
+  const st = [["1 · TV-planning", H.length, TEST ? "thuisontmoetingen (testperiode)" : opgehaald, false],
+    ["2 · Voorlopige planning", cx.length, cx.length ? "overlappingen op te lossen" : "geen overlappingen", cx.length > 0],
+    ["3 · Invoeren in Elit", todo.length, "wijzigingen nog in te voeren", !cx.length && todo.length > 0],
+    ["4 · Bevestigd door TV", cf.length + " / " + ch.length, dv.length ? dv.length + (dv.length === 1 ? " afwijking" : " afwijkingen") + " te bekijken" : wacht.length ? wacht.length + " wachten op ophaling" : "gewijzigde uren bevestigd", dv.length > 0 || (!cx.length && !todo.length && ch.length > 0)]];
+  $("steps").innerHTML = st.map((s) => `<div class="step${s[3] ? " on" : ""}"><b>${s[0]}</b><span class="n">${s[1]}</span><small>${esc(s[2])}</small></div>`).join("");
+
+  // Periode en kopinformatie
+  const sel = $("periode"); sel.hidden = (D.periodes || []).length < 2;
+  sel.innerHTML = (D.periodes || []).map((p) => `<option value="${p.id}"${p.id === D.periode ? " selected" : ""}>${esc(p.naam)}${p.test ? " (test)" : ""}</option>`).join("");
+  const dl = PER && PER.deadline_elit ? "Uurwijzigingen in Elit tot en met " + dagKort(PER.deadline_elit) + "." : (TEST ? "" : "Deadline voor uurwijzigingen in Elit: te verifiëren.");
+  $("kopInfo").textContent = (PER ? PER.naam + " · " : "") + H.length + " thuisontmoetingen. " + dl + (SCHRIJF ? "" : " Je kijkt mee: enkel de padelcommissie kan plannen.");
+  $("test").hidden = !TEST;
+  if (TEST) $("test").textContent = "Testperiode · echte thuisontmoetingen van " + (PER ? PER.naam : "het najaar") + ", teruggezet naar de standaard aanvangsuren. De ophaling bij Tennis Vlaanderen wordt nagebootst met de knoppen rechts; niets hiervan gaat naar Elit.";
+
+  // Speelweekends
+  const weken = [...new Set(M.map((m) => m.wk))].sort(); let nr = 0;
+  $("tabs").innerHTML = weken.map((w) => {
+    const l = M.filter((m) => m.wk === w), n = l.filter(conflict).length, a = l.filter((m) => m.status === "afwijking").length;
+    const dagen = [...new Set(l.map((m) => m.std.dag))].sort(), poule = l.some((m) => /^poule/i.test(m.ronde));
+    const titel = poule ? "Speelweekend " + (++nr) : (l[0].ronde || "Eindronde");
+    const van = dagen[0], tot = dagen[dagen.length - 1];
+    return `<button type="button" class="tab" role="tab" aria-selected="${w === WK}" data-w="${w}">${esc(titel)}<span class="badge${n ? "" : a ? " dv" : " ok"}">${n ? n + " overlap" : a ? a + " afwijking" : "ok"}</span><small>${van === tot ? dagKort(van) : datum(van).getDate() + (datum(van).getMonth() === datum(tot).getMonth() ? "" : " " + MND[datum(van).getMonth()]) + " – " + dagKort(tot)} · ${l.length} thuis</small></button>`;
+  }).join("") || '<p class="muted">Nog geen thuisontmoetingen in deze periode. Zodra Tennis Vlaanderen de planning publiceert en de scraper ze ophaalt, verschijnen ze hier.</p>';
+
+  // Acties
+  $("bar").innerHTML = !SCHRIJF ? "" : `<button type="button" class="knop vol" data-doe="los">Stel oplossing voor</button>` +
+    (TEST ? `<button type="button" class="knop" data-doe="gespeeld">Zoals gespeeld in het najaar</button><button type="button" class="knop" data-doe="reset">Terug naar standaarduren</button><span class="ruimte"></span><button type="button" class="knop" data-doe="ophaling">Simuleer ophaling Tennis Vlaanderen</button><button type="button" class="knop" data-doe="ophaling_fout">… met ingavefout in Elit</button>` : "");
+
+  // Tijdlijn per dag
+  const week = M.filter((m) => m.wk === WK), dagen = [...new Set(week.map((m) => m.dag))].sort();
+  $("days").innerHTML = dagen.map((dag) => {
+    const alle = opDag(dag), r = bereik(dag), nC = alle.filter(conflict).length; let ticks = "", hrs = "";
+    for (let t = Math.ceil(r[0] / 60) * 60; t <= r[1]; t += 60) { ticks += `<div class="tick" style="left:${pct(t, r)}%"></div>`; hrs += `<i style="left:${pct(t, r)}%">${t / 60}u</i>`; }
+    let html = `<section class="day" data-dag="${dag}"><h2>${dagNaam(dag)} ${dagKort(dag)} <span class="muted">${alle.length} ${alle.length === 1 ? "thuisontmoeting" : "thuisontmoetingen"}</span>${nC ? `<span class="pill r">${nC} overlappen</span>` : ""}</h2><div class="scroll"><div class="tl"><div class="row hours"><div class="lab"></div><div class="track">${hrs}</div></div>`;
+    BLOKKEN.forEach((B) => {
+      const items = alle.filter((m) => m.lane === B.blok).sort((a, b) => a.t - b.t || a.id - b.id), rows = [], rh = 68, w = DUR / (r[1] - r[0]) * 100;
+      const body = items.map((m) => {
+        let rij = rows.findIndex((end) => end <= m.t); if (rij < 0) { rij = rows.length; rows.push(0); } rows[rij] = m.t + DUR;
+        const afw = m.status === "afwijking", toonAfw = afw || m.afw, was = afw ? m.plan : m.afw;
+        const sub = toonAfw ? `TV ${fmt(m.t)} · gepland ${fmt(was.t)} · ${esc(m.opp)}` : `${fmt(m.t)}${m.t !== m.std.t ? " (was " + fmt(m.std.t) + ")" : ""} · ${esc(m.opp)}`;
+        const ghost = afw && m.plan.dag === dag && m.plan.t !== m.t ? `<div class="ghost" style="left:${pct(m.plan.t, r)}%;width:${w}%;top:${3 + rij * rh}px"><span>gepland ${fmt(m.plan.t)}</span></div>` : "";
+        return ghost + `<div class="it ${cls(m)}${m.vast ? " vast" : ""}" ${m.vast ? "" : 'tabindex="0" role="button"'} aria-label="${esc(m.team)}, kapitein ${esc(m.kap)}, tegen ${esc(m.opp)}, ${fmt(m.t)}, ${esc(B.naam)}, ${STATUS[m.status]}.${m.vast ? "" : " Pijltjes om te verzetten."}" data-id="${m.id}" style="left:${pct(m.t, r)}%;width:${w}%;top:${3 + rij * rh}px" title="${esc(m.team)} – ${esc(m.opp)} · ${esc(m.ronde)}"><b>${esc(m.team)}</b><span>${sub}</span><span class="kp">Kapt. ${esc(m.kap)}</span></div>`;
+      }).join("");
+      html += `<div class="row lane" data-lane="${B.blok}"><div class="lab">${esc(B.naam)}</div><div class="track" style="height:${Math.max(1, rows.length) * rh + 4}px">${ticks}${body}</div></div>`;
+    });
+    return html + "</div></div></section>";
+  }).join("");
+
+  // In te voeren in Elit
+  const kop = (m) => `<em>${dagNaam(m.dag).slice(0, 2).toLowerCase()} ${dagKort(m.dag)} · ${esc(m.team)}</em> – ${esc(m.opp)}<br>Kapitein: ${esc(m.kap)}<br>`;
+  const wc = week.filter(gewijzigd).sort((a, b) => (b.status === "afwijking") - (a.status === "afwijking") || a.dag.localeCompare(b.dag) || a.t - b.t);
+  $("elit").innerHTML = wc.length ? wc.map((m) => {
+    const k = conflict(m), uit = SCHRIJF ? "" : " disabled";
+    if (m.status === "afwijking") return `<div class="chg"><span>${kop(m)}<span class="pill a" style="margin-left:0">afwijking</span> ${m.elit || m.plan.t !== m.std.t ? "Gepland" : "Standaard"} <em>${fmt(m.plan.t)}</em>, Tennis Vlaanderen toont <em>${fmt(m.t)}</em>${k ? '<span class="pill r">geeft overlap</span>' : '<span class="pill u">geen overlap</span>'}${buiten(m) ? '<span class="pill a">buiten venster</span>' : ""}` +
+      (SCHRIJF ? `<br><button type="button" class="knop klein vol" data-elit="${m.id}" data-aan="1">Gecorrigeerd in Elit (${fmt(m.plan.t)})</button><button type="button" class="knop klein" data-ok="${m.id}"${k ? ' disabled title="Los eerst de overlap op"' : ""}>Uur TV bevestigen (${fmt(m.t)})</button>` : "") + `</span></div>`;
+    const klaar = m.status === "bevestigd" || m.status === "standaard";
+    return `<label class="chg"><input type="checkbox" data-elit="${m.id}" ${m.elit || klaar ? "checked" : ""}${klaar ? " disabled" : uit}><span>${kop(m)}${fmt(m.std.t)} → <em>${fmt(m.t)}</em> · ${esc(blokNaam(m.lane))}${buiten(m) ? '<span class="pill a">buiten venster: akkoord nodig</span>' : ""}${k ? '<span class="pill r">overlapt nog</span>' : ""}${m.status === "elit" ? '<span class="pill u">wacht op ophaling</span>' : ""}${klaar ? '<span class="pill t">bevestigd door TV</span>' : ""}${m.afw ? `<span class="pill a">afwijkend van planning (${fmt(m.afw.t)})</span>` : ""}</span></label>`;
+  }).join("") : `<p class="leeg">Nog geen wijzigingen in dit weekend.${SCHRIJF ? " Sleep een ontmoeting of klik op “Stel oplossing voor”." : ""}</p>`;
+
+  // Te boeken terreinen en reservatierooster
+  let sh = "", gr = ""; const ROW = 16, G0 = Math.min(...BLOKKEN.map((b) => b.s0)), rijen = (SLUIT - G0) / 30;
+  dagen.forEach((dag) => {
+    const l = boekingen(dag).sort((a, b) => a.b - b.b || a.m.lane - b.m.lane); if (!l.length) return;
+    sh += `<tr class="dh"><td colspan="3">${dagNaam(dag)} ${dagKort(dag)}</td></tr>` + l.map((k) => `<tr><td class="u">${fmt(k.b)}–${fmt(k.e)}</td><td class="u">${esc(terreinen(k.m.lane))}</td><td><b>${esc(k.m.team)}</b> – ${esc(k.m.opp)} <span class="muted">· start ${fmt(k.m.t)}</span>${conflict(k.m) ? '<span class="pill r">overlapt nog</span>' : ""}</td></tr>`).join("");
+    let tm = ""; for (let i = 0; i < rijen; i++) tm += `<div class="rt" style="top:${i * ROW}px">${klok(G0 + i * 30)}</div>`;
+    const vl = [0, 1, 2, 3].map((i) => `<div class="rv" style="left:calc(44px + (100% - 44px)*${i / 4})"></div>`).join("");
+    gr += `<div class="rd"><h4>${dagNaam(dag)} ${dagKort(dag)}</h4><div class="rh"><span></span><span>Padel 1</span><span>Padel 2</span><span>Padel 3</span><span>Padel 4</span></div><div class="rb" style="height:${rijen * ROW}px">${tm}${vl}` +
+      l.map((k) => `<div class="bk${conflict(k.m) ? " cx" : ""}" style="top:${(k.b - G0) / 30 * ROW}px;height:${(k.e - k.b) / 30 * ROW}px;left:calc(44px + (100% - 44px)*${k.m.lane === 1 ? 0 : .5} + 2px);width:calc((100% - 44px)/2 - 4px)"><b>${esc(k.m.team)}</b><span>${esc(k.m.kap)} – ${esc(k.m.opp)}</span><span>${fmt(k.b)}–${fmt(k.e)}</span></div>`).join("") + "</div></div>";
+  });
+  $("share").innerHTML = sh; $("grid").innerHTML = gr;
+
+  const I = D.instellingen || {};
+  $("noot").innerHTML = `<b>Regels achter dit scherm</b><ul>
+    <li>Vensters: ${Object.keys(VENSTERS).sort().map((k) => fmt(hm(k)) + " → " + fmt(VENSTERS[k][0]) + "–" + fmt(VENSTERS[k][1])).join(" · ")}. ${esc(I.vensters_bron || "")} Buiten het venster of na de deadline kan een uur enkel in overleg met de tegenstander.</li>
+    <li>Elke ontmoeting bezet 2 terreinen gedurende ${Math.floor(DUR / 60)}u${String(DUR % 60).padStart(2, "0")}, ook op vrijdagavond.</li>
+    <li>Het uur van Tennis Vlaanderen wint altijd. Wijkt het af van het geplande uur, dan staat de ontmoeting op het uur van TV als afwijking. Zonder overlap mag je dat uur bevestigen; met overlap eerst corrigeren in Elit of herplannen.</li>
+    <li>Boeking: begin op de slotgrens van dat terrein vóór of op het aanvangsuur (${BLOKKEN.map((b) => esc(b.terreinen) + " per " + (b.stap === 60 ? "uur" : Math.floor(b.stap / 60) + "u" + String(b.stap % 60).padStart(2, "0")) + " vanaf " + fmt(b.s0)).join(", ")}); einde minstens ${MARGE} minuten na de ontmoeting, doorgetrokken tot de volgende slotgrens, of tot de volgende interclubontmoeting op dezelfde terreinen. Op een weekdag tot sluiting (${fmt(SLUIT)}).</li></ul>`;
+}
+
+// Acties naar de database: daarna altijd opnieuw laden, zodat het bord de database toont
+async function laad(periode) {
+  const d = await rpc("club_icp_data", { p_periode: periode ?? (D ? D.periode : null) });
+  if (d.fout) { melding(esc(hoofd(d.fout)) + ".", "fout"); $("hoofd").hidden = true; return false; }
+  verwerk(d); $("hoofd").hidden = false; teken(); return true;
+}
+async function doe(fn, args, ok) {
+  document.body.classList.add("bezig");
+  try {
+    const j = await rpc(fn, args);
+    await laad();
+    if (j.fout) { melding(esc(hoofd(j.fout)) + ".", "fout"); return null; }
+    melding(typeof ok === "function" ? ok(j) : ok || "", "ok"); return j;
+  } catch (err) { if (err.message !== "niet aangemeld") melding("Niet gelukt: " + esc(err.message), "fout"); return null; }
+  finally { document.body.classList.remove("bezig"); }
+}
+const uurTekst = (dag, t) => dag + "T" + klok(t);
+// Na een wijziging: de hele dag doorsturen, zodat ook de terreinblokken van de andere ontmoetingen vastliggen
+function dagItems(dag, gewijzigdeIds) {
+  return opDag(dag).filter((m) => !m.vast).map((m) => gewijzigdeIds.includes(m.id) ? { id: m.id, uur: uurTekst(dag, m.t), blok: m.lane } : { id: m.id, blok: m.lane });
+}
+function zet(m, t, lane) {
+  const r = bereik(m.dag); t = Math.min(Math.max(t, 480), 1260); t = Math.min(Math.max(t, r[0]), r[1] - DUR);
+  const uurAnders = t !== m.t; if (!uurAnders && lane === m.lane) { teken(); return; }
+  m.t = t; m.lane = lane; m.blok = lane;
+  const id = m.id;
+  doe("club_icp_zet", { p_items: dagItems(m.dag, uurAnders ? [id] : []) }, "").then(() => { const el = document.querySelector(`.it[data-id="${id}"]`); if (el) el.focus({ preventScroll: true }); });
+}
+
+const daysEl = $("days");
+daysEl.addEventListener("pointerdown", (ev) => {
+  const el = ev.target.closest(".it"); if (!el || el.classList.contains("vast") || ev.button > 0) return;
+  const m = M.find((x) => x.id === +el.dataset.id), sec = el.closest(".day"), rect = el.parentElement.getBoundingClientRect();
+  const r = bereik(m.dag), span = r[1] - r[0], x0 = ev.clientX, t0 = m.t; let nt = m.t, nl = m.lane, bewogen = false;
+  ev.preventDefault(); el.setPointerCapture(ev.pointerId); el.classList.add("drag");
+  const lanes = [...sec.querySelectorAll(".lane")];
+  if (m.venster && m.dag === m.std.dag) lanes.forEach((l) => { const b = document.createElement("div"); b.className = "band"; b.style.left = pct(m.win[0], r) + "%"; b.style.width = (m.win[1] - m.win[0] + DUR) / span * 100 + "%"; b.innerHTML = `<b>start ${fmt(m.win[0])}–${fmt(m.win[1])}</b>`; l.querySelector(".track").prepend(b); });
+  const sp = el.querySelector("span");
+  const mv = (p) => {
+    bewogen = true; nt = Math.round((t0 + (p.clientX - x0) / rect.width * span) / 30) * 30; nt = Math.min(Math.max(nt, r[0], 480), r[1] - DUR, 1260);
+    el.style.left = pct(nt, r) + "%";
+    lanes.forEach((l) => { const q = l.querySelector(".track").getBoundingClientRect(); if (p.clientY >= q.top && p.clientY <= q.bottom) nl = +l.dataset.lane; });
+    lanes.forEach((l) => l.classList.toggle("target", +l.dataset.lane === nl));
+    const tr = lanes.find((l) => +l.dataset.lane === nl).querySelector(".track").getBoundingClientRect();
+    el.style.transform = `translateY(${tr.top - rect.top}px)`; el.style.top = "3px";
+    sp.textContent = fmt(nt) + (!m.venster ? "" : nt < m.win[0] || nt > m.win[1] ? " · buiten venster" : " · binnen venster");
+  };
+  const up = () => { el.removeEventListener("pointermove", mv); el.removeEventListener("pointerup", up); el.removeEventListener("pointercancel", up); if (bewogen) zet(m, nt, nl); else teken(); };
+  el.addEventListener("pointermove", mv); el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
+});
+daysEl.addEventListener("keydown", (ev) => {
+  const el = ev.target.closest(".it"); if (!el || el.classList.contains("vast")) return;
+  const m = M.find((x) => x.id === +el.dataset.id); let t = m.t, l = m.lane;
+  if (ev.key === "ArrowLeft") t -= 30; else if (ev.key === "ArrowRight") t += 30; else if (ev.key === "ArrowUp") l = 1; else if (ev.key === "ArrowDown") l = 2; else return;
+  ev.preventDefault(); zet(m, t, l);
+});
+$("tabs").addEventListener("click", (ev) => { const b = ev.target.closest(".tab"); if (b) { WK = b.dataset.w; melding(""); teken(); } });
+$("periode").addEventListener("change", (ev) => { WK = null; melding(""); laad(+ev.target.value).catch((err) => melding("Laden lukte niet: " + esc(err.message), "fout")); });
+$("elit").addEventListener("change", (ev) => { const id = ev.target.dataset.elit; if (!id || ev.target.type !== "checkbox") return;
+  doe("club_icp_elit", { p_match: +id, p_aan: ev.target.checked }, ev.target.checked ? "Afgevinkt. Na de volgende ophaling bij Tennis Vlaanderen wordt dit uur bevestigd of als afwijking getoond." : "Vinkje weggehaald."); });
+$("elit").addEventListener("click", (ev) => {
+  const b = ev.target.closest("button"); if (!b) return;
+  if (b.dataset.elit) doe("club_icp_elit", { p_match: +b.dataset.elit, p_aan: true }, "Genoteerd als gecorrigeerd in Elit. De volgende ophaling controleert het opnieuw.");
+  else if (b.dataset.ok) doe("club_icp_bevestig", { p_match: +b.dataset.ok }, "Uur van Tennis Vlaanderen overgenomen en bevestigd. De afwijking blijft zichtbaar.");
+});
+
+// Voorstel: kleinste totale verschuiving binnen de vensters, zonder overlap. Wat al in Elit staat, bevestigd is
+// of afwijkt, blijft liggen.
+function losDag(dag) {
+  const alle = opDag(dag), vast = alle.filter((m) => m.vast || ["elit", "bevestigd", "afwijking"].includes(m.status) || !m.venster || m.std.dag !== dag);
+  const ms = alle.filter((m) => !vast.includes(m)).sort((a, b) => a.std.t - b.std.t || a.id - b.id); if (!ms.length) return [];
+  const bezet = vast.map((m) => [m.t, m.lane]); let best = null, bc = 1e9; const pick = [];
+  const cand = ms.map((m) => { const c = []; for (let t = m.win[0]; t <= m.win[1]; t += 30) for (const L of [1, 2]) c.push([t, L, Math.abs(t - m.std.t) / 30 + (t !== m.std.t ? .5 : 0)]); return c.sort((a, b) => a[2] - b[2]); });
+  (function ga(i, kost) {
+    if (kost >= bc) return; if (i === ms.length) { bc = kost; best = pick.map((p) => p.slice()); return; }
+    for (const c of cand[i]) { if (kost + c[2] >= bc) break; if (bezet.concat(pick).some((p) => p[1] === c[1] && c[0] < p[0] + DUR && p[0] < c[0] + DUR)) continue; pick[i] = c; pick.length = i + 1; ga(i + 1, kost + c[2]); pick.length = i; }
+  })(0, 0);
+  if (!best) return null;
+  const anders = []; ms.forEach((m, i) => { const [t, L] = best[i]; if (t !== m.t) anders.push(m.id); m.t = t; m.lane = L; m.blok = L; });
+  return anders;
+}
+$("bar").addEventListener("click", async (ev) => {
+  const b = ev.target.closest("button[data-doe]"); if (!b) return; const actie = b.dataset.doe;
+  if (actie === "los") {
+    const dagen = [...new Set(M.filter((m) => m.wk === WK).map((m) => m.dag))].sort(), items = [], lukt = [], mislukt = [];
+    dagen.forEach((dag) => { const a = losDag(dag); if (a === null) mislukt.push(dagNaam(dag).toLowerCase()); else { lukt.push(dag); items.push(...dagItems(dag, a)); } });
+    const tekst = mislukt.length ? "Geen oplossing binnen de vensters op " + mislukt.join(" en ") + ": daar is akkoord van een tegenstander nodig." : "Voorstel met de kleinste verschuiving binnen de vensters. Je kan verder slepen.";
+    if (items.length) await doe("club_icp_zet", { p_items: items }, tekst); else { await laad(); melding(tekst, mislukt.length ? "fout" : "ok"); }
+    return;
+  }
+  const ok = { gespeeld: "Aanvangsuren zoals in het najaar gespeeld (enkel ontmoetingen die op hun standaarddag bleven).", reset: "Dit speelweekend staat terug op de standaarduren.",
+    ophaling: (j) => "Ophaling nagebootst: " + j.aantal + " gewijzigde uren zijn nu bevestigd.", ophaling_fout: () => "Ophaling nagebootst met één ingavefout: zie de afwijking hieronder." }[actie];
+  await doe("club_icp_test", { p_periode: D.periode, p_actie: actie, p_week: actie.startsWith("ophaling") && actie !== "ophaling_fout" ? null : WK }, ok);
+});
+$("bCopy").addEventListener("click", () => {
+  const dagen = [...new Set(M.filter((m) => m.wk === WK).map((m) => m.dag))].sort(); let t = "BTC Wemmel – interclub padel – te boeken terreinen\n";
+  dagen.forEach((dag) => { const l = boekingen(dag).sort((a, b) => a.b - b.b); if (!l.length) return; t += `\n${dagNaam(dag)} ${dagKort(dag)}\n` + l.map((k) => `${fmt(k.b)}–${fmt(k.e)}  ${terreinen(k.m.lane)}  ${k.m.team} (${k.m.kap}) – ${k.m.opp}, start ${fmt(k.m.t)}`).join("\n") + "\n"; });
+  navigator.clipboard.writeText(t).then(() => melding("Lijst gekopieerd.", "ok"), () => melding("Kopiëren lukte niet in deze browser.", "fout"));
+});
+
+laad().then((ok) => { if (ok && D.voorbeeld) melding("Voorbeeldmodus: je kan kijken, maar niets wijzigen."); })
+  .catch((err) => { if (err.message !== "niet aangemeld") melding("Laden lukte niet: " + esc(err.message), "fout"); });
+})();
+</script>
+</body>
+</html>

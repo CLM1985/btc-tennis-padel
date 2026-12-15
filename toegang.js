@@ -86,7 +86,7 @@
     "ladder": "ladder.mijn", "ladder-inschrijving": "ladder.inschrijven", "tornooien": "tornooien", "lessen": "lessen",
     "spelerszoeker": "samen.zoeker", "whatsapp": "samen.whatsapp", "interclub": "interclub", "opstellingsplanner": "interclub.planner",
     "klassementsimulator": "interclub.simulator", "communicatie": "communicatie.canva", "commissie": "commissie",
-    "interclubbijdrage": "commissie.bijdrage", "beheer": "beheer", "vrijwilligers": "vrijwilligers" };
+    "interclubbijdrage": "commissie.bijdrage", "beheer": "beheer", "vrijwilligers": "vrijwilligers", "interclubplanning": "interclub.thuisplanning" };
   var menuStijl = null, menuData = null;
   /* Een pagina met meer dan één weergave (bv. lessen: leden, lesgeven, lessen opvolgen) meldt met BTC.plaats()
      bij welke knop van het hoofdmenu en welk item ze nu hoort, en wat er boven de titel moet staan. */
@@ -251,6 +251,7 @@
        hebben nog geen beheerpagina: voeg ze hier toe met dom "Tornooien" of "Ladder" zodra die er is. */
     { t: "clubwerking", n: "Clubwerking", p: [
       { k: "interclub.overzicht", o: "interclub_beheer", dom: "Interclub", n: "Inschrijvingen interclub", u: "interclub/#overzicht", d: "Overzicht, status en export", pg: "-" },
+      { k: "interclub.thuisplanning", o: "interclub_beheer", dom: "Interclub", n: "Planning thuiswedstrijden", u: "interclubplanning/", d: "Aanvangsuren, Elit en terreinen per speelweekend" },
       { k: "commissie.bijdrage", o: "commissie", dom: "Interclub", n: "Interclubbijdrage", u: "interclubbijdrage/", d: "Simulatie per ploeg" },
       { k: "vrijwilligers", o: "vrijwilligers", dom: "Tornooien", n: "Vrijwilligers", u: "vrijwilligers/", d: "Shifts op onze tornooien: inschrijven en planning" },
       { k: "lessen.trainer", o: "trainer", dom: "Lessen", n: "Lesgeven", u: "lessen/#lesgeven", d: "Aanvragen, lesmomenten, agenda en je beschikbaarheid", pg: "-" },

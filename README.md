@@ -11,6 +11,7 @@
 | `spelerszoeker/` | Spelerszoeker: medespelers zoeken en meedoen met oproepen | `…/spelerszoeker/` |
 | `whatsapp/` | WhatsApp-groepen per niveau, met toegangscontrole | `…/whatsapp/` |
 | `interclubbijdrage/` | Simulator interclubbijdrage per ploeg (padelcommissie en bestuur) | `…/interclubbijdrage/` |
+| `interclubplanning/` | Planning thuiswedstrijden interclub: aanvangsuren, Elit en te boeken terreinen (padelcommissie, bestuur kijkt mee) | `…/interclubplanning/` |
 | `communicatie/` | Posts voor Canva: interclubdata als CSV voor Bulk Create (rol communicatie, commissie, bestuur) | `…/communicatie/` |
 
 Geen enkele pagina bevat namen of gegevens: alles komt live uit Supabase `padel-interclub`
@@ -74,10 +75,30 @@ geeft enkel toegang tot die functies; tabellen en schema's zijn afgeschermd.
 
 ## Clubwerking in domeinen (10/12/2026)
 - Volgorde: Interclub, Tornooien, Ladder, Lessen, Commissie, Communicatie, Beheer. Een domein zonder zichtbare pagina
-  verschijnt niet. Tornooien bevat Vrijwilligers (15/12/2026); Ladder heeft nog geen beheerpagina.
+  verschijnt niet. Interclub bevat Planning thuiswedstrijden en Tornooien bevat Vrijwilligers (15/12/2026); Ladder heeft nog geen beheerpagina.
 - De indeling staat op twee plaatsen die gelijk moeten blijven: `GROEPEN` in `toegang.js` (veld `dom`, hoofdmenu op
   elke onderliggende pagina) en het blok `#clubwerking` in `index.html` (startpagina).
 - Beheer heeft drie tegels: Leden en rollen (`beheer/`), Zichtbaarheid (`beheer/#zichtbaarheid`), Gebruik (`beheer/#gebruik`).
+
+## Planning thuiswedstrijden (`interclubplanning/`, 15/12/2026)
+- Clubwerking › Interclub. Per speelweekend alle thuisontmoetingen padel op een tijdlijn per dag met twee terreinblokken
+  (terrein 1–2 en 3–4, 2u30 per ontmoeting). Verslepen naar een ander uur of blok = voorlopige planning; het groene vak
+  toont het venster waarbinnen de thuisploeg zelf mag kiezen. "Stel oplossing voor" zoekt de kleinste verschuiving zonder overlap.
+- Stappen: voorlopig → afgevinkt als ingevoerd in Elit → bevestigd zodra de scraper hetzelfde uur bij Tennis Vlaanderen ophaalt.
+  Toont TV een ander uur dan gepland: **afwijking**. TV wint, de ontmoeting staat op het uur van TV; zonder overlap kan de
+  commissie dat uur bevestigen (de afwijking blijft zichtbaar), anders corrigeren in Elit of herplannen.
+- Onderaan: "Terreinen te boeken" (van–tot per terreinblok, met kopieerknop) en het reservatierooster per terrein en half uur.
+  Boeking begint op de slotgrens van het terrein vóór of op het aanvangsuur en eindigt met minstens 30 min marge op de volgende
+  slotgrens (weekdag: tot sluiting).
+- Toegang: commissie en beheerder plannen; bestuur kijkt mee (menu `interclub.thuisplanning`, voor bestuur aan te zetten in
+  Beheer › Zichtbaarheid). Volle breedte, zonder MyBTC en Clubkalender (`data-zonder-zijbalk`).
+- Database: `sql/03_Competitie_Interclub_thuisplanning.sql` (tabellen `club.icp_*`, view `club.v_icp`, functies `club_icp_data`,
+  `club_icp_zet`, `club_icp_elit`, `club_icp_bevestig`, `club_icp_test`). Vensters, slots, duur en marge staan in
+  `club.icp_instellingen`; de deadline voor Elit per periode in `club.icp_periodes`. Het standaarduur is het eerste uur dat de
+  pagina van TV zag (open de pagina dus kort na de loting). Geen wijziging aan de scraper.
+- **Testperiode Najaar 2026** (`club.icp_periodes.test`): echte thuisontmoetingen op de standaarduren per reeks, met knoppen
+  om de gespeelde uren te laden, terug te zetten en de ophaling bij TV na te bootsen (ook met een ingavefout). Verbergen na
+  akkoord: `update club.icp_periodes set zichtbaar = false where periode_id = 117;`
 
 ## Vrijwilligers tornooien (`vrijwilligers/`, 15/12/2026)
 - Shiftplanning voor de eigen tornooien: wie helpt wanneer als wedstrijdleider, aan het onthaal (ballen, uitslagen)

@@ -382,11 +382,13 @@
   document.addEventListener("btc-menu", function () { knoppenTeken(); });
 
   /* Pc-indeling voor de onderliggende pagina's (vanaf 1024 px, enkel aangemeld):
-     links altijd MyBTC en Clubkalender (360 px), rechts de pagina zelf. Op smallere schermen
+     links altijd MyBTC en Clubkalender (360 px), rechts de pagina zelf. Een pagina met <body data-zonder-zijbalk>
+     krijgt geen zijbalk en gebruikt de volle breedte. Op smallere schermen
      verandert er niets: de zijbalk is dan verborgen en de inhoud staat zoals voorheen. */
   function zijbalk() {
     var klaar = function () {
       var body = document.body, wrap, kop = null, inhoudBron;
+      if (body.hasAttribute("data-zonder-zijbalk")) return;               // brede pagina's (bv. vrijwilligers) zonder MyBTC en kalender
       var hoofd = document.querySelector("main > .wrap");
       if (hoofd) { wrap = hoofd; inhoudBron = hoofd; }                       // kop en inhoud elk in een eigen .wrap
       else { wrap = document.querySelector("body > .wrap"); if (!wrap) return;

@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<script src="../thema.js"></script>
+<script src="../toegang.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#152B46">
+<link rel="icon" type="image/png" sizes="48x48" href="../app/favicon-48.png">
+<link rel="apple-touch-icon" href="../app/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="BTC Padel">
+<script>if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("../sw.js",{scope:"../"}).catch(function(){})});</script>
+<meta name="robots" content="noindex">
+<title>BTC Vrijwilligers tornooien</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@600;700;800&family=Montserrat:wght@400;500;600;700&display=swap">
+<style>
+/* Vrijwilligersplanning tornooien (15/12/2026). Enkel voor vrijwilligers, commissie en beheerders.
+   Alle gegevens en controles zitten in de database (club_vrw_*); deze pagina toont en vraagt enkel. */
+:root{
+  --bg:#F3F1E9; --surface:#FFFFFF; --sunk:#FAF9F4; --ink:#152B46; --muted:#5A6676; --line:#E2DED2;
+  --accent:#435B28; --accent-soft:#DCE4D2; --lime:#C5E75A; --on-lime:#152B46; --padel:#DFE7EE;
+  --warn:#9A6410; --warn-soft:#F4E8CF; --bad:#A5432A; --bad-soft:#F3DED6; --ok:#435B28; --ok-soft:#DCE4D2;
+  --f-display:"League Spartan","Arial Narrow",system-ui,sans-serif;
+  --f-body:"Montserrat",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0E1A2A; --surface:#15263B; --sunk:#112033; --ink:#F3F1E9; --muted:#A3B1C1; --line:#2A3D55;
+  --accent:#C5E75A; --accent-soft:#2A3A22; --padel:#1E3149;
+  --warn:#E4B45A; --warn-soft:#3A2F1A; --bad:#E58B6C; --bad-soft:#3D2620; --ok:#B5D677; --ok-soft:#26341F; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1A2A; --surface:#15263B; --sunk:#112033; --ink:#F3F1E9; --muted:#A3B1C1; --line:#2A3D55;
+  --accent:#C5E75A; --accent-soft:#2A3A22; --padel:#1E3149;
+  --warn:#E4B45A; --warn-soft:#3A2F1A; --bad:#E58B6C; --bad-soft:#3D2620; --ok:#B5D677; --ok-soft:#26341F; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14.5px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+.wrap{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1{font-family:var(--f-display);font-weight:800;font-size:2rem;margin:0}
+h2{font-family:var(--f-display);font-weight:700;font-size:1.3rem;margin:0}
+h3{font-family:var(--f-display);font-weight:600;font-size:1.05rem;margin:0}
+.muted{color:var(--muted)}
+button,select,input{font:inherit;color:inherit}
+input,select{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 8px;min-width:0}
+button{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:5px 11px;cursor:pointer;font-weight:600;font-size:.86rem}
+button:hover:not(:disabled){border-color:var(--accent)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+button.link{border:0;background:none;padding:0;text-decoration:underline;color:var(--muted);font-weight:500}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.tab{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:8px 12px;font-family:var(--f-display);font-size:1.05rem}
+.tab[aria-selected=true]{border-bottom-color:var(--lime);font-weight:700}
+.melding{margin:0;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--ink);border-radius:10px;padding:10px 14px;font-size:.9rem}
+.melding:empty{display:none}.melding.fout{border-left-color:var(--bad)}.melding.ok{border-left-color:var(--ok)}
+.uitleg{margin:0;font-size:.86rem;color:var(--muted)}.uitleg a{color:var(--accent)}
+.filters{display:flex;flex-wrap:wrap;gap:6px}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.torn{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.torn.voorbij{opacity:.6}
+.tkop{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;justify-content:space-between}
+.tkop small{color:var(--muted)}
+.dag{font-weight:700;font-size:.82rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-top:4px}
+.shift{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:4px 12px;align-items:center;border-top:1px solid var(--line);padding-top:8px}
+.shift:first-of-type{border-top:0}
+.uren{font-weight:700;font-variant-numeric:tabular-nums}
+.taak b{display:block}
+.taak small{color:var(--muted)}
+.mensen{display:flex;flex-wrap:wrap;gap:5px;margin-top:3px}
+.mensen span{border-radius:999px;padding:1px 9px;font-size:.78rem;background:var(--sunk);border:1px solid var(--line)}
+.mensen span.ik{background:var(--accent-soft);border-color:var(--accent-soft);font-weight:700}
+.mensen span.verv{background:var(--warn-soft);border-color:var(--warn-soft)}
+.mensen span button{border:0;background:none;padding:0 0 0 4px;font-size:.8rem;line-height:1}
+.knop{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.pill{display:inline-block;border-radius:999px;padding:1px 9px;font-size:.75rem;font-weight:700;background:var(--padel);white-space:nowrap}
+.pill.open{background:var(--lime);color:var(--on-lime)}.pill.vol{background:var(--ok-soft);color:var(--ok)}.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.leeg{padding:18px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:8px}
+.toev{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}
+.zoek{position:relative}
+.zoek ul{position:absolute;z-index:5;left:0;right:0;top:100%;margin:2px 0 0;padding:4px;list-style:none;background:var(--surface);border:1px solid var(--line);border-radius:8px;max-height:220px;overflow:auto;min-width:220px}
+.zoek li button{width:100%;text-align:left;border:0;font-weight:500}
+.nieuw{display:flex;flex-wrap:wrap;gap:6px;align-items:end;border-top:1px dashed var(--line);padding-top:10px}
+.nieuw label{display:flex;flex-direction:column;font-size:.75rem;color:var(--muted);gap:2px}
+@media (max-width:640px){.shift{grid-template-columns:minmax(0,1fr) auto}.shift .uren{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><h1>Vrijwilligers</h1></header>
+  <p class="uitleg">Help mee op onze tornooien. Schrijf je in op een shift; uitschrijven kan tot <b>7 dagen</b> vooraf. Daarna vraag je een vervanging: de commissie en de wedstrijdleider krijgen dan een melding.</p>
+  <nav class="tabs" role="tablist" aria-label="Vrijwilligers">
+    <button class="tab" role="tab" data-tab="planning" data-menu="vrijwilligers.planning" aria-selected="true">Planning</button>
+    <button class="tab" role="tab" data-tab="mijn" data-menu="vrijwilligers.mijn" aria-selected="false" id="tabMijn">Mijn shifts</button>
+    <button class="tab" role="tab" data-tab="beheer" data-menu="vrijwilligers.beheer" aria-selected="false" id="tabBeheer" hidden>Beheer</button>
+  </nav>
+  <p class="melding" id="melding" role="status" aria-live="polite"></p>
+
+  <section id="v-planning">
+    <div class="filters" id="filters" style="margin-bottom:10px">
+      <button type="button" data-f="open" aria-pressed="true">Nog open</button>
+      <button type="button" data-f="alle" aria-pressed="false">Alle shifts</button>
+      <button type="button" data-f="voorbij" aria-pressed="false">Ook voorbije tornooien</button>
+    </div>
+    <div id="planning" style="display:flex;flex-direction:column;gap:12px"><p class="muted">Laden…</p></div>
+  </section>
+  <section id="v-mijn" hidden><div id="mijn" style="display:flex;flex-direction:column;gap:12px"></div></section>
+  <section id="v-beheer" hidden><div id="beheer" style="display:flex;flex-direction:column;gap:12px"></div></section>
+</div>
+
+<script>
+(() => {
+const API = "https://povgjkvmzfrhhaxfanwn.supabase.co/rest/v1/rpc/", KEY = "sb_publishable_LfcbY6X1DgOBFW1rH3Umnw__RdObpur";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const DAG = ["zondag", "maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag"];
+let D = null, TAB = "planning", FILTER = "open";
+
+async function rpc(fn, args) {
+  const r = await fetch(API + fn, { method: "POST", cache: "no-store", headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_token: BTC.token, ...(args || {}) }) });
+  if (!r.ok) throw new Error("de server antwoordt niet (" + r.status + ")");
+  const j = await r.json();
+  if (j && j.fout === "niet aangemeld") { BTC.naarLogin(); throw new Error("niet aangemeld"); }
+  return j;
+}
+function melding(t, soort) { const m = $("melding"); m.innerHTML = t || ""; m.className = "melding " + (soort || ""); if (t) m.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
+const hoofd = (s) => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+const d = (s) => new Date(s);
+const uur = (s) => { const x = d(s); return `${x.getHours()}u${String(x.getMinutes()).padStart(2, "0")}`; };
+const dagLang = (s) => { const x = d(s); return `${DAG[x.getDay()]} ${x.getDate()}/${x.getMonth() + 1}`; };
+const dKort = (s) => { const x = new Date(s + "T12:00"); return `${x.getDate()}/${x.getMonth() + 1}`; };
+const taak = (c) => (D.taken.find((t) => t.code === c) || { naam: c });
+const nu = () => new Date();
+const magUit = (s) => d(s.uitschrijven_tot) > nu();
+const ikOp = (s) => s.mensen.some((m) => m.ik);
+
+async function laad() {
+  D = await rpc("club_vrw_data");
+  if (D.fout) { melding(esc(hoofd(D.fout)) + ".", "fout"); document.querySelectorAll("section[id^=v-]").forEach((s) => { s.hidden = true; }); $("filters").hidden = true; return; }
+  $("tabBeheer").hidden = !D.beheer;
+  if (D.voorbeeld) melding("Voorbeeldmodus: je ziet de planning, maar inschrijven en aanpassen staan uit.");
+  teken();
+}
+function teken() {
+  const mijn = D.tornooien.flatMap((t) => t.shifts.filter((s) => ikOp(s) && !s.voorbij)).length;
+  $("tabMijn").textContent = mijn ? `Mijn shifts · ${mijn}` : "Mijn shifts";
+  tekenPlanning(); tekenMijn(); if (D.beheer) tekenBeheer();
+}
+function kiesTab(t) {
+  if (t === "beheer" && !D?.beheer) t = "planning";
+  TAB = t; document.querySelectorAll("[data-tab]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === t)));
+  ["planning", "mijn", "beheer"].forEach((k) => { $("v-" + k).hidden = k !== t; });
+  history.replaceState(null, "", "#" + t); melding(D?.voorbeeld ? "Voorbeeldmodus: je ziet de planning, maar inschrijven en aanpassen staan uit." : "");
+}
+
+/* Per dag groeperen */
+function perDag(shifts) {
+  const g = new Map();
+  shifts.forEach((s) => { const k = s.start.slice(0, 10); if (!g.has(k)) g.set(k, []); g.get(k).push(s); });
+  return [...g.entries()];
+}
+function mensenHtml(s, beheer) {
+  if (!s.mensen.length) return "";
+  return `<div class="mensen">${s.mensen.map((m) => `<span class="${m.ik ? "ik" : ""}${m.vervanging ? " verv" : ""}" title="${m.vervanging ? "Zoekt een vervanger" + (m.vervanging_reden ? ": " + esc(m.vervanging_reden) : "") : ""}">${esc(m.naam)}${m.vervanging ? " · vervanging" : ""}${beheer && !s.voorbij ? `<button type="button" data-weg="${s.id}" data-sp="${m.speler}" aria-label="${esc(m.naam)} van deze shift halen">×</button>` : ""}</span>`).join("")}</div>`;
+}
+function bezetPill(s) {
+  const vrij = s.aantal - s.bezet;
+  return vrij > 0 ? `<span class="pill open">${vrij} vrij</span>` : `<span class="pill vol">volzet</span>`;
+}
+function knopPlanning(s) {
+  if (s.voorbij) return "";
+  if (ikOp(s)) return `<span class="pill vol">jij staat erop</span>`;
+  if (s.bezet >= s.aantal) return "";
+  const t = taak(s.taak);
+  if (t.vereist_rol && !D.wedstrijdleider) return `<small class="muted">enkel wedstrijdleiders</small>`;
+  return `<button type="button" class="primary" data-in="${s.id}" ${D.voorbeeld ? "disabled" : ""}>Inschrijven</button>`;
+}
+function tornKop(t) {
+  return `<div class="tkop"><h2>${esc(t.naam)}</h2><small>${dKort(t.van)}${t.tot !== t.van ? "–" + dKort(t.tot) : ""} · wedstrijdleider: ${esc(t.wedstrijdleider_naam || "nog niet gekozen")}</small></div>`;
+}
+function tekenPlanning() {
+  const html = D.tornooien.filter((t) => FILTER === "voorbij" || !t.voorbij).map((t) => {
+    let sh = t.shifts;
+    if (FILTER === "open") sh = sh.filter((s) => !s.voorbij && (s.bezet < s.aantal || ikOp(s)));
+    if (!sh.length) return "";
+    return `<article class="torn${t.voorbij ? " voorbij" : ""}">${tornKop(t)}${perDag(sh).map(([dag, xs]) => `<div class="dag">${esc(dagLang(dag + "T12:00"))}</div>` +
+      xs.map((s) => `<div class="shift"><div class="uren">${uur(s.start)}–${uur(s.einde)}</div>
+        <div class="taak"><b>${esc(taak(s.taak).naam)} ${bezetPill(s)}</b>${s.opmerking ? `<small>${esc(s.opmerking)}</small>` : ""}${mensenHtml(s, false)}</div>
+        <div class="knop">${knopPlanning(s)}</div></div>`).join("")).join("")}</article>`;
+  }).join("");
+  $("planning").innerHTML = html || `<div class="leeg">${FILTER === "open" ? "Alle shifts zijn ingevuld. Bedankt!" : "Nog geen tornooien gepland."}</div>`;
+}
+function tekenMijn() {
+  const rij = [];
+  D.tornooien.forEach((t) => t.shifts.filter((s) => ikOp(s) && !s.voorbij).forEach((s) => rij.push([t, s])));
+  if (!rij.length) { $("mijn").innerHTML = `<div class="leeg">Je staat nog op geen enkele shift. Kies er een in de planning.</div>`; return; }
+  $("mijn").innerHTML = rij.map(([t, s]) => {
+    const m = s.mensen.find((x) => x.ik);
+    const tot = d(s.uitschrijven_tot);
+    const actie = m.vervanging
+      ? `<span class="pill warn">vervanging gevraagd</span>`
+      : magUit(s)
+        ? `<button type="button" data-uit="${s.id}" ${D.voorbeeld ? "disabled" : ""}>Uitschrijven</button><small class="muted">kan tot ${tot.getDate()}/${tot.getMonth() + 1} ${uur(s.uitschrijven_tot)}</small>`
+        : `<button type="button" data-verv="${s.id}" ${D.voorbeeld ? "disabled" : ""}>Vervanging vragen</button><small class="muted">minder dan 7 dagen vooraf</small>`;
+    return `<article class="torn"><div class="tkop"><h2>${esc(hoofd(dagLang(s.start)))} · ${uur(s.start)}–${uur(s.einde)}</h2><small>${esc(t.naam)}</small></div>
+      <div class="shift"><div class="uren">${esc(taak(s.taak).naam)}</div><div class="taak"><small>${esc(taak(s.taak).omschrijving || "")}</small>${mensenHtml(s, false)}</div><div class="knop">${actie}</div></div></article>`;
+  }).join("") + `<p class="uitleg">Je shifts staan ook in MyBTC en in je agenda-abonnement (Profiel › Agenda).</p>`;
+}
+
+/* ---------------------------------------------------------------- beheer (commissie, beheerder) */
+function tekenBeheer() {
+  const opts = D.taken.map((t) => `<option value="${t.code}">${esc(t.naam)}</option>`).join("");
+  $("beheer").innerHTML = `<p class="uitleg">Wijs leden toe aan een shift (ook wie de rol vrijwilliger nog niet heeft), haal iemand van een shift of pas de shifts aan. Wie je toewijst of verwijdert, krijgt een melding. De rol vrijwilliger zelf geeft een beheerder in <a href="../beheer/">Leden en rollen</a>.</p>` +
+    D.tornooien.filter((t) => !t.voorbij).map((t) => {
+      const open = t.shifts.filter((s) => !s.voorbij && s.bezet < s.aantal).length;
+      const verv = t.shifts.filter((s) => s.mensen.some((m) => m.vervanging)).length;
+      return `<article class="torn">${tornKop(t)}
+      <div class="lijn muted" style="font-size:.82rem">${t.shifts.length} shifts · <b>${open} open</b>${verv ? ` · <span class="pill warn">${verv} vervanging gevraagd</span>` : ""}
+        · <span class="zoek" style="display:inline-block"><button type="button" class="link" data-wlzoek="${t.id}">wedstrijdleider wijzigen</button></span></div>
+      ${perDag(t.shifts).map(([dag, xs]) => `<div class="dag">${esc(dagLang(dag + "T12:00"))}</div>` + xs.map((s) => `<div class="shift"><div class="uren">${uur(s.start)}–${uur(s.einde)}</div>
+        <div class="taak"><b>${esc(taak(s.taak).naam)} ${bezetPill(s)}</b>${s.opmerking ? `<small>${esc(s.opmerking)}</small>` : ""}${mensenHtml(s, true)}
+          ${s.mensen.filter((m) => m.vervanging).map((m) => `<div class="toev"><small class="muted">${esc(m.naam)} zoekt een vervanger${m.vervanging_reden ? " (" + esc(m.vervanging_reden) + ")" : ""}.</small><button type="button" class="link" data-vwis="${s.id}" data-sp="${m.speler}">kan toch</button></div>`).join("")}
+          ${!s.voorbij && s.bezet < s.aantal ? `<div class="toev zoek"><input type="search" placeholder="Lid toewijzen: typ een naam" data-toew="${s.id}" aria-label="Lid toewijzen aan deze shift" autocomplete="off"><ul hidden></ul></div>` : ""}</div>
+        <div class="knop"><button type="button" class="link" data-bewerk="${s.id}">aanpassen</button><button type="button" class="link" data-schrap="${s.id}">schrappen</button></div></div>`).join("")).join("")}
+      <form class="nieuw" data-nieuw="${t.id}"><label>Dag<input type="date" name="dag" min="${t.van}" max="${t.tot}" value="${t.van}" required></label>
+        <label>Van<input type="time" name="van" value="17:30" required></label><label>Tot<input type="time" name="tot" value="20:30" required></label>
+        <label>Taak<select name="taak">${opts}</select></label><label>Aantal<input type="number" name="aantal" min="1" max="10" value="1" style="width:64px"></label>
+        <label style="flex:1 1 160px">Opmerking<input type="text" name="opm" maxlength="120"></label><button type="submit">Shift toevoegen</button></form></article>`;
+    }).join("");
+}
+let zoekTimer = null;
+async function zoek(inp, doel) {
+  const ul = inp.parentElement.querySelector("ul"); const q = inp.value.trim();
+  if (q.length < 3) { ul.hidden = true; return; }
+  const r = await rpc("club_vrw_zoek_lid", { p_zoek: q });
+  if (!Array.isArray(r)) { ul.hidden = true; return; }
+  ul.innerHTML = r.length ? r.map((l) => `<li><button type="button" data-kies="${l.speler}" data-doel="${doel}">${esc(l.naam)}${l.vrijwilliger ? "" : " <small class='muted'>· nog geen vrijwilliger</small>"}${l.wedstrijdleider ? " <small class='muted'>· wedstrijdleider</small>" : ""}</button></li>`).join("") : `<li class="muted" style="padding:4px 8px">Geen lid gevonden</li>`;
+  ul.hidden = false;
+}
+async function doe(fn, args, ok) {
+  try {
+    const j = await rpc(fn, args);
+    if (j.fout) { melding(esc(hoofd(j.fout)) + ".", "fout"); return false; }
+    await laad(); melding(ok, "ok"); return true;
+  } catch (err) { if (err.message !== "niet aangemeld") melding("Niet gelukt: " + esc(err.message), "fout"); return false; }
+}
+const vind = (id) => { for (const t of D.tornooien) { const s = t.shifts.find((x) => x.id === id); if (s) return [t, s]; } return [null, null]; };
+
+document.addEventListener("click", async (e) => {
+  const tab = e.target.closest("[data-tab]"); if (tab) { kiesTab(tab.dataset.tab); return; }
+  const f = e.target.closest("#filters [data-f]");
+  if (f) { FILTER = f.dataset.f; document.querySelectorAll("#filters [data-f]").forEach((b) => b.setAttribute("aria-pressed", String(b === f))); tekenPlanning(); return; }
+  const b = e.target.closest("button"); if (!b || b.disabled) return;
+  if (b.dataset.in) {
+    const [, s] = vind(+b.dataset.in);
+    const tot = d(s.uitschrijven_tot);
+    b.disabled = true;
+    await doe("club_vrw_inschrijven", { p_shift: s.id }, `Ingeschreven: ${esc(taak(s.taak).naam)}, ${esc(dagLang(s.start))} ${uur(s.start)}–${uur(s.einde)}. Uitschrijven kan tot ${tot.getDate()}/${tot.getMonth() + 1}.`);
+  } else if (b.dataset.uit) {
+    if (b.dataset.zeker !== "1") { b.dataset.zeker = "1"; b.textContent = "Zeker? Klik opnieuw"; return; }
+    await doe("club_vrw_uitschrijven", { p_shift: +b.dataset.uit }, "Je bent uitgeschreven. De commissie en de wedstrijdleider kregen een melding.");
+  } else if (b.dataset.verv) {
+    const reden = prompt("Vervanging vragen. Waarom kan je niet? (optioneel; enkel de commissie ziet dit)", "");
+    if (reden === null) return;
+    await doe("club_vrw_vervanging", { p_shift: +b.dataset.verv, p_reden: reden }, "Vervanging gevraagd. Je blijft op de shift tot de commissie een vervanger vindt.");
+  } else if (b.dataset.weg) {
+    if (b.dataset.zeker !== "1") { b.dataset.zeker = "1"; b.textContent = "zeker?"; return; }
+    await doe("club_vrw_toewijzen", { p_shift: +b.dataset.weg, p_speler: +b.dataset.sp, p_aan: false }, "Van de shift gehaald. Het lid kreeg een melding.");
+  } else if (b.dataset.vwis) {
+    await doe("club_vrw_vervanging_wis", { p_shift: +b.dataset.vwis, p_speler: +b.dataset.sp }, "Vraag om vervanging afgesloten.");
+  } else if (b.dataset.schrap) {
+    if (b.dataset.zeker !== "1") { b.dataset.zeker = "1"; b.textContent = "zeker schrappen?"; return; }
+    await doe("club_vrw_shift", { p_id: +b.dataset.schrap, p_tornooi: null, p_taak: null, p_start: null, p_einde: null, p_schrappen: true }, "Shift geschrapt. Wie erop stond, kreeg een melding.");
+  } else if (b.dataset.bewerk) {
+    const [, s] = vind(+b.dataset.bewerk);
+    const v = prompt("Uren (bv. 17:30-20:30)", `${s.start.slice(11)}-${s.einde.slice(11)}`); if (v === null) return;
+    const m = v.match(/^\s*(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})\s*$/); if (!m) { melding("Gebruik de vorm 17:30-20:30.", "fout"); return; }
+    const a = prompt("Aantal vrijwilligers voor deze shift", String(s.aantal)); if (a === null) return;
+    const opm = prompt("Opmerking", s.opmerking || ""); if (opm === null) return;
+    const dag = s.start.slice(0, 10), p2 = (x) => String(x).padStart(2, "0");
+    await doe("club_vrw_shift", { p_id: s.id, p_tornooi: null, p_taak: s.taak, p_start: `${dag}T${p2(m[1])}:${m[2]}`, p_einde: `${dag}T${p2(m[3])}:${m[4]}`, p_aantal: +a, p_opmerking: opm }, "Shift aangepast.");
+  } else if (b.dataset.wlzoek) {
+    const sp = b.parentElement;
+    if (!sp.querySelector("input")) { sp.insertAdjacentHTML("beforeend", `<input type="search" placeholder="Naam wedstrijdleider" data-wl="${b.dataset.wlzoek}" autocomplete="off" style="margin-left:6px"><ul hidden></ul>`); sp.querySelector("input").focus(); }
+  } else if (b.dataset.kies) {
+    const [soort, id] = b.dataset.doel.split(":");
+    if (soort === "s") await doe("club_vrw_toewijzen", { p_shift: +id, p_speler: +b.dataset.kies, p_aan: true }, "Toegewezen. Het lid kreeg een melding.");
+    else await doe("club_vrw_tornooi_wl", { p_tornooi: +id, p_speler: +b.dataset.kies }, "Wedstrijdleider van dit tornooi aangepast. Hij of zij krijgt voortaan de meldingen.");
+  }
+});
+document.addEventListener("input", (e) => {
+  const i = e.target.closest("input[data-toew],input[data-wl]"); if (!i) return;
+  clearTimeout(zoekTimer); zoekTimer = setTimeout(() => zoek(i, i.dataset.toew ? "s:" + i.dataset.toew : "w:" + i.dataset.wl).catch(() => {}), 250);
+});
+document.addEventListener("submit", async (e) => {
+  const f = e.target.closest("form[data-nieuw]"); if (!f) return; e.preventDefault();
+  const v = Object.fromEntries(new FormData(f));
+  await doe("club_vrw_shift", { p_id: null, p_tornooi: +f.dataset.nieuw, p_taak: v.taak, p_start: `${v.dag}T${v.van}`, p_einde: `${v.dag}T${v.tot}`, p_aantal: +v.aantal || 1, p_opmerking: v.opm }, "Shift toegevoegd.");
+});
+
+laad().then(() => { const h = location.hash.slice(1); if (D && !D.fout && ["planning", "mijn", "beheer"].includes(h)) kiesTab(h); })
+  .catch((err) => { if (err.message !== "niet aangemeld") melding("Laden lukte niet: " + esc(err.message), "fout"); });
+})();
+</script>
+</body>
+</html>

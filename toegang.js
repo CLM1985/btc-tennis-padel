@@ -30,7 +30,7 @@
   }
   /* Voorbeeldmodus ("Bekijk als rol", enkel beheerders). De rol staat op de sessie in de database;
      de browser onthoudt ze alleen om de balk te tonen. De startpagina ververst dit bij elk bezoek. */
-  var VB = "btc-voorbeeld", NAMEN = { lid: "lid", kapitein: "kapitein", trainer: "trainer", hoofdcoach: "hoofdcoach", commissie: "commissielid", bestuur: "bestuurslid", communicatie: "communicatieverantwoordelijke" };
+  var VB = "btc-voorbeeld", NAMEN = { lid: "lid", kapitein: "kapitein", trainer: "trainer", hoofdcoach: "hoofdcoach", commissie: "commissielid", bestuur: "bestuurslid", communicatie: "communicatieverantwoordelijke", vrijwilliger: "vrijwilliger" };
   function zet(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} }
   function voorbeeldStop() {
     var c = lees(SLEUTEL); zet(VB, null); try { sessionStorage.removeItem("btc-menu"); } catch (e) {}
@@ -86,7 +86,7 @@
     "ladder": "ladder.mijn", "ladder-inschrijving": "ladder.inschrijven", "tornooien": "tornooien", "lessen": "lessen",
     "spelerszoeker": "samen.zoeker", "whatsapp": "samen.whatsapp", "interclub": "interclub", "opstellingsplanner": "interclub.planner",
     "klassementsimulator": "interclub.simulator", "communicatie": "communicatie.canva", "commissie": "commissie",
-    "interclubbijdrage": "commissie.bijdrage", "beheer": "beheer" };
+    "interclubbijdrage": "commissie.bijdrage", "beheer": "beheer", "vrijwilligers": "vrijwilligers" };
   var menuStijl = null, menuData = null;
   /* Een pagina met meer dan één weergave (bv. lessen: leden, lesgeven, lessen opvolgen) meldt met BTC.plaats()
      bij welke knop van het hoofdmenu en welk item ze nu hoort, en wat er boven de titel moet staan. */
@@ -252,6 +252,7 @@
     { t: "clubwerking", n: "Clubwerking", p: [
       { k: "interclub.overzicht", o: "interclub_beheer", dom: "Interclub", n: "Inschrijvingen interclub", u: "interclub/#overzicht", d: "Overzicht, status en export", pg: "-" },
       { k: "commissie.bijdrage", o: "commissie", dom: "Interclub", n: "Interclubbijdrage", u: "interclubbijdrage/", d: "Simulatie per ploeg" },
+      { k: "vrijwilligers", o: "vrijwilligers", dom: "Tornooien", n: "Vrijwilligers", u: "vrijwilligers/", d: "Shifts op onze tornooien: inschrijven en planning" },
       { k: "lessen.trainer", o: "trainer", dom: "Lessen", n: "Lesgeven", u: "lessen/#lesgeven", d: "Aanvragen, lesmomenten, agenda en je beschikbaarheid", pg: "-" },
       { k: "lessen.overzicht", o: "hoofdcoach", dom: "Lessen", n: "Lessen opvolgen", u: "lessen/#opvolgen", d: "Opvolging, cijfers, deelnemers en financieel", pg: "-" },
       { k: "commissie", o: "commissie", dom: "Commissie", n: "Vergaderingen", u: "commissie/", d: "Agenda, verslagen, acties en beslissingen" },
@@ -427,7 +428,7 @@
   function dagenTekst(d) { return d === 7 ? "komende week" : d === 14 ? "komende 2 weken" : d === 30 ? "komende maand" : "komende " + d + " dagen"; }
   function esc(t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function link(u) { if (!u) return "#"; return /^(https?:|\/|#|\.\.\/)/.test(u) ? u : "../" + u; }
-  var SOORT = { interclub: "Interclub", les: "Les", ladder: "Ladder", commissie: "Commissie" };
+  var SOORT = { interclub: "Interclub", les: "Les", ladder: "Ladder", commissie: "Commissie", vrijwilliger: "Vrijwilliger" };
   function wk(x) {
     var dag = "", uur = "";
     if (x.wanneer) { var d = new Date(x.wanneer); dag = d.toLocaleDateString("nl-BE", { weekday: "short" }).replace(".", ""); uur = d.toLocaleDateString("nl-BE", { day: "numeric", month: "numeric" }) + " " + x.wanneer.slice(11, 16); }

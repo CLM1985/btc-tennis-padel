@@ -420,12 +420,15 @@ dialog.rl::backdrop{background:rgba(21,43,70,.45)}
   <div class="kol kol-rboven">
   <section class="weergave" id="clubwerking" hidden aria-labelledby="cwTitel" data-kl="clubwerking" data-tab="clubwerking">
     <h2 id="cwTitel" class="wg-kop kl-kop">Clubwerking</h2>
-    <!-- Domeinen (10/12/2026). Een domein zonder zichtbare tegel verschijnt niet. Tornooien en Ladder komen
-         tussen Interclub en Lessen zodra er een beheerpagina voor bestaat. Zelfde indeling in toegang.js (GROEPEN). -->
+    <!-- Domeinen (10/12/2026). Een domein zonder zichtbare tegel verschijnt niet. Tornooien: Vrijwilligers
+         (15/12/2026). Ladder komt tussen Tornooien en Lessen zodra er een beheerpagina voor bestaat. Zelfde indeling in toegang.js (GROEPEN). -->
     <div class="cw-domeinen">
       <div class="cw-dom"><h3>Interclub</h3><nav class="links cw-links" aria-label="Clubwerking: interclub">
         <a class="lk" href="interclub/#overzicht" id="lkIcOv" data-menu="interclub.overzicht" hidden><b>Inschrijvingen interclub</b><span>Overzicht, status en export</span></a>
         <a class="lk" href="interclubbijdrage/" id="lkBijdrage" data-menu="commissie.bijdrage" hidden><b>Interclubbijdrage</b><span>Simulatie per ploeg</span></a>
+      </nav></div>
+      <div class="cw-dom"><h3>Tornooien</h3><nav class="links cw-links" aria-label="Clubwerking: tornooien">
+        <a class="lk" href="vrijwilligers/" id="lkVrijw" data-menu="vrijwilligers" hidden><b>Vrijwilligers</b><span>Shifts op onze tornooien: inschrijven en planning</span></a>
       </nav></div>
       <div class="cw-dom"><h3>Lessen</h3><nav class="links cw-links" aria-label="Clubwerking: lessen">
         <a class="lk" href="lessen/#lesgeven" id="lkLesgeven" data-menu="lessen.trainer" hidden><b>Lesgeven</b><span>Aanvragen, lesmomenten, agenda en je beschikbaarheid</span></a>
@@ -495,6 +498,7 @@ dialog.rl::backdrop{background:rgba(21,43,70,.45)}
         <button type="button" class="kies-d" data-rol="commissie" role="radio">Commissie</button>
         <button type="button" class="kies-d" data-rol="bestuur" role="radio">Bestuur</button>
         <button type="button" class="kies-d" data-rol="communicatie" role="radio">Communicatie</button>
+        <button type="button" class="kies-d" data-rol="vrijwilliger" role="radio">Vrijwilliger</button>
       </div>
       <p class="err" id="vbFout" role="alert"></p>
     </div>
@@ -576,6 +580,7 @@ async function toonMenu(){
   $("lkPlanner").hidden=!o.ploegen;
   $("lkInterclub").hidden=!o.interclub;
   $("lkCommunicatie").hidden=!o.communicatie;
+  $("lkVrijw").hidden=!o.vrijwilligers;
   $("lkVerg").hidden=!o.commissie; $("lkBijdrage").hidden=!o.commissie;
   $("lkIcOv").hidden=!o.interclub_beheer;
   $("lkBeheer").hidden=$("lkBeheerZicht").hidden=$("lkBeheerGebruik").hidden=!o.beheer;
@@ -727,7 +732,7 @@ $("vbKeuze").addEventListener("click",async e=>{
   }catch(err){ $("vbFout").textContent="Lukt niet: "+err.message+"."; }
 });
 // MyBTC: komende 7 dagen + openstaande acties (één functie in de database)
-const SOORT={interclub:"Interclub",les:"Les",ladder:"Ladder",commissie:"Commissie"};
+const SOORT={interclub:"Interclub",les:"Les",ladder:"Ladder",commissie:"Commissie",vrijwilliger:"Vrijwilliger"};
 function wkKaart(x){
   const a=document.createElement("a"); a.className="wk"+(x.thuis?" thuis":""); a.href=x.url||"#";
   let dag="",uur="";

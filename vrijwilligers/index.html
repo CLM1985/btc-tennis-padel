@@ -66,7 +66,14 @@ button,select,input,textarea{font:inherit;color:inherit}
 label.lbl{font-size:12px;color:var(--muted)}
 select.trn{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--vak);font-weight:600;font-size:14px;padding:0 10px;max-width:420px;width:100%}
 /* Planning */
-.dagen{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;align-items:start}
+/* 5 dagen naast elkaar: in de tornooiweek staan ma–vr op één rij en het weekend eronder. */
+.dagen{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;align-items:start}
+@media (max-width:1199px){.dagen{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:699px){.dagen{grid-template-columns:minmax(0,1fr)}}
+.trnblok{display:flex;flex-direction:column;gap:10px}
+.trnblok+.trnblok{border-top:1px solid var(--line);padding-top:18px}
+.trnblok h2{font-size:22px}
+.trnblok h2 small{font-family:var(--f-body);font-size:13px;font-weight:500;color:var(--muted);margin-left:8px}
 .dag{display:flex;flex-direction:column;gap:6px}
 .dagkop{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .dagkop b{font-family:var(--f-display);font-size:18px}
@@ -157,7 +164,7 @@ textarea{width:100%;min-height:64px;border:1px solid var(--line);border-radius:1
           <span class="rechts" id="pBezet"></span>
         </div>
       </div>
-      <div class="dagen" id="planning"><p class="muted">Laden…</p></div>
+      <div id="planning" style="display:flex;flex-direction:column;gap:18px"><p class="muted">Laden…</p></div>
     </div>
     <div id="pDetail" hidden></div>
   </section>
@@ -216,9 +223,9 @@ async function laad() {
   D = await rpc("club_vrw_data");
   if (D.fout) { melding(esc(hoofd(D.fout)) + ".", "fout"); document.querySelectorAll("section[id^=v-]").forEach((s) => { s.hidden = true; }); return; }
   $("tabBeheer").hidden = !D.beheer;
-  if (!TID || !D.tornooien.some((t) => t.id === TID)) TID = (D.tornooien.find((t) => !t.voorbij) || D.tornooien[0] || {}).id;
-  if (!BTID || !D.tornooien.some((t) => t.id === BTID)) BTID = TID;
-  $("trn").innerHTML = D.tornooien.map((t) => `<option value="${t.id}"${t.id === TID ? " selected" : ""}>${esc(korteNaam(t))} · ${dKort(t.van)} – ${dKort(t.tot)}${t.voorbij ? " (voorbij)" : ""}</option>`).join("");
+  if (TID !== 0 && (!TID || !D.tornooien.some((t) => t.id === TID))) TID = (D.tornooien.find((t) => !t.voorbij) || D.tornooien[0] || {}).id;
+  if (!BTID || !D.tornooien.some((t) => t.id === BTID)) BTID = TID || (D.tornooien.find((t) => !t.voorbij) || D.tornooien[0] || {}).id;
+  $("trn").innerHTML = `<option value="0"${TID === 0 ? " selected" : ""}>Alle tornooien</option>` + D.tornooien.map((t) => `<option value="${t.id}"${t.id === TID ? " selected" : ""}>${esc(korteNaam(t))} · ${dKort(t.van)} – ${dKort(t.tot)}${t.voorbij ? " (voorbij)" : ""}</option>`).join("");
   teken();
 }
 function teken() {
@@ -246,16 +253,22 @@ function kaartHtml(t, s) {
     <span class="t"><b>${esc(shiftNaam(t, s))}</b><small>${uur(s.start)}–${uur(s.einde)}${extra ? " · " + esc(extra) : ""}</small></span>${telHtml(s)}</button>`;
 }
 function tekenPlanning() {
-  const t = D.tornooien.find((x) => x.id === TID);
-  if (!t) { $("planning").innerHTML = `<div class="leeg">Nog geen tornooien gepland.</div>`; $("pBezet").textContent = ""; return; }
-  const open = t.shifts.filter((s) => !s.voorbij && s.bezet < s.aantal);
-  $("fOpen").textContent = `Enkel open (${open.length})`;
-  const bezet = t.shifts.reduce((a, s) => a + Math.min(s.bezet, s.aantal), 0), nodig = t.shifts.reduce((a, s) => a + s.aantal, 0);
+  const lijst = TID === 0 ? D.tornooien.filter((t) => !t.voorbij) : D.tornooien.filter((x) => x.id === TID);
+  if (!lijst.length) { $("planning").innerHTML = `<div class="leeg">Nog geen tornooien gepland.</div>`; $("pBezet").textContent = ""; $("fOpen").textContent = "Enkel open"; return; }
+  const alle = lijst.flatMap((t) => t.shifts);
+  const isOpen = (s) => !s.voorbij && s.bezet < s.aantal;
+  $("fOpen").textContent = `Enkel open (${alle.filter(isOpen).length})`;
+  const bezet = alle.reduce((a, s) => a + Math.min(s.bezet, s.aantal), 0), nodig = alle.reduce((a, s) => a + s.aantal, 0);
   $("pBezet").textContent = `${bezet} van ${nodig} bezet`;
-  const sh = FILTER === "open" ? open.concat(t.shifts.filter((s) => ikOp(s) && !open.includes(s))).sort((a, b) => a.start.localeCompare(b.start)) : t.shifts;
-  $("planning").innerHTML = sh.length ? perDag(sh).map(([dag, xs]) => `<div class="dag"><div class="dagkop"><b>${esc(dagKort(dag))}</b><span>${esc(dagInfo(t.shifts.filter((s) => s.start.slice(0, 10) === dag)))}</span></div>
-      ${xs.map((s) => kaartHtml(t, s)).join("")}</div>`).join("")
-    : `<div class="leeg">Alle shifts van dit tornooi zijn ingevuld. Bedankt!</div>`;
+  const blokken = lijst.map((t) => {
+    const sh = FILTER === "open" ? t.shifts.filter((s) => isOpen(s) || (ikOp(s) && !s.voorbij)) : t.shifts;
+    if (!sh.length && TID === 0) return "";
+    const kop = TID === 0 ? `<h2>${esc(korteNaam(t))}<small>${dKort(t.van)} – ${dKort(t.tot)}</small></h2>` : "";
+    const dagen = sh.length ? `<div class="dagen">${perDag(sh).map(([dag, xs]) => `<div class="dag"><div class="dagkop"><b>${esc(dagKort(dag))}</b><span>${esc(dagInfo(t.shifts.filter((s) => s.start.slice(0, 10) === dag)))}</span></div>
+      ${xs.map((s) => kaartHtml(t, s)).join("")}</div>`).join("")}</div>` : "";
+    return `<section class="trnblok">${kop}${dagen}</section>`;
+  }).join("");
+  $("planning").innerHTML = blokken.replace(/<section class="trnblok"><\/section>/g, "") || `<div class="leeg">${TID === 0 ? "Alle shifts zijn ingevuld" : "Alle shifts van dit tornooi zijn ingevuld"}. Bedankt!</div>`;
 }
 function tekenDetail(t, s) {
   DETAIL = s.id; $("pLijst").hidden = true; $("pDetail").hidden = false;
@@ -272,7 +285,7 @@ function tekenDetail(t, s) {
   else actie = `<label class="lbl" for="opm">Opmerking voor de commissie (optioneel)</label><textarea id="opm" maxlength="300"></textarea>
     ${vrij <= 0 ? `<p class="noot"><b>Deze shift is al volzet.</b> Je kan je toch inschrijven, bijvoorbeeld om samen met iemand te helpen.</p>` : ""}<button type="button" class="knop vol" data-in="${s.id}" ${vb}>${vrij <= 0 ? "Toch inschrijven" : "Inschrijven voor deze shift"}</button>`;
   $("pDetail").innerHTML = `<div class="detail">
-    <button type="button" class="link" data-terug style="align-self:flex-start">‹ Planning W${week(t.van)}</button>
+    <button type="button" class="link" data-terug style="align-self:flex-start">‹ Planning ${TID === 0 ? "alle tornooien" : "W" + week(t.van)}</button>
     <div class="kop"><div class="eyebrow">${esc(dagLang(s.start.slice(0, 10)))}${n ? " · shift " + n : ""}</div><h2>${esc(tk.naam)}</h2><div class="uren">${uur(s.start)} – ${uur(s.einde)}</div></div>
     ${s.opmerking ? `<div class="blok"><div class="titel">Op het terrein</div><div>${esc(s.opmerking)}</div></div>` : ""}
     ${bullets.length ? `<div class="blok"><div class="titel">Wat doe je</div><ul>${bullets.map((b) => `<li>${esc(hoofd(b))}</li>`).join("")}</ul></div>` : ""}

@@ -53,7 +53,7 @@ a{color:var(--title2)}
 /* Pc (vanaf 1024 px, aangemeld): links MyBTC en Clubkalender, midden de onderdelen in één kader,
    rechts Instellingen en BTC Padel als app (samen even hoog als het midden), daaronder Beheer en Bekijk als. */
 @media (min-width:1024px){
-  body.aangemeld .wrap{max-width:1360px}
+  body.aangemeld .wrap{max-width:1600px}
   body.aangemeld main .wrap{grid-template-columns:minmax(300px,360px) minmax(0,1fr) minmax(260px,320px);grid-template-rows:auto auto 1fr;gap:16px 28px;align-items:stretch}
   body.aangemeld #uitgelicht{grid-column:1/-1;grid-row:1}
   body.aangemeld.zonder-links main .wrap{grid-template-columns:minmax(0,1fr) minmax(260px,320px)}
@@ -210,7 +210,7 @@ a.lk b{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
   body.aangemeld.met-tabs .tabbalk button[aria-current="page"]::after{bottom:2px}
   body.aangemeld.met-tabs header .wie{margin-left:18px}
   body.aangemeld.met-tabs .tab-uit{display:none!important}
-  body.aangemeld.met-tabs main .wrap{display:block;max-width:1120px}
+  body.aangemeld.met-tabs main .wrap{display:block;max-width:1600px}
   body.aangemeld.met-tabs main .wrap>*:not(.tab-uit):not([hidden]){margin-bottom:18px}
   body.aangemeld.met-tabs .kol-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:18px;align-items:start}
   body.aangemeld.met-tabs .kol-midden{display:block;background:none;border:0;padding:0}
@@ -236,7 +236,7 @@ a.lk b{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
   body.aangemeld.met-tabs .kol-midden a.lk{background:var(--surface)}
   body.aangemeld.met-tabs .kol-rechts,body.aangemeld.met-tabs .kol-rboven{display:block}
   body.aangemeld.met-tabs .kol-rboven>section+section{margin-top:18px}
-  body.aangemeld.met-tabs header .wrap{max-width:1120px}
+  body.aangemeld.met-tabs header .wrap{max-width:1600px}
   /* Profiel: Instellingen als raster van kaarten (2 kolommen), altijd open */
   body.aangemeld.met-tabs #instellingen{max-width:none;background:none;border:0;border-radius:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:stretch}
   body.aangemeld.met-tabs #instellingen>h2{grid-column:1/-1;margin:0}

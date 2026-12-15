@@ -275,7 +275,6 @@ begin
     return jsonb_build_object('fout','deze shift vraagt de rol ' || k.vereist_rol); end if;
   if exists (select 1 from club.vrw_inschrijvingen where shift = p_shift and speler = me and status = 'ingeschreven') then
     return jsonb_build_object('fout','je staat al op deze shift'); end if;
-  if club.vrw_bezet(p_shift) >= s.aantal then return jsonb_build_object('fout','deze shift is al volzet'); end if;
   if exists (select 1 from club.vrw_inschrijvingen i join club.vrw_shifts x on x.id = i.shift
               where i.speler = me and i.status = 'ingeschreven' and x.start < s.einde and x.einde > s.start) then
     return jsonb_build_object('fout','je staat op dat moment al op een andere shift'); end if;
@@ -363,7 +362,6 @@ begin
     return jsonb_build_object('fout','dit lid heeft de rol ' || k.vereist_rol || ' niet'); end if;
   if exists (select 1 from club.vrw_inschrijvingen where shift = p_shift and speler = p_speler and status = 'ingeschreven') then
     return jsonb_build_object('fout','dit lid staat al op deze shift'); end if;
-  if club.vrw_bezet(p_shift) >= s.aantal then return jsonb_build_object('fout','deze shift is al volzet'); end if;
   insert into club.vrw_inschrijvingen (shift, speler, ingeschreven_door) values (p_shift, p_speler, me);
   insert into club.logboek (door, actie, speler_id, detail) values (me, 'vrijwilliger toegewezen', p_speler, club.vrw_shift_tekst(p_shift));
   if p_speler <> me then
@@ -415,7 +413,6 @@ begin
     returning id into v_id;
     insert into club.logboek (door, actie, speler_id, detail) values (me, 'shift toegevoegd', me, club.vrw_shift_tekst(v_id));
   else
-    if coalesce(p_aantal,1) < club.vrw_bezet(p_id) then return jsonb_build_object('fout','er staan al meer mensen op deze shift'); end if;
     update club.vrw_shifts set taak = p_taak, start = p_start, einde = p_einde, aantal = coalesce(p_aantal,1),
            opmerking = nullif(trim(coalesce(p_opmerking,'')),'') where id = p_id returning id into v_id;
     if v_id is null then return jsonb_build_object('fout','onbekende shift'); end if;

@@ -90,7 +90,7 @@ geeft enkel toegang tot die functies; tabellen en schema's zijn afgeschermd.
   shifts toevoegen, aanpassen, schrappen; wedstrijdleider per tornooi). Rasterkolommen = tijdsblokken van de taak met de
   meeste shifts die dag; een langere shift loopt over meerdere kolommen.
 - Regels in de database: enkel leden; wedstrijdleider-shifts enkel met de rol wedstrijdleider; geen dubbele of
-  overlappende shifts; niet boven het gevraagde aantal. Uitschrijven kan tot 7 dagen voor de shift, daarna enkel
+  overlappende shifts. Een volle shift blijft zichtbaar als volzet, maar extra mensen kunnen zich toch inschrijven (bv. met 2). Uitschrijven kan tot 7 dagen voor de shift, daarna enkel
   "vervanging vragen". Uitschrijven en vervanging vragen geven een melding aan alle beheerders en de wedstrijdleider
   van dat tornooi; toewijzen, weghalen en schrappen een melding aan het lid. Alles komt in het logboek.
 - Eigen shifts staan in MyBTC (`club_mijn_week`, soort `vrijwilliger`) en in de agendafeed (`club.agenda_ics`).

@@ -39,7 +39,7 @@
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14.5px;line-height:1.45;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
-.wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.wrap{max-width:1600px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
 h1,h2,h3{font-family:var(--f-display);font-weight:700;margin:0;line-height:1.05}
 h1{font-size:2rem}
 button,select,input,textarea{font:inherit;color:inherit}
@@ -263,12 +263,11 @@ function tekenDetail(t, s) {
   let actie;
   if (s.voorbij) actie = `<p class="noot">Deze shift is voorbij.</p>`;
   else if (ik && ik.vervanging) actie = `<p class="noot"><b>Je vroeg een vervanging.</b> Je blijft op de shift tot de commissie iemand vindt.</p>`;
-  else if (ik && d(s.uitschrijven_tot) > new Date()) { const u = d(s.uitschrijven_tot); actie = `<button type="button" class="knop" data-uit="${s.id}" ${vb}>Uitschrijven</button><p class="noot">Uitschrijven kan tot ${u.getDate()}/${u.getMonth() + 1} om ${uur(s.uitschrijven_tot)} (7 dagen vooraf). De commissie en de wedstrijdleider krijgen een melding.</p>`; }
-  else if (ik) actie = `<label class="lbl" for="reden">Waarom kan je niet? (optioneel, enkel voor de commissie)</label><textarea id="reden" maxlength="300"></textarea><button type="button" class="knop vol" data-verv="${s.id}" ${vb}>Vervanging vragen</button><p class="noot">Minder dan 7 dagen vooraf kan je je niet meer uitschrijven. De commissie en de wedstrijdleider krijgen een melding en zoeken een vervanger.</p>`;
-  else if (vrij <= 0) actie = `<p class="noot">Deze shift is volzet.</p>`;
+  else if (ik && d(s.uitschrijven_tot) > new Date()) { actie = `<button type="button" class="knop" data-uit="${s.id}" ${vb}>Uitschrijven</button>`; }
+  else if (ik) actie = `<label class="lbl" for="reden">Waarom kan je niet? (optioneel, enkel voor de commissie)</label><textarea id="reden" maxlength="300"></textarea><button type="button" class="knop vol" data-verv="${s.id}" ${vb}>Vervanging vragen</button>`;
   else if (tk.vereist_rol && !D.wedstrijdleider) actie = `<p class="noot">Deze shift is enkel voor gediplomeerde wedstrijdleiders.</p>`;
   else actie = `<label class="lbl" for="opm">Opmerking voor de commissie (optioneel)</label><textarea id="opm" maxlength="300"></textarea>
-    <button type="button" class="knop vol" data-in="${s.id}" ${vb}>Inschrijven voor deze shift</button><p class="noot">Uitschrijven kan tot 7 dagen vooraf. De shift komt in MyBTC en in je agenda.</p>`;
+    ${vrij <= 0 ? `<p class="noot"><b>Deze shift is al volzet.</b> Je kan je toch inschrijven, bijvoorbeeld om samen met iemand te helpen.</p>` : ""}<button type="button" class="knop vol" data-in="${s.id}" ${vb}>${vrij <= 0 ? "Toch inschrijven" : "Inschrijven voor deze shift"}</button>`;
   $("pDetail").innerHTML = `<div class="detail">
     <button type="button" class="link" data-terug style="align-self:flex-start">‹ Planning W${week(t.van)}</button>
     <div class="kop"><div class="eyebrow">${esc(dagLang(s.start.slice(0, 10)))}${n ? " · shift " + n : ""}</div><h2>${esc(tk.naam)}</h2><div class="uren">${uur(s.start)} – ${uur(s.einde)}</div></div>
@@ -389,7 +388,7 @@ function tekenPaneel() {
         ${m.opmerking ? ` <small class="muted">· “${esc(m.opmerking)}”</small>` : ""}
         ${m.vervanging ? ` <span class="tel verv">zoekt vervanger${m.vervanging_reden ? ": " + esc(m.vervanging_reden) : ""}</span> <button type="button" class="link" data-vwis="${s.id}" data-sp="${m.speler}">kan toch</button>` : ""}
         ${s.voorbij ? "" : `<button type="button" class="link" data-weg="${s.id}" data-sp="${m.speler}">verwijderen</button>`}</div>`).join("") || `<div class="muted">Nog niemand op deze shift.</div>`}</div>
-    ${!s.voorbij && vrij > 0 ? `<div class="zoek"><input type="search" placeholder="Lid toewijzen: typ minstens 3 letters" data-toew="${s.id}" aria-label="Lid toewijzen" autocomplete="off"><ul hidden></ul></div>` : ""}
+    ${!s.voorbij ? `<div class="zoek"><input type="search" placeholder="Lid toewijzen: typ minstens 3 letters" data-toew="${s.id}" aria-label="Lid toewijzen" autocomplete="off"><ul hidden></ul></div>` : ""}
     <div class="rij"><button type="button" class="link" data-bewerk="${s.id}">uren of aantal aanpassen</button> · <button type="button" class="link" data-schrap="${s.id}">shift schrappen</button> · <button type="button" class="link" data-pdicht>sluiten</button></div></div>`;
 }
 function exportCsv() {
@@ -434,8 +433,8 @@ document.addEventListener("click", async (e) => {
   if (e.target.closest("[data-pdicht]")) { BSHIFT = null; tekenBeheer(); return; }
   const b = e.target.closest("button"); if (!b || b.disabled) return;
   if (b.dataset.in) {
-    const [, s] = vind(+b.dataset.in); const u = d(s.uitschrijven_tot); b.disabled = true;
-    await doe("club_vrw_inschrijven", { p_shift: s.id, p_opmerking: ($("opm") || {}).value || null }, `Ingeschreven. Uitschrijven kan tot ${u.getDate()}/${u.getMonth() + 1}. De shift staat nu in MyBTC en in je agenda.`);
+    const [, s] = vind(+b.dataset.in); b.disabled = true;
+    await doe("club_vrw_inschrijven", { p_shift: s.id, p_opmerking: ($("opm") || {}).value || null }, "Ingeschreven. De shift staat nu in MyBTC en in je agenda.");
   } else if (b.dataset.uit) {
     if (b.dataset.zeker !== "1") { b.dataset.zeker = "1"; b.textContent = "Zeker? Klik opnieuw"; return; }
     await doe("club_vrw_uitschrijven", { p_shift: +b.dataset.uit }, "Je bent uitgeschreven. De commissie en de wedstrijdleider kregen een melding.");

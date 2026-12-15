@@ -206,7 +206,7 @@
         ":root[data-theme=\"dark\"]{--btc-band:#1B3554;--btc-band-fg:#F3F1E9;--btc-band-groen:#C5E75A;--btc-band-muted:#A3B1C1}" +
         ".btc-oude-kop{display:none!important}" +
         ".btc-band{display:block;box-sizing:border-box;align-self:stretch;background:var(--btc-band);color:var(--btc-band-fg);font:15px/1.5 Montserrat,system-ui,sans-serif;margin-bottom:20px}" +
-        ".btc-band-wrap{max-width:1360px;margin:0 auto;display:flex;gap:16px;align-items:center;padding:20px max(16px,env(safe-area-inset-right,0px)) 22px max(16px,env(safe-area-inset-left,0px))}" +
+        ".btc-band-wrap{max-width:1600px;margin:0 auto;display:flex;gap:16px;align-items:center;padding:20px max(16px,env(safe-area-inset-right,0px)) 22px max(16px,env(safe-area-inset-left,0px))}" +
         ".btc-band-logo img{display:block;width:44px;height:auto}.btc-band-logo .logo-donker{display:none}" +
         ":root[data-theme=dark] .btc-band-logo .logo-licht{display:none}:root[data-theme=dark] .btc-band-logo .logo-donker{display:block}" +
         "@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .btc-band-logo .logo-licht{display:none}:root:not([data-theme=light]) .btc-band-logo .logo-donker{display:block}}" +
@@ -455,7 +455,7 @@
       ":root[data-theme=\"dark\"]{--btc-groen:#C5E75A;--btc-op-groen:#152B46}" +
       ".btc-zij{display:none}.btc-raster,.btc-inhoud{display:contents}" +
       "@media (min-width:1024px){" +
-      "body.btc-indeling>.wrap,body.btc-indeling header>.wrap,body.btc-indeling main>.wrap{max-width:1360px!important}" +
+      "body.btc-indeling>.wrap,body.btc-indeling header>.wrap,body.btc-indeling main>.wrap{max-width:1600px!important}" +
       "body.btc-indeling .btc-raster{display:grid;grid-template-columns:minmax(300px,360px) minmax(0,1fr);gap:28px;align-items:start}" +
       "body.btc-indeling .btc-inhoud{min-width:0;display:flex;flex-direction:column;gap:18px}" +
       ".btc-zij{display:flex;flex-direction:column;gap:16px;min-width:0;font-family:Montserrat,system-ui,sans-serif}}" +

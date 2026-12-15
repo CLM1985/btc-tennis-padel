@@ -425,6 +425,7 @@ dialog.rl::backdrop{background:rgba(21,43,70,.45)}
     <div class="cw-domeinen">
       <div class="cw-dom"><h3>Interclub</h3><nav class="links cw-links" aria-label="Clubwerking: interclub">
         <a class="lk" href="interclub/#overzicht" id="lkIcOv" data-menu="interclub.overzicht" hidden><b>Inschrijvingen interclub</b><span>Overzicht, status en export</span></a>
+        <a class="lk" href="interclubplanning/" id="lkIcPlan" data-menu="interclub.thuisplanning" hidden><b>Planning thuiswedstrijden</b><span>Aanvangsuren, Elit en terreinen per speelweekend</span></a>
         <a class="lk" href="interclubbijdrage/" id="lkBijdrage" data-menu="commissie.bijdrage" hidden><b>Interclubbijdrage</b><span>Simulatie per ploeg</span></a>
       </nav></div>
       <div class="cw-dom"><h3>Tornooien</h3><nav class="links cw-links" aria-label="Clubwerking: tornooien">
@@ -582,7 +583,7 @@ async function toonMenu(){
   $("lkCommunicatie").hidden=!o.communicatie;
   $("lkVrijw").hidden=!o.vrijwilligers;
   $("lkVerg").hidden=!o.commissie; $("lkBijdrage").hidden=!o.commissie;
-  $("lkIcOv").hidden=!o.interclub_beheer;
+  $("lkIcOv").hidden=!o.interclub_beheer; $("lkIcPlan").hidden=!o.interclub_beheer;
   $("lkBeheer").hidden=$("lkBeheerZicht").hidden=$("lkBeheerGebruik").hidden=!o.beheer;
   $("lkLesgeven").hidden=!o.trainer; $("lkOpvolgen").hidden=!o.hoofdcoach;
   $("login").hidden=true; $("publiek").hidden=true; $("menu").hidden=false; $("laden").hidden=true; $("instDagen").hidden=false; $("meld").hidden=false; $("agenda").hidden=false; toonAgenda("status").catch(()=>{ $("agenda").hidden=true; }); toonAccount();

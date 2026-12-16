@@ -889,7 +889,7 @@ function rlToon(){
   } else if(i>=n){
     $("rlStap").textContent="Klaar"; $("rlTitel").textContent="Je bent klaar";
     $("rlIntro").textContent="Je kan dit altijd aanpassen bij Profiel, onderaan (gsm) of bovenaan (computer).";
-    $("rlLater").hidden=true; $("rlVolgende").textContent="Naar Start";
+    $("rlLater").hidden=true; $("rlVolgende").textContent=tabHeeft("start")?"Naar Start":"Sluiten";
   } else {
     const k=RL.stappen[i], s=RL_STAPPEN[k], el=$(s.blok);
     $("rlStap").textContent=`Stap ${i+1} van ${n}`; $("rlTitel").textContent=s.titel; $("rlIntro").textContent=s.intro;
@@ -907,7 +907,7 @@ async function rlStatus(k,later){
 async function rlVerder(later){
   if(!RL) return;
   const n=RL.stappen.length, tok=lees("btc-club-token");
-  if(RL.i>=n){ rlSluiten("einde"); kiesTab("start",true); return; }
+  if(RL.i>=n){ rlSluiten("einde"); kiesTab(TABS.find(tabHeeft)||"profiel",true); return; }   // gewoon lid zonder Start: eerste beschikbare tab
   if(RL.i<0&&later){ rlSluiten("stop"); return; }
   if(RL.i>=0){ const k=RL.stappen[RL.i]; rpc("club_onboarding_zet",{p_token:tok,p_stap:k,p_status:await rlStatus(k,later)}).catch(()=>{}); }
   RL.i++; rlToon();

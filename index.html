@@ -575,7 +575,8 @@ async function toonMenu(){
   let m; try{ m=await rpc("club_mij",{p_token:tok}); }catch(e){ $("laden").textContent="De server antwoordt niet. Probeer later opnieuw."; return; }
   if(m.fout){ zet("btc-club-token",null); zet("ladder_token",null); toonLogin(); return; }
   const t=terug(); if(t){ location.replace(t); return; }
-  $("wieNaam").textContent=m.naam;   // club_mij geeft al "Voornaam Achternaam" $("wie").hidden=false; document.body.classList.add("aangemeld");
+  $("wieNaam").textContent=m.naam;   // club_mij geeft al "Voornaam Achternaam"
+  $("wie").hidden=false; document.body.classList.add("aangemeld");
   toonVoorbeeld(m);
   const o=m.onderdelen||{};
   $("lkPlanner").hidden=!o.ploegen;

@@ -427,7 +427,7 @@ td .pil{float:right}
   }
 
   async function start(){
-    if(!TOKEN){ melding("Meld je aan op het ledenportaal."); return; }
+    if(!TOKEN){ melding("Meld je aan op MyBTC."); return; }
     try{
       const res = await fetch(API + "club_ic_bijdrage_data", { method:"POST",
         headers:{ apikey:KEY, Authorization:"Bearer "+KEY, "Content-Type":"application/json" }, body: JSON.stringify({p_token: TOKEN}) });

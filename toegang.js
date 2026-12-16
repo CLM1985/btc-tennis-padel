@@ -93,7 +93,7 @@
   var plek = null;
   function kruimelZet() {
     var a = document.querySelector(".btc-band-terug a"); if (!a) return;
-    a.textContent = "← " + (plek && plek.kruimel ? plek.kruimel : "Ledenportaal");
+    a.textContent = "← " + (plek && plek.kruimel ? plek.kruimel : "MyBTC");
     a.setAttribute("href", plek && plek.href ? plek.href : "../");
   }
   function plaats(p) { plek = p || null; kruimelZet(); knoppenTeken(); }
@@ -129,7 +129,7 @@
     Array.prototype.slice.call(hoofd.children).forEach(function (n) { if (!n.classList.contains("btc-band") && n.id !== "btcVoorbeeld" && n.tagName !== "SCRIPT") n.style.display = "none"; });
     var p = document.createElement("section"); p.id = "btcNietBeschikbaar";
     p.style.cssText = "max-width:640px;margin:32px auto;padding:20px;border-radius:12px;border:1px solid #DCE4D2;border-top:4px solid #C5E75A;font:15px/1.5 Montserrat,system-ui,sans-serif";
-    p.innerHTML = "<h2 style=\"margin:0 0 8px;font:800 22px 'League Spartan',Arial,sans-serif\">Nog niet beschikbaar</h2><p style=\"margin:0 0 12px\">Dit onderdeel staat (nog) niet open voor jou.</p><p style=\"margin:0\"><a href=\"../\">← Naar het ledenportaal</a></p>";
+    p.innerHTML = "<h2 style=\"margin:0 0 8px;font:800 22px 'League Spartan',Arial,sans-serif\">Nog niet beschikbaar</h2><p style=\"margin:0 0 12px\">Dit onderdeel staat (nog) niet open voor jou.</p><p style=\"margin:0\"><a href=\"../\">← Naar MyBTC</a></p>";
     hoofd.appendChild(p);
   }
   function menuLaden() {
@@ -164,7 +164,7 @@
   else { kop(); voorbeeldBalk(lees(VB)); if (metZijbalk) zijbalk(); }
 
   /* Eén kop voor alle onderliggende pagina's, in de stijl van de startpagina: lichtblauwe band over de volle
-     breedte, logo, "← Ledenportaal", paginatitel, naam en Afmelden. De oude kop van de pagina wordt verborgen;
+     breedte, logo, "← MyBTC", paginatitel, naam en Afmelden. De oude kop van de pagina wordt verborgen;
      paginagebonden info (status, telvenster, tornooigegevens) verhuist naar de nieuwe kop. */
   function kop() {
     var klaar = function () {
@@ -172,8 +172,8 @@
       if (!oud) return;
       var h1 = oud.querySelector("h1");
       var band = document.createElement("header"); band.className = "btc-band";
-      band.innerHTML = '<div class="btc-band-wrap"><a class="btc-band-logo" href="../" aria-label="Naar het ledenportaal"><img class="logo-licht" src="../app/logo-btc.png" alt=""><img class="logo-donker" src="../app/logo-btc-donker.png" alt=""></a>' +
-        '<div class="btc-band-tekst"><p class="btc-band-terug"><a href="../">← Ledenportaal</a></p><h1 class="btc-band-titel"></h1><div class="btc-band-meta"></div></div>' +
+      band.innerHTML = '<div class="btc-band-wrap"><a class="btc-band-logo" href="../" aria-label="Naar MyBTC"><img class="logo-licht" src="../app/logo-btc.png" alt=""><img class="logo-donker" src="../app/logo-btc-donker.png" alt=""></a>' +
+        '<div class="btc-band-tekst"><p class="btc-band-terug"><a href="../">← MyBTC</a></p><h1 class="btc-band-titel"></h1><div class="btc-band-meta"></div></div>' +
         '<div class="btc-band-wie" hidden><span class="btc-band-naam"></span><button type="button" class="btc-band-af">Afmelden</button></div></div>';
       var titel = band.querySelector(".btc-band-titel");
       var zetTitel = function () { titel.textContent = h1 ? h1.textContent.trim() : document.title; };

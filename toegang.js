@@ -85,7 +85,7 @@
   var MENU = "btc-menu", PAGINA_MENU = {
     "ladder": "ladder.mijn", "ladder-inschrijving": "ladder.inschrijven", "tornooien": "tornooien", "lessen": "lessen",
     "spelerszoeker": "samen.zoeker", "whatsapp": "samen.whatsapp", "interclub": "interclub", "opstellingsplanner": "interclub.planner",
-    "klassementsimulator": "interclub.simulator", "communicatie": "communicatie.canva", "commissie": "commissie",
+    "klassementsimulator": "interclub.simulator", "communicatie": "communicatie.canva", "uitrol": "uitrol", "commissie": "commissie",
     "interclubbijdrage": "commissie.bijdrage", "beheer": "beheer", "vrijwilligers": "vrijwilligers", "interclubplanning": "interclub.thuisplanning" };
   var menuStijl = null, menuData = null;
   /* Een pagina met meer dan één weergave (bv. lessen: leden, lesgeven, lessen opvolgen) meldt met BTC.plaats()
@@ -258,6 +258,7 @@
       { k: "lessen.overzicht", o: "hoofdcoach", dom: "Lessen", n: "Lessen opvolgen", u: "lessen/#opvolgen", d: "Opvolging, cijfers, deelnemers en financieel", pg: "-" },
       { k: "commissie", o: "commissie", dom: "Commissie", n: "Vergaderingen", u: "commissie/", d: "Agenda, verslagen, acties en beslissingen" },
       { k: "communicatie", o: "communicatie", dom: "Communicatie", n: "Posts voor Canva", u: "communicatie/", d: "Interclubdata voor sociale media" },
+      { k: "uitrol", n: "Uitrol clubapp", u: "uitrol/", d: "Planning in golven en communicatiemomenten" },
       { k: "beheer.leden", o: "beheer", dom: "Beheer", n: "Leden en rollen", u: "beheer/", d: "Codes, rollen, kapiteins en logboek" },
       { k: "beheer.zichtbaarheid", o: "beheer", dom: "Beheer", n: "Zichtbaarheid", u: "beheer/#zichtbaarheid", d: "Wat elke rol ziet", pg: "-" },
       { k: "beheer.gebruik", o: "beheer", dom: "Beheer", n: "Gebruik", u: "beheer/#gebruik", d: "Hoe de app gebruikt wordt", pg: "-" }] },

@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<script src="../thema.js"></script>
+<script src="../toegang.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#152B46">
+<link rel="icon" type="image/png" sizes="48x48" href="../app/favicon-48.png">
+<link rel="apple-touch-icon" href="../app/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="BTC Padel">
+<script>if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("../sw.js",{scope:"../"}).catch(function(){})});</script>
+<meta name="robots" content="noindex">
+<title>BTC Uitrol clubapp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@600;700;800&family=Montserrat:wght@400;500;600;700&display=swap">
+<style>
+/* Uitrol clubapp: planning in golven (Gantt). Data in club.uitrol via club_uitrol / club_uitrol_zet.
+   Zien: commissie, communicatie, beheerder. Wijzigen: communicatie, beheerder (beslissing CLM 17/12/2026). */
+:root{--navy:#152B46;--groen:#435B28;--creme:#F3F1E9;--salie:#DCE4D2;--blauw:#DFE7EE;--lime:#C5E75A;--grijs:#5B6A57;
+  --titel:"League Spartan",Arial,sans-serif;--tekst:"Montserrat","Segoe UI",Helvetica,Arial,sans-serif;--labw:270px}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--creme);color:var(--navy);font-family:var(--tekst);font-size:14px}
+.wrap{max-width:1320px;margin:0 auto;padding:22px 16px 56px}
+.wrap>header h1{font-family:var(--titel);font-weight:800;font-size:30px;margin:0 0 8px}
+h2{font-family:var(--titel);font-weight:800;font-size:22px;margin:34px 0 6px}
+.sub{color:var(--grijs);margin:0 0 16px;max-width:820px;line-height:1.5}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.spacer{flex:1}
+.chip{border:1px solid var(--groen);background:transparent;color:var(--groen);border-radius:999px;padding:6px 12px;font:600 12px var(--tekst);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.chip[aria-pressed="true"]{background:var(--salie)}
+.chip[aria-pressed="false"]{opacity:.5}
+.sym{display:inline-block;flex:none}
+.sym.t-taak{width:18px;height:9px;border-radius:5px;background:var(--blauw);border:1px solid var(--navy)}
+.sym.t-mijlpaal{width:9px;height:9px;background:var(--navy);transform:rotate(45deg)}
+.sym.t-deadline{width:9px;height:9px;border:2px solid var(--navy);transform:rotate(45deg)}
+.sym.t-communicatie{width:10px;height:10px;border-radius:50%;background:var(--groen);box-shadow:0 0 0 2px var(--lime)}
+.btn{border:0;border-radius:8px;padding:8px 14px;font:600 13px var(--tekst);cursor:pointer;min-height:38px}
+.btn.prim{background:var(--groen);color:var(--creme)}
+.btn.prim:disabled{opacity:.45;cursor:default}
+.btn.sec{background:transparent;color:var(--groen);border:1px solid var(--groen)}
+.btn.del{background:transparent;color:var(--navy);border:1px solid var(--navy)}
+.btn.del.zeker{background:var(--navy);color:var(--creme)}
+.statusline{min-height:20px;margin:2px 0 12px;display:flex;flex-wrap:wrap;gap:14px}
+.status{font-size:12px;color:var(--grijs)}
+.status.warn{color:var(--navy);font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.status.warn:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--lime);outline:1px solid var(--groen)}
+.status.fout{color:#A5432A;font-weight:600}
+.panel{border:1px solid var(--salie);border-radius:12px;overflow:auto;background:var(--creme)}
+.g{position:relative}
+.gridlayer{position:absolute;top:0;bottom:0;left:calc(var(--labw) + 44px);pointer-events:none;z-index:1}
+.gl{position:absolute;top:0;bottom:0;width:1px;background:var(--salie)}
+.today{position:absolute;top:0;bottom:0;width:2px;background:var(--lime)}
+.row{display:flex;min-height:34px;border-bottom:1px solid var(--salie)}
+.lab{position:sticky;left:0;z-index:3;background:var(--creme);width:var(--labw);min-width:var(--labw);padding:7px 10px 6px 14px;border-right:1px solid var(--salie);font-size:12.5px;line-height:1.3}
+.lab[data-edit]{cursor:pointer}
+.lab[data-edit]:hover{background:var(--salie)}
+.lab .own{display:block;font-size:11px;color:var(--grijs);font-weight:400}
+.lab.c{color:var(--groen);font-weight:600}
+.track{position:relative;flex:none}
+.ghead,.ghead .lab{background:var(--salie)}
+.ghead .lab{font-family:var(--titel);font-weight:700;font-size:15px;padding-top:8px;display:flex;align-items:center;gap:8px}
+.ghead .gnm{flex:1;min-width:0}
+.mhead .lab{font-size:11px;color:var(--grijs);letter-spacing:.12em;text-transform:uppercase;font-weight:600;padding-top:10px}
+.mcell{position:absolute;top:0;bottom:0;padding:7px 6px;font-size:11px;color:var(--grijs);text-transform:uppercase;letter-spacing:.08em;font-weight:600;white-space:nowrap}
+.todaylab{position:absolute;top:24px;font-size:10px;font-weight:700;color:var(--groen);white-space:nowrap;transform:translateX(-50%)}
+.m{position:absolute;top:50%;border:0;padding:0;cursor:pointer;z-index:2;transform:translate(-50%,-50%)}
+.m.t-mijlpaal{width:13px;height:13px;background:var(--navy);transform:translate(-50%,-50%) rotate(45deg)}
+.m.t-deadline{width:12px;height:12px;background:var(--creme);border:2px solid var(--navy);transform:translate(-50%,-50%) rotate(45deg)}
+.m.t-communicatie{width:16px;height:16px;border-radius:50%;background:var(--groen);box-shadow:0 0 0 3px var(--lime)}
+.m.t-taak{width:12px;height:12px;border-radius:6px;background:var(--blauw);border:1px solid var(--navy)}
+.bar{position:absolute;top:50%;height:14px;transform:translateY(-50%);border-radius:7px;background:var(--blauw);border:1px solid var(--navy);cursor:pointer;padding:0;z-index:2}
+.bar.t-deadline{background:transparent;border:1.5px solid var(--navy)}
+.ver{outline:1.5px dashed var(--grijs);outline-offset:3px}
+.ml{position:absolute;top:50%;transform:translateY(-50%);font-size:11px;white-space:nowrap;color:var(--grijs);pointer-events:none;z-index:2}
+.ml.c{color:var(--groen);font-weight:700}
+.done{position:sticky;left:var(--labw);z-index:3;background:var(--creme);width:44px;min-width:44px;border-right:1px solid var(--salie);display:flex;align-items:center;justify-content:center}
+.ghead .done{background:var(--salie)}
+.mhead .done{font-size:10px;color:var(--grijs);letter-spacing:.08em;text-transform:uppercase;font-weight:600}
+.done input,.ctab .dcel input{width:18px;height:18px;accent-color:var(--groen);cursor:pointer;margin:0}
+.done input:disabled,.ctab .dcel input:disabled{cursor:default}
+.row.af .lab{color:var(--grijs);text-decoration:line-through}
+.m.af,.bar.af{opacity:.4}
+.mag .m,.mag .bar{touch-action:none;cursor:grab}
+.mag .bar:before,.mag .bar:after{content:"";position:absolute;top:-5px;bottom:-5px;width:9px;cursor:ew-resize}
+.mag .bar:before{left:-5px}.mag .bar:after{right:-5px}
+.sleep{cursor:grabbing!important;z-index:5;box-shadow:0 0 0 3px var(--lime)}
+.m:focus-visible,.bar:focus-visible{box-shadow:0 0 0 3px var(--lime);outline:none}
+.dragtip{position:fixed;z-index:60;background:var(--navy);color:var(--creme);font-size:12px;font-weight:600;padding:4px 8px;border-radius:6px;pointer-events:none;transform:translate(-50%,-140%);white-space:nowrap}
+.greep{cursor:grab;touch-action:none;color:var(--grijs);font-size:16px;line-height:1;padding:2px;user-select:none}
+.greep:active{cursor:grabbing}
+.gpijl{display:flex;gap:2px}
+.gpijl button{border:0;background:transparent;color:var(--groen);font-size:10px;width:24px;height:24px;border-radius:6px;cursor:pointer;padding:0}
+.gpijl button:hover{background:var(--creme)}
+.gpijl button:disabled{opacity:.25;cursor:default}
+.row.gsleep{opacity:.45}
+.row.drop-voor{box-shadow:inset 0 3px 0 var(--groen)}
+.row.drop-na{box-shadow:inset 0 -3px 0 var(--groen)}
+.hint{font-size:12px;color:var(--grijs);margin:10px 0 0}
+.ctab{width:100%;border-collapse:collapse;font-size:13px}
+.ctab th{text-align:left;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--groen);padding:8px;border-bottom:2px solid var(--salie)}
+.ctab td{padding:9px 8px;border-bottom:1px solid var(--salie);vertical-align:top}
+.ctab tr.click{cursor:pointer}
+.ctab tr.click:hover td{background:var(--salie)}
+.ctab tr.af td{color:var(--grijs)}
+.ctab tr.af strong{text-decoration:line-through}
+.ctab .dcel{width:44px;text-align:center}
+.ctab .nt{color:var(--grijs);font-size:12px;margin-top:2px}
+.q{font-size:11px;color:var(--grijs);display:block}
+.ov{position:fixed;inset:0;background:rgba(21,43,70,.35);display:flex;align-items:flex-start;justify-content:center;padding:6vh 12px;z-index:50;overflow:auto}
+.dlg{background:var(--creme);border-radius:14px;border-top:4px solid var(--lime);width:min(540px,100%);padding:18px}
+.dlg h3{font-family:var(--titel);font-size:21px;margin:0 0 12px}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.f label{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--groen)}
+.f .full{grid-column:1/-1}
+.f input,.f select,.f textarea{font:14px var(--tekst);color:var(--navy);background:var(--salie);border:1px solid transparent;border-radius:8px;padding:8px 10px;width:100%}
+.f input:focus,.f select:focus,.f textarea:focus{outline:none;border-color:var(--groen)}
+.f .chk{flex-direction:row;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:13px;color:var(--navy);font-weight:500}
+.f .chk input{width:auto}
+.dact{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;align-items:center}
+.err{color:var(--navy);font-weight:600;font-size:12px;margin-top:8px}
+.laden{color:var(--grijs);padding:20px 0}
+@media (max-width:640px){:root{--labw:160px}.f{grid-template-columns:1fr}.lab{font-size:12px;padding-left:10px}}
+</style>
+</head>
+<body data-zonder-zijbalk>
+<div class="wrap">
+  <header><h1>Uitrol clubapp</h1></header>
+  <div id="root"><p class="laden">Laden…</p></div>
+</div>
+<script>
+(function(){
+var API="https://povgjkvmzfrhhaxfanwn.supabase.co/rest/v1/rpc/", KEY="sb_publishable_LfcbY6X1DgOBFW1rH3Umnw__RdObpur";
+async function rpc(fn,args){
+  var r=await fetch(API+fn,{method:"POST",cache:"no-store",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify(Object.assign({p_token:BTC.token},args||{}))});
+  if(!r.ok) throw new Error("de server antwoordt niet ("+r.status+")");
+  var j=await r.json();
+  if(j&&j.fout==="niet aangemeld"){ BTC.naarLogin(); throw new Error("niet aangemeld"); }
+  return j;
+}
+var ORIG=null, state=null, versie=0, mag=false, bij=null, door=null;
+var dirty=false, msg='', fout=false, editing=null, delArmed=false, formErr='', bezig=false;
+var DAY=3.4;
+var MN=['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
+var TYPES={taak:'Taak',mijlpaal:'Mijlpaal',communicatie:'Communicatie',deadline:'Deadline TV'};
+var vis={taak:true,mijlpaal:true,communicatie:true,deadline:true};
+var root=document.getElementById('root');
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function dn(s){var p=s.split('-').map(Number);return Date.UTC(p[0],p[1]-1,p[2])/864e5;}
+function add(s,d){return new Date((dn(s)+d)*864e5).toISOString().slice(0,10);}
+function fmt(s){var p=s.split('-').map(Number);return p[2]+' '+MN[p[1]-1];}
+function fmtY(s){return fmt(s)+' '+s.slice(0,4);}
+function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function gnaam(id){var g=state.groepen.find(function(x){return x.id===id;});return g?g.naam:id;}
+function isRange(i){return (i.type==='taak'||i.type==='deadline')&&i.eind&&i.eind>i.start;}
+function endOf(i){return isRange(i)?i.eind:i.start;}
+function zetMsg(t,f){ msg=t||''; fout=!!f; }
+
+// Golven: nummering volgt de volgorde (eerste blok = golf 0); titel zonder nummer in g.titel
+function norm(){ state.groepen.forEach(function(g){ if(!g.titel){ var m=/^Golf\s+\d+\s*·\s*(.*)$/.exec(g.naam||''); g.titel=m?m[1]:(g.naam||''); } }); state.groepen.forEach(function(g,i){ g.naam='Golf '+i+' · '+g.titel; }); }
+function verplaats(id,naar){
+  if(!mag) return;
+  var van=state.groepen.findIndex(function(g){return g.id===id;}); if(van<0) return;
+  naar=Math.max(0,Math.min(state.groepen.length-1,naar)); if(naar===van) return;
+  var oud={}; state.groepen.forEach(function(g,i){oud[i]=g.id;});
+  var g=state.groepen.splice(van,1)[0]; state.groepen.splice(naar,0,g);
+  var nieuw={}; state.groepen.forEach(function(x,i){nieuw[x.id]=i;});
+  var fix=function(s){ return s?s.replace(/(golf\s+)(\d+)/gi,function(m,p,n){ var gid=oud[+n]; return gid!=null?p+nieuw[gid]:m; }):s; };
+  state.items.forEach(function(it){ it.naam=fix(it.naam); if(it.noot) it.noot=fix(it.noot); });
+  norm(); dirty=true; zetMsg(g.titel+' is nu golf '+nieuw[g.id]+'. De datums schoven niet mee. Vergeet niet op te slaan.'); render();
+}
+
+function render(){
+  if(!state) return;
+  var pnl=root.querySelector('.panel'), sl=pnl?pnl.scrollLeft:null;
+  var items=state.items, t=dn(today());
+  var lo=Math.min.apply(null,items.map(function(i){return dn(i.start);}).concat([t]));
+  var hi=Math.max.apply(null,items.map(function(i){return dn(endOf(i));}).concat([t]));
+  var loD=new Date((lo-7)*864e5), y0=loD.getUTCFullYear(), m0=loD.getUTCMonth();
+  var s0=Date.UTC(y0,m0,1)/864e5;
+  var hiD=new Date((hi+12)*864e5), s1=Date.UTC(hiD.getUTCFullYear(),hiD.getUTCMonth()+1,1)/864e5;
+  var W=Math.round((s1-s0)*DAY);
+  function X(s){return (dn(s)-s0)*DAY;}
+  var months='',grid='';
+  for(var k=0;k<48;k++){var a=Date.UTC(y0,m0+k,1)/864e5;if(a>=s1)break;var b=Date.UTC(y0,m0+k+1,1)/864e5;var dt=new Date(a*864e5);var lbl=MN[dt.getUTCMonth()]+((dt.getUTCMonth()===0||k===0)?' '+dt.getUTCFullYear():'');months+='<div class="mcell" style="left:'+((a-s0)*DAY)+'px;width:'+((b-a)*DAY)+'px">'+lbl+'</div>';grid+='<div class="gl" style="left:'+((a-s0)*DAY)+'px"></div>';}
+  var tl='',tlab='';
+  if(t>=s0&&t<s1){var tx=(t-s0)*DAY+DAY/2;tl='<div class="today" style="left:'+(tx-1)+'px"></div>';tlab='<div class="todaylab" style="left:'+tx+'px">vandaag</div>';}
+  var dis=mag?'':' disabled';
+  var rows='';
+  state.groepen.forEach(function(g,gix){
+    var gi=items.filter(function(i){return i.groep===g.id&&vis[i.type];}).sort(function(a,b){return a.start.localeCompare(b.start)||a.naam.localeCompare(b.naam);});
+    var pijl=mag?'<span class="greep" data-greep="'+g.id+'" title="Sleep om de volgorde van de golven te wijzigen">⠿</span>':'';
+    var knop=mag?'<span class="gpijl"><button type="button" data-gop="'+g.id+'"'+(gix===0?' disabled':'')+' aria-label="'+esc(g.titel)+' een golf vroeger">▲</button><button type="button" data-gneer="'+g.id+'"'+(gix===state.groepen.length-1?' disabled':'')+' aria-label="'+esc(g.titel)+' een golf later">▼</button></span>':'';
+    rows+='<div class="row ghead" data-g="'+g.id+'"><div class="lab">'+pijl+'<span class="gnm">'+esc(g.naam)+'</span>'+knop+'</div><div class="done"></div><div class="track" style="width:'+W+'px"></div></div>';
+    var order=[],map={};
+    gi.forEach(function(i){var key=i.rij?'r:'+i.rij:'i:'+i.id;if(!map[key]){map[key]=[];order.push(key);}map[key].push(i);});
+    order.forEach(function(key){
+      var list=map[key],first=list[0],single=list.length===1&&!first.rij;
+      var label=first.rij||first.naam;
+      var owners=[];list.forEach(function(i){if(i.eigenaar&&owners.indexOf(i.eigenaar)<0)owners.push(i.eigenaar);});
+      var marks='';
+      list.forEach(function(i){
+        var ver=(i.verifieren?' ver':'')+(i.af?' af':'');
+        var when=isRange(i)?fmtY(i.start)+' – '+fmtY(i.eind):fmtY(i.start);
+        var tip=esc(i.naam+' · '+when+(i.verifieren?' (te verifiëren)':'')+(i.af?' (afgerond)':'')+(i.noot?' — '+i.noot:'')+(mag?' · sleep om te verschuiven':''));
+        var pre=(i.rij&&i.naam!==i.rij)?esc(i.naam)+' · ':'';
+        if(isRange(i)){var x=X(i.start),w=Math.max(8,X(i.eind)-x+DAY);marks+='<button class="bar t-'+i.type+ver+'" style="left:'+x+'px;width:'+w+'px" data-edit="'+i.id+'" title="'+tip+'" aria-label="'+tip+'"></button><span class="ml" style="left:'+(x+w+8)+'px">'+pre+fmt(i.start)+' – '+fmt(i.eind)+(i.verifieren?' ?':'')+'</span>';}
+        else{var px=X(i.start)+DAY/2;marks+='<button class="m t-'+i.type+ver+'" style="left:'+px+'px" data-edit="'+i.id+'" title="'+tip+'" aria-label="'+tip+'"></button><span class="ml'+(i.type==='communicatie'?' c':'')+'" style="left:'+(px+14)+'px">'+pre+fmt(i.start)+(i.verifieren?' ?':'')+'</span>';}
+      });
+      var alle=list.every(function(i){return i.af;});
+      rows+='<div class="row'+(alle?' af':'')+'" data-g="'+g.id+'"><div class="lab'+(first.type==='communicatie'&&single?' c':'')+'"'+(single?' data-edit="'+first.id+'" role="button" tabindex="0"':'')+'>'+esc(label)+(owners.length?'<span class="own">'+esc(owners.join(', '))+'</span>':'')+'</div>'+
+        '<div class="done"><input type="checkbox" data-af="'+list.map(function(i){return i.id;}).join(',')+'"'+(alle?' checked':'')+dis+' aria-label="Afgerond: '+esc(label)+'" title="Afgerond"></div>'+
+        '<div class="track" style="width:'+W+'px">'+marks+'</div></div>';
+    });
+  });
+  var chips=Object.keys(TYPES).map(function(k){return '<button class="chip" data-type="'+k+'" aria-pressed="'+(vis[k]?'true':'false')+'"><i class="sym t-'+k+'"></i>'+TYPES[k]+'</button>';}).join('');
+  var comm=items.filter(function(i){return i.type==='communicatie';}).sort(function(a,b){return a.start.localeCompare(b.start);});
+  var ctab=comm.map(function(i){return '<tr class="click'+(i.af?' af':'')+'" data-edit="'+i.id+'"><td class="dcel"><input type="checkbox" data-af="'+i.id+'"'+(i.af?' checked':'')+dis+' aria-label="Afgerond: '+esc(i.naam)+'"></td><td style="white-space:nowrap">'+fmtY(i.start)+(i.verifieren?'<span class="q">te verifiëren</span>':'')+'</td><td>'+esc(gnaam(i.groep))+'</td><td><strong>'+esc(i.naam)+'</strong>'+(i.noot?'<div class="nt">'+esc(i.noot)+'</div>':'')+'</td><td>'+esc(i.eigenaar||'')+'</td></tr>';}).join('');
+  var st=dirty?'<span class="status warn">Niet-opgeslagen wijzigingen</span>':'<span class="status">Laatst opgeslagen: '+(bij?esc(new Date(bij).toLocaleString('nl-BE',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})):'–')+(door?' door '+esc(door):'')+'</span>';
+  var lees=mag?'':'<span class="status">Je kan deze planning bekijken; wijzigen kan enkel voor communicatie en beheerders.</span>';
+  var uitleg=mag?'Zes golven, elk met de deadlines van Tennis en Padel Vlaanderen die erbij horen en een eigen communicatiemoment. <strong>Sleep</strong> een symbool of balk om te verschuiven; sleep aan het begin of einde van een balk om de periode te wijzigen (of selecteer en gebruik ← →, met Shift per week). Een <strong>volledige golf</strong> verplaats je met het greepje ⠿ of de pijltjes; de nummering past zich aan. Tik om te wijzigen of te verwijderen; vink <strong>Klaar</strong> aan als iets afgewerkt is.'
+                   :'Zes golven, elk met de deadlines van Tennis en Padel Vlaanderen die erbij horen en een eigen communicatiemoment. Tik op een item voor de details.';
+  root.innerHTML='<p class="sub">'+uitleg+'</p>'+
+    '<div class="toolbar">'+chips+'<span class="spacer"></span>'+(mag?'<button class="btn sec" data-act="nieuw">+ Item</button>':'')+'<button class="btn sec" data-act="kopieer">Kopieer gegevens</button>'+(dirty?'<button class="btn sec" data-act="herstel">Ongedaan maken</button>':'')+(mag?'<button class="btn prim" data-act="opslaan"'+(!dirty||bezig?' disabled':'')+'>Opslaan</button>':'')+'</div>'+
+    '<div class="statusline">'+st+lees+(msg?'<span class="status'+(fout?' fout':'')+'">'+esc(msg)+'</span>':'')+'</div>'+
+    '<div class="panel'+(mag?' mag':'')+'"><div class="g" style="width:calc(var(--labw) + 44px + '+W+'px)"><div class="gridlayer" style="width:'+W+'px">'+grid+tl+'</div>'+
+    '<div class="row mhead"><div class="lab">Lijn</div><div class="done">Klaar</div><div class="track" style="width:'+W+'px;height:40px">'+months+tlab+'</div></div>'+rows+'</div></div>'+
+    '<p class="hint">Stippelrand en vraagteken = datum te verifiëren.</p>'+
+    '<h2>Communicatiemomenten</h2><p class="sub">Elke golf start met een eigen communicatiemoment; de app stuurt zelf geen uitnodigingen.</p>'+
+    '<div class="panel"><table class="ctab"><thead><tr><th>Klaar</th><th>Datum</th><th>Golf</th><th>Moment</th><th>Eigenaar</th></tr></thead><tbody>'+ctab+'</tbody></table></div>'+
+    (editing?dialog():'');
+  var np=root.querySelector('.panel');
+  if(np){ if(sl!=null) np.scrollLeft=sl; else if(t>=s0) np.scrollLeft=Math.max(0,(t-s0)*DAY-60); }
+}
+
+function dialog(){
+  var i=editing, nieuw=!state.items.some(function(x){return x.id===i.id;});
+  var rng=i.type==='taak'||i.type==='deadline', ro=mag?'':' disabled';
+  var go=state.groepen.map(function(g){return '<option value="'+g.id+'"'+(g.id===i.groep?' selected':'')+'>'+esc(g.naam)+'</option>';}).join('');
+  var to=Object.keys(TYPES).map(function(k){return '<option value="'+k+'"'+(k===i.type?' selected':'')+'>'+TYPES[k]+'</option>';}).join('');
+  return '<div class="ov" data-act="ov"><div class="dlg" role="dialog" aria-modal="true" aria-label="Item"><h3>'+(!mag?'Details':nieuw?'Nieuw item':'Item bewerken')+'</h3><form class="f" id="ef">'+
+    '<label class="full">Naam<input name="naam" value="'+esc(i.naam)+'"'+ro+'></label>'+
+    '<label>Type<select name="type"'+ro+'>'+to+'</select></label>'+
+    '<label>Golf<select name="groep"'+ro+'>'+go+'</select></label>'+
+    '<label>'+(rng?'Start':'Datum')+'<input type="date" name="start" value="'+esc(i.start)+'"'+ro+'></label>'+
+    (rng?'<label>Einde<input type="date" name="eind" value="'+esc(i.eind||'')+'"'+ro+'></label>':'<span></span>')+
+    '<label>Eigenaar<input name="eigenaar" value="'+esc(i.eigenaar||'')+'"'+ro+'></label>'+
+    '<label>Lijn (optioneel)<input name="rij" value="'+esc(i.rij||'')+'" placeholder="zelfde naam = één lijn"'+ro+'></label>'+
+    '<label class="full">Opmerking<textarea name="noot" rows="2"'+ro+'>'+esc(i.noot||'')+'</textarea></label>'+
+    '<label class="chk full"><input type="checkbox" name="verifieren"'+(i.verifieren?' checked':'')+ro+'> Datum te verifiëren</label>'+
+    '<label class="chk full"><input type="checkbox" name="af"'+(i.af?' checked':'')+ro+'> Afgerond</label>'+
+    '</form>'+(formErr?'<div class="err">'+esc(formErr)+'</div>':'')+
+    '<div class="dact">'+(mag?'<button class="btn prim" data-act="bewaar">Toepassen</button><button class="btn sec" data-act="annuleer">Annuleer</button><span class="spacer"></span>'+(nieuw?'':'<button class="btn del'+(delArmed?' zeker':'')+'" data-act="verwijder">'+(delArmed?'Zeker verwijderen?':'Verwijder')+'</button>'):'<button class="btn sec" data-act="annuleer">Sluiten</button>')+'</div>'+
+    (mag?'<p class="hint">Wijzigingen gelden pas voor iedereen na "Opslaan".</p>':'')+'</div></div>';
+}
+function readForm(){
+  var f=document.getElementById('ef'); if(!f) return; var e=editing;
+  e.naam=f.naam.value.trim(); e.type=f.type.value; e.groep=f.groep.value; e.start=f.start.value;
+  e.eind=f.eind?f.eind.value:(e.eind||''); e.eigenaar=f.eigenaar.value.trim(); e.rij=f.rij.value.trim();
+  e.noot=f.noot.value.trim(); e.verifieren=f.verifieren.checked; e.af=f.af.checked;
+}
+function clean(e){
+  var o={id:e.id,groep:e.groep,type:e.type,naam:e.naam,start:e.start};
+  if(e.type==='taak'||e.type==='deadline'){ if(e.eind){ if(e.eind<e.start){o.eind=o.start;o.start=e.eind;} else if(e.eind>e.start) o.eind=e.eind; } }
+  if(e.rij) o.rij=e.rij; if(e.eigenaar) o.eigenaar=e.eigenaar; if(e.verifieren) o.verifieren=true; if(e.noot) o.noot=e.noot; if(e.af) o.af=true;
+  return o;
+}
+function open(id){ var it=state.items.find(function(x){return x.id===id;}); if(!it) return; editing=JSON.parse(JSON.stringify(it)); delArmed=false; formErr=''; render(); var n=document.querySelector('#ef input[name=naam]'); if(n&&mag) n.focus(); }
+function close(){ editing=null; delArmed=false; formErr=''; render(); }
+
+async function laad(){
+  try{
+    var r=await rpc('club_uitrol');
+    if(r.fout){ root.innerHTML='<p class="laden">'+(r.fout==='geen toegang'?'Deze planning is enkel voor de commissie, communicatie en beheerders.':'Laden mislukt: '+esc(r.fout))+'</p>'; return false; }
+    ORIG=JSON.stringify(r.data); state=JSON.parse(ORIG); norm(); versie=r.versie; mag=!!r.mag_wijzigen; bij=r.bijgewerkt; door=r.door;
+    dirty=false; render(); return true;
+  }catch(e){ if(e.message!=='niet aangemeld') root.innerHTML='<p class="laden">Laden mislukt: '+esc(e.message)+'</p>'; return false; }
+}
+async function save(){
+  if(!mag||!dirty||bezig) return;
+  bezig=true; state.bijgewerkt=today(); zetMsg('Bezig met opslaan…'); render();
+  try{
+    var r=await rpc('club_uitrol_zet',{p_data:state,p_versie:versie});
+    if(r.fout==='conflict'){ zetMsg('Iemand anders sloeg intussen op. Klik "Ongedaan maken" om de nieuwste versie te laden en voer je wijziging opnieuw in.',true); }
+    else if(r.fout){ zetMsg('Opslaan mislukt: '+r.fout,true); }
+    else { versie=r.versie; ORIG=JSON.stringify(state); dirty=false; bij=new Date().toISOString(); door=null; zetMsg('Opgeslagen.'); }
+  }catch(e){ zetMsg('Opslaan mislukt: '+e.message,true); }
+  bezig=false; render();
+}
+addEventListener('beforeunload',function(e){ if(dirty){ e.preventDefault(); e.returnValue=''; } });
+
+// Verslepen: symbool of balk verschuiven, rand van een balk = begin of einde aanpassen (per dag)
+var drag=null, tip=null, justDragged=false;
+root.addEventListener('pointerdown',function(ev){
+  if(!mag||editing||ev.button>0) return;
+  var el=ev.target.closest('.m[data-edit],.bar[data-edit]'); if(!el) return;
+  var it=state.items.find(function(x){return x.id===el.getAttribute('data-edit');}); if(!it) return;
+  var r=el.getBoundingClientRect(), mode='move';
+  if(el.classList.contains('bar')&&r.width>=26){ if(ev.clientX-r.left<9) mode='l'; else if(r.right-ev.clientX<9) mode='r'; }
+  drag={el:el,it:it,mode:mode,x0:ev.clientX,on:false,left:parseFloat(el.style.left),lab:el.nextElementSibling,ns:it.start,ne:endOf(it)};
+  try{el.setPointerCapture(ev.pointerId);}catch(e){}
+});
+root.addEventListener('pointermove',function(ev){
+  if(!drag) return; var dx=ev.clientX-drag.x0;
+  if(!drag.on&&Math.abs(dx)<4) return;
+  if(!drag.on){ drag.on=true; drag.el.classList.add('sleep'); tip=document.createElement('div'); tip.className='dragtip'; document.body.appendChild(tip); }
+  var d=Math.round(dx/DAY), it=drag.it, s=it.start, e=endOf(it), ns=s, ne=e;
+  if(drag.mode==='move'){ ns=add(s,d); ne=add(e,d); } else if(drag.mode==='l'){ ns=add(s,d); if(ns>e) ns=e; } else { ne=add(e,d); if(ne<s) ne=s; }
+  if(drag.el.classList.contains('bar')){ var L=drag.left+(dn(ns)-dn(s))*DAY, Wd=Math.max(8,(dn(ne)-dn(ns)+1)*DAY); drag.el.style.left=L+'px'; drag.el.style.width=Wd+'px'; if(drag.lab) drag.lab.style.left=(L+Wd+8)+'px'; }
+  else { drag.el.style.left=(drag.left+d*DAY)+'px'; if(drag.lab) drag.lab.style.left=(drag.left+d*DAY+14)+'px'; }
+  drag.ns=ns; drag.ne=ne;
+  tip.textContent=ne>ns?fmt(ns)+' – '+fmtY(ne):fmtY(ns); tip.style.left=ev.clientX+'px'; tip.style.top=ev.clientY+'px';
+});
+function endDrag(){
+  if(!drag) return; var dd=drag; drag=null; if(tip){ tip.remove(); tip=null; }
+  if(!dd.on) return; justDragged=true; setTimeout(function(){justDragged=false;},50);
+  if(dd.ns!==dd.it.start||dd.ne!==endOf(dd.it)){ dd.it.start=dd.ns; if(dd.it.type==='taak'||dd.it.type==='deadline'){ if(dd.ne>dd.ns) dd.it.eind=dd.ne; else delete dd.it.eind; } dirty=true; zetMsg('Verschoven: '+dd.it.naam+' → '+fmtY(dd.ns)+'. Vergeet niet op te slaan.'); }
+  render();
+}
+root.addEventListener('pointerup',endDrag); root.addEventListener('pointercancel',endDrag);
+function schuif(id,d){ var it=state.items.find(function(x){return x.id===id;}); if(!it) return; it.start=add(it.start,d); if(isRange(it)) it.eind=add(it.eind,d); dirty=true; zetMsg('Verschoven: '+it.naam+' → '+fmtY(it.start)+'. Vergeet niet op te slaan.'); render(); var n=root.querySelector('.track [data-edit="'+id+'"]'); if(n) n.focus(); }
+
+// Golf (volledig blok) verslepen via het greepje in de kop
+var gdrag=null;
+function gRijen(id){ return root.querySelectorAll('.row[data-g="'+id+'"]'); }
+function gWis(){ root.querySelectorAll('.drop-voor,.drop-na,.gsleep').forEach(function(r){r.classList.remove('drop-voor','drop-na','gsleep');}); }
+root.addEventListener('pointerdown',function(ev){
+  var h=ev.target.closest('[data-greep]'); if(!h||editing||!mag) return;
+  ev.preventDefault(); gdrag={id:h.getAttribute('data-greep'),doel:null};
+  try{h.setPointerCapture(ev.pointerId);}catch(e){}
+  gRijen(gdrag.id).forEach(function(r){r.classList.add('gsleep');});
+});
+root.addEventListener('pointermove',function(ev){
+  if(!gdrag) return; gWis(); gRijen(gdrag.id).forEach(function(r){r.classList.add('gsleep');});
+  if(ev.clientY>innerHeight-50) scrollBy(0,24); else if(ev.clientY<50) scrollBy(0,-24);   // automatisch scrollen tijdens het slepen
+  var el=document.elementFromPoint(ev.clientX,ev.clientY), row=el&&el.closest&&el.closest('.row[data-g]'); gdrag.doel=null;
+  if(!row) return; var t=row.getAttribute('data-g'); if(t===gdrag.id) return;
+  var ti=state.groepen.findIndex(function(g){return g.id===t;}), vi=state.groepen.findIndex(function(g){return g.id===gdrag.id;});
+  gdrag.doel=ti; var rs=gRijen(t);
+  if(ti<vi) rs[0].classList.add('drop-voor'); else rs[rs.length-1].classList.add('drop-na');
+});
+function gEinde(){ if(!gdrag) return; var d=gdrag; gdrag=null; gWis(); if(d.doel!=null) verplaats(d.id,d.doel); }
+root.addEventListener('pointerup',gEinde); root.addEventListener('pointercancel',gEinde);
+
+root.addEventListener('click',function(ev){
+  var tgt=ev.target;
+  if(justDragged){ ev.preventDefault(); return; }
+  if(tgt.closest('[data-af]')) return;
+  var gb=tgt.closest('[data-gop],[data-gneer]');
+  if(gb){ var gid=gb.getAttribute('data-gop')||gb.getAttribute('data-gneer'); var gi=state.groepen.findIndex(function(g){return g.id===gid;}); verplaats(gid,gi+(gb.hasAttribute('data-gop')?-1:1)); return; }
+  var chip=tgt.closest('[data-type]'); if(chip){ var k=chip.getAttribute('data-type'); vis[k]=!vis[k]; render(); return; }
+  var act=tgt.closest('[data-act]');
+  if(act){
+    var a=act.getAttribute('data-act');
+    if(a==='ov'){ if(tgt===act) close(); return; }
+    if(a==='annuleer'){ close(); return; }
+    if(a==='bewaar'){ readForm(); if(!editing.naam){formErr='Geef een naam op.';render();return;} if(!editing.start){formErr='Kies een datum.';render();return;}
+      var o=clean(editing), ix=state.items.findIndex(function(x){return x.id===o.id;}); if(ix>=0) state.items[ix]=o; else state.items.push(o);
+      dirty=true; zetMsg(''); close(); return; }
+    if(a==='verwijder'){ if(!delArmed){ readForm(); delArmed=true; render(); return; }
+      state.items=state.items.filter(function(x){return x.id!==editing.id;}); dirty=true; zetMsg('Item verwijderd. Vergeet niet op te slaan.'); close(); return; }
+    if(a==='nieuw'){ editing={id:'i'+Date.now().toString(36),groep:state.groepen[0].id,type:'communicatie',naam:'',start:today()}; delArmed=false; formErr=''; render(); var n=document.querySelector('#ef input[name=naam]'); if(n) n.focus(); return; }
+    if(a==='herstel'){ zetMsg('Nieuwste versie geladen; je wijzigingen zijn ongedaan gemaakt.'); dirty=false; laad(); return; }
+    if(a==='opslaan'){ save(); return; }
+    if(a==='kopieer'){ var txt=JSON.stringify(state,null,2); try{ navigator.clipboard.writeText(txt).then(function(){zetMsg('Gegevens gekopieerd.');render();},function(){zetMsg('Kopiëren lukte niet.',true);render();}); }catch(e){ zetMsg('Kopiëren lukte niet.',true); render(); } return; }
+    return;
+  }
+  var ed=tgt.closest('[data-edit]'); if(ed&&!editing){ open(ed.getAttribute('data-edit')); }
+});
+root.addEventListener('change',function(ev){
+  var af=ev.target&&ev.target.getAttribute&&ev.target.getAttribute('data-af');
+  if(af){ if(!mag) return; var aan=ev.target.checked; af.split(',').forEach(function(id){ var it=state.items.find(function(x){return x.id===id;}); if(it){ if(aan) it.af=true; else delete it.af; } }); dirty=true; zetMsg(aan?'Afgerond aangevinkt. Vergeet niet op te slaan.':'Afgerond uitgevinkt. Vergeet niet op te slaan.'); render(); return; }
+  if(ev.target&&ev.target.name==='type'&&editing&&mag){ readForm(); render(); }
+});
+document.addEventListener('keydown',function(ev){
+  if(!state) return;
+  if(ev.key==='Escape'&&editing){ close(); return; }
+  if(mag&&(ev.key==='ArrowLeft'||ev.key==='ArrowRight')&&!editing){ var fe=document.activeElement; if(fe&&fe.matches&&fe.matches('.m[data-edit],.bar[data-edit]')){ ev.preventDefault(); schuif(fe.getAttribute('data-edit'),(ev.key==='ArrowLeft'?-1:1)*(ev.shiftKey?7:1)); return; } }
+  if(ev.key==='Enter'&&!editing){ var el=document.activeElement; if(el&&el.getAttribute&&el.getAttribute('data-edit')){ ev.preventDefault(); open(el.getAttribute('data-edit')); } }
+});
+
+if(!BTC.token){ BTC.naarLogin(); } else { laad(); }
+})();
+</script>
+</body>
+</html>

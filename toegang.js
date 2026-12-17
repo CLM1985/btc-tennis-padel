@@ -154,8 +154,60 @@
   function menuVernieuw() { try { sessionStorage.removeItem(MENU); } catch (e) {} menuLaden(); }
   menuLaden();
 
+  /* Profielfoto (beslissingen CLM 17/12/2026): vrijwillig, enkel zichtbaar voor aangemelde leden; zonder foto: initialen.
+     Foto's worden per sessie bewaard (sessionStorage) en enkel opgevraagd voor de leden die op de pagina staan.
+     Alles hier faalt stil: lukt er iets niet, dan verschijnen initialen en werkt de pagina gewoon verder. */
+  var FOTOS = "btc-fotos", MIJN = "btc-foto-mijn";
+  function sesLees(k) { try { return JSON.parse(sessionStorage.getItem(k) || "null"); } catch (e) { return null; } }
+  function sesZet(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function initialen(naam) {
+    var w = String(naam || "").trim().split(/\s+/).filter(Boolean);           // namen staan als "Achternaam Voornaam"
+    if (!w.length) return "?";
+    var v = w[w.length - 1], a = w.length > 1 ? w[0] : "";
+    return ((v[0] || "") + (a[0] || "")).toUpperCase();
+  }
+  function fotoStijl() {
+    if (document.getElementById("btcFotoStijl")) return;
+    var st = document.createElement("style"); st.id = "btcFotoStijl";
+    st.textContent = ".btc-av{display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:50%;overflow:hidden;vertical-align:middle;" +
+      "background:#435B28;color:#F3F1E9;font:700 13px Montserrat,system-ui,sans-serif;letter-spacing:.02em;object-fit:cover}" +
+      "img.btc-av{background:#DCE4D2}" +
+      ".btc-duo{display:inline-flex;align-items:center;vertical-align:middle;margin-right:8px}.btc-duo .btc-av+.btc-av{margin-left:-9px;box-shadow:0 0 0 2px var(--surface,#FAF9F4)}" +
+      ".btc-av-ring{box-shadow:0 0 0 2px var(--btc-band,#DFE7EE),0 0 0 4px #C5E75A}";
+    document.head.appendChild(st);
+  }
+  function avatar(id, naam, maat, data) {
+    fotoStijl(); maat = maat || 32;
+    var stijl = 'width:' + maat + 'px;height:' + maat + 'px;font-size:' + Math.round(maat * 0.38) + 'px';
+    if (data) return '<img class="btc-av" src="' + data + '" alt="" style="' + stijl + '" data-av="' + (id || "") + '">';
+    return '<span class="btc-av" aria-hidden="true" style="' + stijl + '" data-av="' + (id || "") + '">' + esc(initialen(naam)) + '</span>';
+  }
+  function fotos(ids) {
+    var tok = lees(SLEUTEL); ids = (ids || []).filter(function (x) { return x != null; }).map(Number);
+    var c = sesLees(FOTOS) || {}, nodig = ids.filter(function (i) { return !(i in c); });
+    if (!tok || !nodig.length) return Promise.resolve(c);
+    return fetch(API + "club_fotos", { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" },
+        body: JSON.stringify({ p_token: tok, p_ids: nodig.slice(0, 200) }) })
+      .then(function (r) { return r.json(); })
+      .then(function (m) { if (m && !m.fout) { nodig.forEach(function (i) { c[i] = m[i] || ""; }); sesZet(FOTOS, c); } return c; })
+      .catch(function () { return c; });
+  }
+  function fotoMijn(vers) {
+    var tok = lees(SLEUTEL), c = sesLees(MIJN);
+    if (!tok) return Promise.resolve(null);
+    if (c && !vers) return Promise.resolve(c);
+    return fetch(API + "club_foto_mijn", { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" },
+        body: JSON.stringify({ p_token: tok }) })
+      .then(function (r) { return r.json(); })
+      .then(function (m) { if (!m || m.fout) return c; var x = { id: m.id, naam: m.naam, klein: m.klein || "", groot: m.groot || "" }; sesZet(MIJN, x);
+        var f = sesLees(FOTOS) || {}; f[m.id] = x.klein; sesZet(FOTOS, f); return x; })
+      .catch(function () { return c; });
+  }
+  function fotoReset() { try { sessionStorage.removeItem(FOTOS); sessionStorage.removeItem(MIJN); } catch (e) {} }
+
   window.BTC = { token: lees(SLEUTEL), naarLogin: naarLogin, afmelden: afmelden, voorbeeldBalk: voorbeeldBalk, voorbeeldStop: voorbeeldStop, bezoek: bezoek,
-    menuVernieuw: menuVernieuw, ziet: ziet, menu: function () { return menuData; }, plaats: plaats };
+    menuVernieuw: menuVernieuw, ziet: ziet, menu: function () { return menuData; }, plaats: plaats,
+    avatar: avatar, fotos: fotos, fotoMijn: fotoMijn, fotoReset: fotoReset, initialen: initialen };
   if (window.BTC_START) return;            // startpagina: zelf aanmelden, balk via club_mij
   /* window.BTC_GEEN_ZIJBALK = 1 vóór dit script: pagina over de volle breedte, zonder MyBTC en Clubkalender. */
   var metZijbalk = !window.BTC_GEEN_ZIJBALK;
@@ -174,6 +226,7 @@
       var band = document.createElement("header"); band.className = "btc-band";
       band.innerHTML = '<div class="btc-band-wrap"><a class="btc-band-logo" href="../" aria-label="Naar MyBTC"><img class="logo-licht" src="../app/logo-btc.png" alt=""><img class="logo-donker" src="../app/logo-btc-donker.png" alt=""></a>' +
         '<div class="btc-band-tekst"><p class="btc-band-terug"><a href="../">← MyBTC</a></p><h1 class="btc-band-titel"></h1><div class="btc-band-meta"></div></div>' +
+        '<a class="btc-band-foto" href="../#profiel" aria-label="Profiel en profielfoto" hidden></a>' +
         '<div class="btc-band-wie" hidden><span class="btc-band-naam"></span><button type="button" class="btc-band-af">Afmelden</button></div></div>';
       var titel = band.querySelector(".btc-band-titel");
       var zetTitel = function () { titel.textContent = h1 ? h1.textContent.trim() : document.title; };
@@ -196,7 +249,9 @@
       if (lees(SLEUTEL)) {
         fetch(API + "club_mij", { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_token: lees(SLEUTEL) }) })
           .then(function (r) { return r.json(); })
-          .then(function (m) { if (m && m.naam) { band.querySelector(".btc-band-naam").textContent = m.naam; band.querySelector(".btc-band-wie").hidden = false; }
+          .then(function (m) { if (m && m.naam) { band.querySelector(".btc-band-naam").textContent = m.naam; band.querySelector(".btc-band-wie").hidden = false;
+                                 try { var fa = band.querySelector(".btc-band-foto"); var zet = function (x) { fa.innerHTML = avatar(x && x.id, (x && x.naam) || m.naam, 42, x && x.klein); fa.firstChild.classList.add("btc-av-ring"); fa.hidden = false; };
+                                       zet(sesLees(MIJN)); fotoMijn(true).then(function (x) { if (x) zet(x); }); } catch (e) {} }
                                if (m && m.onderdelen) knoppen(band, m.onderdelen); })
           .catch(function () {});
       }
@@ -220,7 +275,10 @@
         ".btc-band-meta a{color:var(--btc-band-groen);font-weight:600}" +
         ".btc-band-wie{font-size:14px;text-align:right;display:grid;gap:4px;justify-items:end}" +
         ".btc-band-af{background:none;border:0;padding:0;font:600 14px Montserrat,system-ui,sans-serif;color:var(--btc-band-groen);text-decoration:underline;cursor:pointer}" +
-        "@media (max-width:560px){.btc-band-wrap{flex-wrap:wrap}.btc-band-wie{text-align:left;justify-items:start;width:100%}}";
+        "@media (max-width:560px){.btc-band-wrap{flex-wrap:wrap}.btc-band-wie{text-align:left;justify-items:start;width:100%}}" +
+        ".btc-band-foto{display:flex;flex:none;border-radius:50%;text-decoration:none}.btc-band-foto:focus-visible{outline:3px solid var(--btc-band-groen);outline-offset:3px}" +
+        "@media (min-width:1024px){.btc-band-foto{margin-left:14px;padding-left:18px;border-left:1px solid rgba(21,43,70,.15);border-radius:0}.btc-band-foto .btc-av{border-radius:50%}.btc-band-wie{margin-left:12px!important}}" +
+        "@media (max-width:1023px){.btc-band{position:relative}.btc-band-wie{display:none!important}.btc-band-foto{position:absolute;top:16px;right:max(16px,env(safe-area-inset-right,0px))}.btc-band-tekst{padding-right:56px}}";
       document.head.appendChild(st);
     };
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", klaar); else setTimeout(klaar, 0);
@@ -327,7 +385,7 @@
     var nav = band.querySelector(".btc-tabs");
     if (!nav) {
       nav = document.createElement("nav"); nav.className = "btc-tabs"; nav.setAttribute("aria-label", "Hoofdmenu");
-      band.querySelector(".btc-band-wrap").insertBefore(nav, band.querySelector(".btc-band-wie"));
+      band.querySelector(".btc-band-wrap").insertBefore(nav, band.querySelector(".btc-band-foto") || band.querySelector(".btc-band-wie"));
       var pn = document.createElement("div"); pn.className = "btc-paneel"; pn.id = "btcPaneel"; pn.hidden = true; document.body.appendChild(pn);
       // Een link naar een andere weergave van dezelfde pagina (bv. lessen/#lesgeven) herlaadt niet: paneel zelf sluiten.
       pn.addEventListener("click", function (e) { if (e.target.closest("a")) setTimeout(paneelSluit, 0); });

@@ -335,6 +335,20 @@ function teken() {
   if (TAB === "wedstrijden") wedstrijdenKaart();
 }
 
+/* Profielfoto's (beslissingen CLM 17/12/2026): eerst initialen, daarna de foto's van wie er een heeft.
+   Enkel met een clubaanmelding (BTC.token); anders blijven het initialen. Faalt stil. */
+function duo(ids, namen) {
+  if (!window.BTC || !BTC.avatar || !ids || !ids.length) return "";
+  return `<span class="btc-duo" data-duo="${ids.join(",")}">${ids.map((id, i) => BTC.avatar(id, (namen || [])[i], 28)).join("")}</span>`;
+}
+function fotosVullen() {
+  if (!window.BTC || !BTC.fotos || !BTC.token) return;
+  const els = [...document.querySelectorAll("[data-av]")], ids = [...new Set(els.map(e => +e.dataset.av).filter(Boolean))];
+  if (!ids.length) return;
+  BTC.fotos(ids).then(m => els.forEach(e => { const d = m[e.dataset.av]; if (d && e.tagName !== "IMG") e.outerHTML = BTC.avatar(+e.dataset.av, "", 28, d); })).catch(() => {});
+}
+new MutationObserver(() => { clearTimeout(fotosVullen.t); fotosVullen.t = setTimeout(fotosVullen, 120); }).observe(document.getElementById("main") || document.body, { childList: true, subtree: true });
+
 function el(html) { const d = document.createElement("div"); d.innerHTML = html.trim(); return d.firstElementChild; }
 async function actie(knop, fn, melding) {
   knop.disabled = true;
@@ -388,7 +402,7 @@ function contactHTML(p, w, ronde) {
 function ploegKaart(p) {
   const statusTekst = {aangemeld: "Aangemeld – plaats in de stand bij de volgende verwerking", inactief: "Inactief (2 forfaits) – meld je opnieuw beschikbaar in de agenda"}[p.status] || "";
   const kaart = el(`<section class="card">
-    <div class="ploeg-kop"><div><h2>${esc(p.ladder)}</h2><div>met <strong>${esc(p.partner)}</strong></div></div>
+    <div class="ploeg-kop"><div><h2>${esc(p.ladder)}</h2><div>${duo([p.ik_id, p.partner_id], [DATA.speler && DATA.speler.naam, p.partner])}met <strong>${esc(p.partner)}</strong></div></div>
       <span class="hint">${esc(p.referentie || "")}</span></div>
     ${statusTekst ? `<div class="hint">${esc(statusTekst)}</div>` : ""}
     <div class="kpis">
@@ -409,7 +423,7 @@ function ploegKaart(p) {
 
 function wedstrijdKaart(p, w) {
   const ronde = (DATA.rondes || []).find(r => r.id === w.ronde_id);
-  const kop = `<div class="ploeg-kop"><strong>Ronde ${ronde ? ronde.nr : ""}: tegen ${esc(w.tegenstander)}</strong>
+  const kop = `<div class="ploeg-kop"><strong>${duo(w.tegen_ids, String(w.tegenstander || "").split(" / "))}Ronde ${ronde ? ronde.nr : ""}: tegen ${esc(w.tegenstander)}</strong>
      <span class="hint">${ronde ? `${dKort(ronde.van)} – ${dKort(ronde.tot)}` : ""}</span></div>`;
   let status = "", inhoud = "";
   const kan = ["gekoppeld","voorgesteld","gepland","uitgesteld_weer"].includes(w.status);
@@ -513,7 +527,7 @@ async function standKaart(ploegen) {
     const rijen = await metToken("ladder_stand", {p_ladder: STAND_LADDER}) || [];
     kaart.querySelector(".tabel").innerHTML = rijen.length ? `<table class="stand"><thead><tr><th>#</th><th>Ploeg</th><th title="Gespeelde wedstrijden">G</th><th title="Gewonnen wedstrijden">W</th><th>Rating</th></tr></thead><tbody>
       ${rijen.map(r => `<tr class="${r.mijn ? "mijn" : ""}"><td class="pos">${r.positie}${beweging(r.beweging)}</td>
-        <td>${esc(r.ploeg)}${r.winstreeks >= 3 ? ` <span class="icoon" title="${r.winstreeks} overwinningen op rij" aria-label="${r.winstreeks} overwinningen op rij">🔥${r.winstreeks > 3 ? `<small>${r.winstreeks}</small>` : ""}</span>` : ""}${r.meest_actief ? ' <span class="icoon" title="Meeste wedstrijden in deze ladder (bij gelijkstand: meeste overwinningen)" aria-label="Meeste wedstrijden">💪</span>' : ""}${r.status === "inactief" ? ' <span class="hint">(inactief)</span>' : ""}</td>
+        <td>${duo(r.spelers, String(r.ploeg || "").split(" / "))}${esc(r.ploeg)}${r.winstreeks >= 3 ? ` <span class="icoon" title="${r.winstreeks} overwinningen op rij" aria-label="${r.winstreeks} overwinningen op rij">🔥${r.winstreeks > 3 ? `<small>${r.winstreeks}</small>` : ""}</span>` : ""}${r.meest_actief ? ' <span class="icoon" title="Meeste wedstrijden in deze ladder (bij gelijkstand: meeste overwinningen)" aria-label="Meeste wedstrijden">💪</span>' : ""}${r.status === "inactief" ? ' <span class="hint">(inactief)</span>' : ""}</td>
         <td>${r.matchen}</td><td>${r.gewonnen ?? 0}</td><td>${Number(r.rating).toFixed(1)}</td></tr>`).join("")}
       </tbody></table>
       <div class="legenda stand-leg"><span><b class="bew op">▲</b>/<b class="bew neer">▼</b> plaatsen gestegen/gedaald sinds de vorige ronde</span><span>🔥 3 of meer overwinningen op rij</span><span>💪 meeste wedstrijden (bij gelijkstand: meeste overwinningen)</span><span>G gespeeld · W gewonnen</span></div>

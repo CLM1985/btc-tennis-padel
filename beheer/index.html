@@ -415,7 +415,7 @@ async function start() {
 }
 // Rechtstreekse links vanuit Clubwerking: beheer/#zichtbaarheid, beheer/#gebruik (ook #leden, #kapiteins, #logboek, #whatsapp)
 function tabUitHash() {
-  const k = { "#leden": "leden", "#kapiteins": "kapiteins", "#logboek": "logboek", "#gebruik": "gebruik", "#whatsapp": "whatsapp", "#zichtbaarheid": "zicht" }[location.hash];
+  const k = { "#leden": "leden", "#kapiteins": "kapiteins", "#logboek": "logboek", "#gebruik": "gebruik", "#whatsapp": "whatsapp", "#zichtbaarheid": "zicht", "#registraties": "registraties" }[location.hash];
   const b = k && document.querySelector(`.tab[data-k="${k}"]`);
   if (b && !b.hidden && b.getAttribute("aria-selected") !== "true") b.click();
 }

@@ -173,6 +173,19 @@ a.wk.thuis{background:#DCE4D2;border-color:var(--accent)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .err{color:#E58B6C}}
 :root[data-theme="dark"] .err{color:#E58B6C}
 @media (max-width:560px){header .wrap{flex-wrap:wrap}.wie{text-align:left;justify-items:start;width:100%}}
+/* Profielfoto in de kop: pc tussen de knoppen en je naam; gsm rechtsboven (naam en Afmelden staan dan bij Profiel) */
+.kop-foto{display:flex;flex:none;border-radius:50%;text-decoration:none}
+.kop-foto:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media (min-width:1024px){body.aangemeld .kop-foto{margin-left:14px;padding-left:18px;border-left:1px solid rgba(21,43,70,.15);border-radius:0}body.aangemeld .kop-foto .btc-av{border-radius:50%}body.aangemeld.met-tabs header .wie{margin-left:12px!important}}
+@media (max-width:1023px){body.aangemeld header{position:relative}body.aangemeld header .wie{display:none!important}
+  body.aangemeld .kop-foto{position:absolute;top:16px;right:max(16px,env(safe-area-inset-right,0px))}}
+.foto-kaart{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.foto-kaart .foto-groot{position:relative;flex:none}
+.foto-kaart .foto-groot .btc-av{width:96px!important;height:96px!important;font-size:34px!important}
+.foto-kaart .foto-tekst{display:grid;gap:8px;flex:1;min-width:220px}
+.foto-kaart input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+#instAf{display:none}
+@media (max-width:1023px){body.aangemeld #instAf{display:grid}}
 /* Uitgelicht: banner bij een open inschrijving (komt uit de database, verdwijnt na de deadline) */
 .uitgelicht{background:#435B28;color:#F3F1E9;border-radius:14px;padding:18px 20px;display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;margin-bottom:6px}
 .uitgelicht .uit-tekst{flex:1 1 320px;min-width:0}
@@ -245,6 +258,7 @@ a.lk b{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
   body.aangemeld.met-tabs #instellingen>.inst-deel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 20px;align-content:start;gap:10px;margin:0}
   body.aangemeld.met-tabs #instellingen .inst-titel,body.aangemeld.met-tabs #instellingen #appTitel{font-size:16px;font-weight:700;color:var(--fg)}
   body.aangemeld.met-tabs #instDagen{order:1}
+  body.aangemeld.met-tabs #instFoto{order:0;grid-column:1/-1}
   body.aangemeld.met-tabs #instThema{order:2}
   body.aangemeld.met-tabs #instRondleiding{order:7}
   body.aangemeld.met-tabs #agenda{order:3}
@@ -294,7 +308,7 @@ dialog.rl::backdrop{background:rgba(21,43,70,.45)}
 </style>
 </head>
 <body>
-<header><div class="wrap"><img class="logo-licht" src="app/logo-btc.png" alt="BTC Wemmel"><img class="logo-donker" src="app/logo-btc-donker.png" alt=""><div><p class="eyebrow">BTC Wemmel</p><h1>My<span>BTC</span></h1></div><nav class="tabbalk" id="tabbalk" aria-label="Hoofdmenu"><button type="button" data-naar="start" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Start</button><button type="button" data-naar="competitie" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M12 13v4M8 21h8M16 6h3a2 2 0 0 1-2 4M8 6H5a2 2 0 0 0 2 4"/></svg>Competitie</button><button type="button" data-naar="spelen" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 2 6 5.5"/></svg>Spelen</button><button type="button" data-naar="lessen" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg>Lessen</button><button type="button" data-naar="clubwerking" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18"/></svg>Clubwerking</button><button type="button" data-naar="profiel" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>Profiel</button></nav><div class="wie" id="wie" hidden><span id="wieNaam"></span><button type="button" id="afmelden">Afmelden</button></div></div></header>
+<header><div class="wrap"><img class="logo-licht" src="app/logo-btc.png" alt="BTC Wemmel"><img class="logo-donker" src="app/logo-btc-donker.png" alt=""><div><p class="eyebrow">BTC Wemmel</p><h1>My<span>BTC</span></h1></div><nav class="tabbalk" id="tabbalk" aria-label="Hoofdmenu"><button type="button" data-naar="start" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Start</button><button type="button" data-naar="competitie" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M12 13v4M8 21h8M16 6h3a2 2 0 0 1-2 4M8 6H5a2 2 0 0 0 2 4"/></svg>Competitie</button><button type="button" data-naar="spelen" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 2 6 5.5"/></svg>Spelen</button><button type="button" data-naar="lessen" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg>Lessen</button><button type="button" data-naar="clubwerking" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18"/></svg>Clubwerking</button><button type="button" data-naar="profiel" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>Profiel</button></nav><a class="kop-foto" id="kopFoto" href="#profiel" aria-label="Profiel en profielfoto" hidden></a><div class="wie" id="wie" hidden><span id="wieNaam"></span><button type="button" id="afmelden">Afmelden</button></div></div></header>
 <main><div class="wrap">
   <section class="login" id="login" hidden aria-labelledby="loginTitel">
     <h2 id="loginTitel">Aanmelden</h2>
@@ -451,6 +465,17 @@ dialog.rl::backdrop{background:rgba(21,43,70,.45)}
   </section>
   <section class="weergave" id="instellingen" aria-labelledby="instTitel" data-kl="instellingen" data-tab="profiel">
     <h2 id="instTitel" class="wg-kop kl-kop"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="6.2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Instellingen</h2>
+    <div class="inst-deel" id="instFoto" hidden>
+      <div class="foto-kaart">
+        <div class="foto-groot" id="fotoGroot"></div>
+        <div class="foto-tekst">
+          <p class="inst-titel" style="margin:0">Profielfoto</p>
+          <p class="inst-uitleg" style="margin:0">Vrijwillig. Enkel zichtbaar voor aangemelde leden, nooit op publieke pagina's. Je kan je foto altijd verwijderen.</p>
+          <div class="knoppen"><label class="doe" for="fotoKies" role="button" tabindex="0" id="fotoKiesL">Foto kiezen</label><input type="file" id="fotoKies" accept="image/*"><button class="later" type="button" id="fotoWis" hidden>Verwijderen</button></div>
+          <p class="err" id="fotoFout" role="alert"></p>
+        </div>
+      </div>
+    </div>
     <div class="inst-deel" id="instDagen" hidden data-kl="inst-dagen" data-menu="instellingen.mybtc">
       <p class="inst-titel kl-kop" id="dagenTitel">Overzicht MyBTC</p>
       <p class="inst-uitleg">Hoeveel dagen vooruit wil je zien?</p>
@@ -521,6 +546,11 @@ dialog.rl::backdrop{background:rgba(21,43,70,.45)}
       <p class="inst-uitleg">Overloop opnieuw de korte stappen van bij je eerste aanmelding om de app klaar te zetten.</p>
       <div class="knoppen"><button class="later" type="button" id="rlOpnieuw">Rondleiding opnieuw doorlopen</button></div>
     </div>
+    <div class="inst-deel" id="instAf">
+      <p class="inst-titel">Afmelden</p>
+      <p class="inst-uitleg" id="afNaam"></p>
+      <div class="knoppen"><button class="later" type="button" id="afmelden2">Afmelden</button></div>
+    </div>
     <div class="inst-deel" id="instThema">
       <p class="inst-titel" id="themaTitel">Kleurmodus</p>
       <div class="tegels" role="radiogroup" aria-labelledby="themaTitel" id="thema">
@@ -578,6 +608,8 @@ async function toonMenu(){
   const t=terug(); if(t){ location.replace(t); return; }
   $("wieNaam").textContent=m.naam;   // club_mij geeft al "Voornaam Achternaam"
   $("wie").hidden=false; document.body.classList.add("aangemeld");
+  $("afNaam").textContent="Aangemeld als "+m.naam+".";
+  fotoToon(true);
   toonVoorbeeld(m);
   const o=m.onderdelen||{};
   $("lkPlanner").hidden=!o.ploegen;
@@ -950,7 +982,47 @@ $("rlOpnieuw").addEventListener("click",()=>{ const st=rlBeschikbaar(); if(st.le
   $("appLater").addEventListener("click",()=>{ try{localStorage.setItem("btc-app-later",String(Date.now()));}catch(e){} $("app").hidden=true; });
   addEventListener("appinstalled",()=>{ $("app").hidden=true; });
 })();
+// ---- Profielfoto (beslissingen CLM 17/12/2026): vrijwillig, enkel voor aangemelde leden, zonder leeftijdsgrens ----
+async function fotoToon(vers){
+  if(!(window.BTC&&BTC.fotoMijn)) return;
+  try{
+    const x=await BTC.fotoMijn(vers); if(!x) return;
+    $("kopFoto").innerHTML=BTC.avatar(x.id,x.naam,42,x.klein); $("kopFoto").firstChild.classList.add("btc-av-ring"); $("kopFoto").hidden=false;
+    $("fotoGroot").innerHTML=BTC.avatar(x.id,x.naam,96,x.groot||x.klein); $("instFoto").hidden=false;
+    $("fotoWis").hidden=!x.klein; $("fotoKiesL").textContent=x.klein?"Foto wijzigen":"Foto kiezen";
+  }catch(e){}
+}
+function fotoSchaal(img,maat){
+  const z=Math.min(img.naturalWidth||img.width,img.naturalHeight||img.height), sx=((img.naturalWidth||img.width)-z)/2, sy=((img.naturalHeight||img.height)-z)/2;
+  const c=document.createElement("canvas"); c.width=c.height=maat; const g=c.getContext("2d"); g.imageSmoothingQuality="high";
+  g.drawImage(img,sx,sy,z,z,0,0,maat,maat);   // vierkant, midden van de foto
+  let d=c.toDataURL("image/webp",0.82); if(!d.startsWith("data:image/webp")) d=c.toDataURL("image/jpeg",0.85);
+  return d;
+}
+$("fotoKiesL").addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); $("fotoKies").click(); } });
+$("fotoKies").addEventListener("change",async()=>{
+  const f=$("fotoKies").files&&$("fotoKies").files[0]; $("fotoFout").textContent=""; if(!f) return;
+  if(!/^image\//.test(f.type)){ $("fotoFout").textContent="Kies een afbeelding."; return; }
+  const url=URL.createObjectURL(f);
+  try{
+    const img=await new Promise((ok,nok)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=()=>nok(new Error("Deze foto kan niet gelezen worden.")); i.src=url; });
+    const klein=fotoSchaal(img,128), groot=fotoSchaal(img,384);
+    $("fotoKiesL").textContent="Bezig…";
+    const r=await rpc("club_foto_zet",{p_token:lees("btc-club-token"),p_klein:klein,p_groot:groot});
+    if(r&&r.fout) throw new Error(r.fout==="ongeldige afbeelding"?"Deze foto kan niet bewaard worden. Probeer een andere.":r.fout);
+    if(BTC.fotoReset) BTC.fotoReset(); await fotoToon(true);
+  }catch(e){ $("fotoFout").textContent=e.message||"Opladen mislukt."; fotoToon(false); }
+  finally{ URL.revokeObjectURL(url); $("fotoKies").value=""; }
+});
+$("fotoWis").addEventListener("click",async()=>{
+  if(!confirm("Je profielfoto verwijderen?")) return;
+  try{ const r=await rpc("club_foto_wis",{p_token:lees("btc-club-token")}); if(r&&r.fout) throw new Error(r.fout); if(BTC.fotoReset) BTC.fotoReset(); await fotoToon(true); }
+  catch(e){ $("fotoFout").textContent=e.message||"Verwijderen mislukt."; }
+});
+$("kopFoto").addEventListener("click",e=>{ e.preventDefault(); kiesTab("profiel",true); setTimeout(()=>{ const f=$("instFoto"); if(f&&!f.hidden) f.scrollIntoView({block:"start",behavior:"smooth"}); },50); });
+$("afmelden2").addEventListener("click",()=>$("afmelden").click());
 $("afmelden").addEventListener("click",async()=>{
+  if(window.BTC&&BTC.fotoReset) BTC.fotoReset(); $("kopFoto").hidden=true; $("instFoto").hidden=true;
   const c=lees("btc-club-token"), l=lees("ladder_token");
   zet("btc-club-token",null); zet("ladder_token",null); zet("btc-voorbeeld",null); if(window.BTC&&BTC.voorbeeldBalk) BTC.voorbeeldBalk(null);
   try{ await Promise.all([c&&rpc("club_logout",{p_token:c}), l&&rpc("ladder_logout",{p_token:l})]); }catch(e){}

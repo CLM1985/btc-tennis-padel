@@ -735,7 +735,7 @@ $("vbKeuze").addEventListener("click",async e=>{
   }catch(err){ $("vbFout").textContent="Lukt niet: "+err.message+"."; }
 });
 // MyBTC: komende 7 dagen + openstaande acties (één functie in de database)
-const SOORT={interclub:"Interclub",les:"Les",ladder:"Ladder",commissie:"Commissie",vrijwilliger:"Vrijwilliger"};
+const SOORT={interclub:"Interclub",les:"Les",ladder:"Ladder",commissie:"Commissie",vrijwilliger:"Vrijwilliger",uitrol:"Uitrol"};
 function wkKaart(x){
   const a=document.createElement("a"); a.className="wk"+(x.thuis?" thuis":""); a.href=x.url||"#";
   let dag="",uur="";

@@ -1,0 +1,18 @@
+# Dagelijkse herinnering voor de Uitrol clubapp: wie morgen een openstaand punt heeft, krijgt een melding
+# (enkel als die persoon meldingen aanzette). De functie verstuurt per persoon maximaal één herinnering per dag.
+name: Uitrol herinnering
+on:
+  schedule:
+    - cron: "17 16 * * *"   # elke dag rond 17u (wintertijd) / 18u (zomertijd)
+  workflow_dispatch: {}
+permissions: {}
+jobs:
+  herinner:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Herinneringen versturen
+        run: |
+          curl -sS --fail -X POST "https://povgjkvmzfrhhaxfanwn.supabase.co/rest/v1/rpc/club_uitrol_herinneren" \
+            -H "apikey: sb_publishable_LfcbY6X1DgOBFW1rH3Umnw__RdObpur" \
+            -H "Authorization: Bearer sb_publishable_LfcbY6X1DgOBFW1rH3Umnw__RdObpur" \
+            -H "Content-Type: application/json" -d '{}'

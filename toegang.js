@@ -85,7 +85,7 @@
   var MENU = "btc-menu", PAGINA_MENU = {
     "ladder": "ladder.mijn", "ladder-inschrijving": "ladder.inschrijven", "tornooien": "tornooien", "lessen": "lessen",
     "spelerszoeker": "samen.zoeker", "whatsapp": "samen.whatsapp", "interclub": "interclub", "opstellingsplanner": "interclub.planner",
-    "klassementsimulator": "interclub.simulator", "communicatie": "communicatie.canva", "uitrol": "uitrol", "commissie": "commissie",
+    "klassementsimulator": "interclub.simulator", "communicatie": "communicatie.canva", "commissie": "commissie",
     "interclubbijdrage": "commissie.bijdrage", "beheer": "beheer", "vrijwilligers": "vrijwilligers", "interclubplanning": "interclub.thuisplanning" };
   var menuStijl = null, menuData = null;
   /* Een pagina met meer dan één weergave (bv. lessen: leden, lesgeven, lessen opvolgen) meldt met BTC.plaats()

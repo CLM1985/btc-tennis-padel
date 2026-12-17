@@ -124,6 +124,18 @@ h2{font-family:var(--titel);font-weight:800;font-size:22px;margin:34px 0 6px}
 .dact{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;align-items:center}
 .err{color:var(--navy);font-weight:600;font-size:12px;margin-top:8px}
 .laden{color:var(--grijs);padding:20px 0}
+.lidk{display:flex;flex-direction:column;gap:6px}
+.lidk-l{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--groen)}
+.lidk input{font:14px var(--tekst);color:var(--navy);background:var(--salie);border:1px solid transparent;border-radius:8px;padding:8px 10px;width:100%}
+.lidk input:focus{outline:none;border-color:var(--groen)}
+.lidk-res{display:flex;flex-wrap:wrap;gap:6px;max-height:150px;overflow:auto}
+.lidk-k{border:1px solid var(--groen);background:transparent;color:var(--navy);border-radius:999px;padding:5px 10px;font:500 13px var(--tekst);cursor:pointer;display:inline-flex;gap:6px;align-items:baseline}
+.lidk-k small{color:var(--grijs);font-size:11px}
+.lidk-k:hover{background:var(--salie)}
+.lidk-pil{display:inline-flex;align-items:center;gap:8px;background:var(--groen);color:var(--creme);border-radius:999px;padding:6px 6px 6px 12px;font-weight:600;align-self:flex-start}
+.lidk-pil button{border:0;background:rgba(243,241,233,.2);color:var(--creme);width:22px;height:22px;border-radius:50%;cursor:pointer;font-size:14px;line-height:1}
+.lidk-geen{color:var(--grijs);font-size:13px}
+.jij{color:var(--groen)}
 @media (max-width:640px){:root{--labw:160px}.f{grid-template-columns:1fr}.lab{font-size:12px;padding-left:10px}}
 </style>
 </head>
@@ -142,7 +154,7 @@ async function rpc(fn,args){
   if(j&&j.fout==="niet aangemeld"){ BTC.naarLogin(); throw new Error("niet aangemeld"); }
   return j;
 }
-var ORIG=null, state=null, versie=0, mag=false, bij=null, door=null;
+var ORIG=null, state=null, versie=0, mag=false, bij=null, door=null, ik=null, NAMEN={}, KAND=[];
 var dirty=false, msg='', fout=false, editing=null, delArmed=false, formErr='', bezig=false;
 var DAY=3.4;
 var MN=['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
@@ -159,6 +171,9 @@ function gnaam(id){var g=state.groepen.find(function(x){return x.id===id;});retu
 function isRange(i){return (i.type==='taak'||i.type==='deadline')&&i.eind&&i.eind>i.start;}
 function endOf(i){return isRange(i)?i.eind:i.start;}
 function zetMsg(t,f){ msg=t||''; fout=!!f; }
+function lidNaam(id){ return id==null?'':(NAMEN[id]||((KAND.find(function(k){return k.id===id;})||{}).naam)||'lid '+id); }
+function wie(i){ return [i.lid!=null?lidNaam(i.lid):'', i.eigenaar||''].filter(Boolean).join(' · '); }
+function magAf(list){ return mag||list.every(function(i){return ik!=null&&i.lid===ik;}); }
 
 // Golven: nummering volgt de volgorde (eerste blok = golf 0); titel zonder nummer in g.titel
 function norm(){ state.groepen.forEach(function(g){ if(!g.titel){ var m=/^Golf\s+\d+\s*·\s*(.*)$/.exec(g.naam||''); g.titel=m?m[1]:(g.naam||''); } }); state.groepen.forEach(function(g,i){ g.naam='Golf '+i+' · '+g.titel; }); }
@@ -201,7 +216,7 @@ function render(){
     order.forEach(function(key){
       var list=map[key],first=list[0],single=list.length===1&&!first.rij;
       var label=first.rij||first.naam;
-      var owners=[];list.forEach(function(i){if(i.eigenaar&&owners.indexOf(i.eigenaar)<0)owners.push(i.eigenaar);});
+      var owners=[];list.forEach(function(i){var w=wie(i);if(w&&owners.indexOf(w)<0)owners.push(w);});
       var marks='';
       list.forEach(function(i){
         var ver=(i.verifieren?' ver':'')+(i.af?' af':'');
@@ -212,14 +227,14 @@ function render(){
         else{var px=X(i.start)+DAY/2;marks+='<button class="m t-'+i.type+ver+'" style="left:'+px+'px" data-edit="'+i.id+'" title="'+tip+'" aria-label="'+tip+'"></button><span class="ml'+(i.type==='communicatie'?' c':'')+'" style="left:'+(px+14)+'px">'+pre+fmt(i.start)+(i.verifieren?' ?':'')+'</span>';}
       });
       var alle=list.every(function(i){return i.af;});
-      rows+='<div class="row'+(alle?' af':'')+'" data-g="'+g.id+'"><div class="lab'+(first.type==='communicatie'&&single?' c':'')+'"'+(single?' data-edit="'+first.id+'" role="button" tabindex="0"':'')+'>'+esc(label)+(owners.length?'<span class="own">'+esc(owners.join(', '))+'</span>':'')+'</div>'+
-        '<div class="done"><input type="checkbox" data-af="'+list.map(function(i){return i.id;}).join(',')+'"'+(alle?' checked':'')+dis+' aria-label="Afgerond: '+esc(label)+'" title="Afgerond"></div>'+
+      rows+='<div class="row'+(alle?' af':'')+'" data-g="'+g.id+'"><div class="lab'+(first.type==='communicatie'&&single?' c':'')+'"'+(single?' data-edit="'+first.id+'" role="button" tabindex="0"':'')+'>'+esc(label)+(owners.length?'<span class="own">'+(list.some(function(i){return ik!=null&&i.lid===ik;})?'<b class="jij">Jij</b> · ':'')+esc(owners.join(', '))+'</span>':'')+'</div>'+
+        '<div class="done"><input type="checkbox" data-af="'+list.map(function(i){return i.id;}).join(',')+'"'+(alle?' checked':'')+(magAf(list)?'':' disabled')+' aria-label="Afgerond: '+esc(label)+'" title="Afgerond"></div>'+
         '<div class="track" style="width:'+W+'px">'+marks+'</div></div>';
     });
   });
   var chips=Object.keys(TYPES).map(function(k){return '<button class="chip" data-type="'+k+'" aria-pressed="'+(vis[k]?'true':'false')+'"><i class="sym t-'+k+'"></i>'+TYPES[k]+'</button>';}).join('');
   var comm=items.filter(function(i){return i.type==='communicatie';}).sort(function(a,b){return a.start.localeCompare(b.start);});
-  var ctab=comm.map(function(i){return '<tr class="click'+(i.af?' af':'')+'" data-edit="'+i.id+'"><td class="dcel"><input type="checkbox" data-af="'+i.id+'"'+(i.af?' checked':'')+dis+' aria-label="Afgerond: '+esc(i.naam)+'"></td><td style="white-space:nowrap">'+fmtY(i.start)+(i.verifieren?'<span class="q">te verifiëren</span>':'')+'</td><td>'+esc(gnaam(i.groep))+'</td><td><strong>'+esc(i.naam)+'</strong>'+(i.noot?'<div class="nt">'+esc(i.noot)+'</div>':'')+'</td><td>'+esc(i.eigenaar||'')+'</td></tr>';}).join('');
+  var ctab=comm.map(function(i){return '<tr class="click'+(i.af?' af':'')+'" data-edit="'+i.id+'"><td class="dcel"><input type="checkbox" data-af="'+i.id+'"'+(i.af?' checked':'')+(magAf([i])?'':' disabled')+' aria-label="Afgerond: '+esc(i.naam)+'"></td><td style="white-space:nowrap">'+fmtY(i.start)+(i.verifieren?'<span class="q">te verifiëren</span>':'')+'</td><td>'+esc(gnaam(i.groep))+'</td><td><strong>'+esc(i.naam)+'</strong>'+(i.noot?'<div class="nt">'+esc(i.noot)+'</div>':'')+'</td><td>'+esc(wie(i))+'</td></tr>';}).join('');
   var st=dirty?'<span class="status warn">Niet-opgeslagen wijzigingen</span>':'<span class="status">Laatst opgeslagen: '+(bij?esc(new Date(bij).toLocaleString('nl-BE',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})):'–')+(door?' door '+esc(door):'')+'</span>';
   var lees=mag?'':'<span class="status">Je kan deze planning bekijken; wijzigen kan enkel voor communicatie en beheerders.</span>';
   var uitleg=mag?'Zes golven, elk met de deadlines van Tennis en Padel Vlaanderen die erbij horen en een eigen communicatiemoment. <strong>Sleep</strong> een symbool of balk om te verschuiven; sleep aan het begin of einde van een balk om de periode te wijzigen (of selecteer en gebruik ← →, met Shift per week). Een <strong>volledige golf</strong> verplaats je met het greepje ⠿ of de pijltjes; de nummering past zich aan. Tik om te wijzigen of te verwijderen; vink <strong>Klaar</strong> aan als iets afgewerkt is.'
@@ -248,7 +263,8 @@ function dialog(){
     '<label>Golf<select name="groep"'+ro+'>'+go+'</select></label>'+
     '<label>'+(rng?'Start':'Datum')+'<input type="date" name="start" value="'+esc(i.start)+'"'+ro+'></label>'+
     (rng?'<label>Einde<input type="date" name="eind" value="'+esc(i.eind||'')+'"'+ro+'></label>':'<span></span>')+
-    '<label>Eigenaar<input name="eigenaar" value="'+esc(i.eigenaar||'')+'"'+ro+'></label>'+
+    '<div class="full lidk"><span class="lidk-l">Verantwoordelijke (lid)</span>'+(i.lid!=null?'<span class="lidk-pil">'+esc(lidNaam(i.lid))+(mag?'<button type="button" data-lidweg aria-label="Verantwoordelijke wissen">×</button>':'')+'</span>':(mag?'<input id="lidZoek" autocomplete="off" placeholder="Typ een naam (min. 3 letters) of kies hieronder"><div class="lidk-res" id="lidRes">'+kandHtml()+'</div>':'<span class="lidk-geen">–</span>'))+'</div>'+
+    '<label>Eigenaar (vrije tekst)<input name="eigenaar" value="'+esc(i.eigenaar||'')+'" placeholder="bv. Tennis Vlaanderen, RvB"'+ro+'></label>'+
     '<label>Lijn (optioneel)<input name="rij" value="'+esc(i.rij||'')+'" placeholder="zelfde naam = één lijn"'+ro+'></label>'+
     '<label class="full">Opmerking<textarea name="noot" rows="2"'+ro+'>'+esc(i.noot||'')+'</textarea></label>'+
     '<label class="chk full"><input type="checkbox" name="verifieren"'+(i.verifieren?' checked':'')+ro+'> Datum te verifiëren</label>'+
@@ -257,6 +273,7 @@ function dialog(){
     '<div class="dact">'+(mag?'<button class="btn prim" data-act="bewaar">Toepassen</button><button class="btn sec" data-act="annuleer">Annuleer</button><span class="spacer"></span>'+(nieuw?'':'<button class="btn del'+(delArmed?' zeker':'')+'" data-act="verwijder">'+(delArmed?'Zeker verwijderen?':'Verwijder')+'</button>'):'<button class="btn sec" data-act="annuleer">Sluiten</button>')+'</div>'+
     (mag?'<p class="hint">Wijzigingen gelden pas voor iedereen na "Opslaan".</p>':'')+'</div></div>';
 }
+function kandHtml(){ return KAND.map(function(k){return '<button type="button" class="lidk-k" data-lid="'+k.id+'" data-naam="'+esc(k.naam)+'">'+esc(k.naam)+'<small>'+esc((k.rollen||[]).join(', '))+'</small></button>';}).join(''); }
 function readForm(){
   var f=document.getElementById('ef'); if(!f) return; var e=editing;
   e.naam=f.naam.value.trim(); e.type=f.type.value; e.groep=f.groep.value; e.start=f.start.value;
@@ -266,7 +283,7 @@ function readForm(){
 function clean(e){
   var o={id:e.id,groep:e.groep,type:e.type,naam:e.naam,start:e.start};
   if(e.type==='taak'||e.type==='deadline'){ if(e.eind){ if(e.eind<e.start){o.eind=o.start;o.start=e.eind;} else if(e.eind>e.start) o.eind=e.eind; } }
-  if(e.rij) o.rij=e.rij; if(e.eigenaar) o.eigenaar=e.eigenaar; if(e.verifieren) o.verifieren=true; if(e.noot) o.noot=e.noot; if(e.af) o.af=true;
+  if(e.lid!=null) o.lid=e.lid; if(e.rij) o.rij=e.rij; if(e.eigenaar) o.eigenaar=e.eigenaar; if(e.verifieren) o.verifieren=true; if(e.noot) o.noot=e.noot; if(e.af) o.af=true;
   return o;
 }
 function open(id){ var it=state.items.find(function(x){return x.id===id;}); if(!it) return; editing=JSON.parse(JSON.stringify(it)); delArmed=false; formErr=''; render(); var n=document.querySelector('#ef input[name=naam]'); if(n&&mag) n.focus(); }
@@ -276,7 +293,7 @@ async function laad(){
   try{
     var r=await rpc('club_uitrol');
     if(r.fout){ root.innerHTML='<p class="laden">'+(r.fout==='geen toegang'?'Deze planning is enkel voor de commissie, communicatie en beheerders.':'Laden mislukt: '+esc(r.fout))+'</p>'; return false; }
-    ORIG=JSON.stringify(r.data); state=JSON.parse(ORIG); norm(); versie=r.versie; mag=!!r.mag_wijzigen; bij=r.bijgewerkt; door=r.door;
+    ORIG=JSON.stringify(r.data); state=JSON.parse(ORIG); norm(); versie=r.versie; mag=!!r.mag_wijzigen; bij=r.bijgewerkt; door=r.door; ik=r.ik; NAMEN=r.namen||{}; KAND=r.kandidaten||[];
     dirty=false; render(); return true;
   }catch(e){ if(e.message!=='niet aangemeld') root.innerHTML='<p class="laden">Laden mislukt: '+esc(e.message)+'</p>'; return false; }
 }
@@ -350,6 +367,9 @@ root.addEventListener('click',function(ev){
   var tgt=ev.target;
   if(justDragged){ ev.preventDefault(); return; }
   if(tgt.closest('[data-af]')) return;
+  var lk=tgt.closest('[data-lid]');
+  if(lk&&editing){ readForm(); editing.lid=+lk.getAttribute('data-lid'); NAMEN[editing.lid]=lk.getAttribute('data-naam'); render(); return; }
+  if(tgt.closest('[data-lidweg]')&&editing){ readForm(); delete editing.lid; render(); var z=document.getElementById('lidZoek'); if(z) z.focus(); return; }
   var gb=tgt.closest('[data-gop],[data-gneer]');
   if(gb){ var gid=gb.getAttribute('data-gop')||gb.getAttribute('data-gneer'); var gi=state.groepen.findIndex(function(g){return g.id===gid;}); verplaats(gid,gi+(gb.hasAttribute('data-gop')?-1:1)); return; }
   var chip=tgt.closest('[data-type]'); if(chip){ var k=chip.getAttribute('data-type'); vis[k]=!vis[k]; render(); return; }
@@ -371,9 +391,19 @@ root.addEventListener('click',function(ev){
   }
   var ed=tgt.closest('[data-edit]'); if(ed&&!editing){ open(ed.getAttribute('data-edit')); }
 });
+var zoekT=null;
+root.addEventListener('input',function(ev){
+  if(ev.target.id!=='lidZoek') return; var t=ev.target.value.trim(); clearTimeout(zoekT);
+  var res=document.getElementById('lidRes'); if(t.length<3){ res.innerHTML=kandHtml(); return; }
+  zoekT=setTimeout(async function(){ try{ var r=await rpc('club_zoek',{p_term:t}); res.innerHTML=(r&&r.length)?r.map(function(h){return '<button type="button" class="lidk-k" data-lid="'+h.id+'" data-naam="'+esc(h.naam)+'">'+esc(h.naam)+'</button>';}).join(''):'<span class="lidk-geen">Niemand gevonden met een login.</span>'; }catch(e){} },250);
+});
 root.addEventListener('change',function(ev){
   var af=ev.target&&ev.target.getAttribute&&ev.target.getAttribute('data-af');
-  if(af){ if(!mag) return; var aan=ev.target.checked; af.split(',').forEach(function(id){ var it=state.items.find(function(x){return x.id===id;}); if(it){ if(aan) it.af=true; else delete it.af; } }); dirty=true; zetMsg(aan?'Afgerond aangevinkt. Vergeet niet op te slaan.':'Afgerond uitgevinkt. Vergeet niet op te slaan.'); render(); return; }
+  if(af&&!mag){ var aan2=ev.target.checked, ids=af.split(',');
+    (async function(){ try{ for(var k=0;k<ids.length;k++){ var r=await rpc('club_uitrol_af',{p_item:ids[k],p_af:aan2}); if(r.fout) throw new Error(r.fout); }
+      await laad(); zetMsg(aan2?'Afgerond en opgeslagen.':'Heropend en opgeslagen.'); render(); }catch(e){ zetMsg('Opslaan mislukt: '+e.message,true); render(); } })();
+    return; }
+  if(af){ var aan=ev.target.checked; af.split(',').forEach(function(id){ var it=state.items.find(function(x){return x.id===id;}); if(it){ if(aan) it.af=true; else delete it.af; } }); dirty=true; zetMsg(aan?'Afgerond aangevinkt. Vergeet niet op te slaan.':'Afgerond uitgevinkt. Vergeet niet op te slaan.'); render(); return; }
   if(ev.target&&ev.target.name==='type'&&editing&&mag){ readForm(); render(); }
 });
 document.addEventListener('keydown',function(ev){

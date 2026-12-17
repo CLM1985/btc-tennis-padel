@@ -365,7 +365,7 @@ dialog.rl::backdrop{background:rgba(21,43,70,.45)}
         <label for="mMail">E-mailadres<input id="mMail" type="email" autocomplete="email"></label>
         <label for="mTekst">Bericht (niet verplicht)<input id="mTekst" maxlength="500"></label>
         <button class="doe" type="button" id="mStuur">Melden</button>
-        <p>Heb je wel al een account? Kies <b>Aanmelden</b>.</p>
+        <p>Heb je wel al een account? <button type="button" class="link" id="rNaarWw">Aanmelden →</button></p>
       </div>
       <p class="err" id="rFout" role="alert"></p>
       <p class="ok" id="rOk" role="status" hidden></p>
@@ -1080,12 +1080,15 @@ async function toonLoginModus(){
     $("resetWie").innerHTML=`Kies een wachtwoord voor <b>${esc(vf(r.naam))}</b>. Daarna meld je aan met je e-mailadres en dit wachtwoord.`;
     $("sMail").placeholder=r.heeft_account?"Leeg laten om je huidige adres te behouden":""; return;
   }
-  const vorig=lees("btc-login-modus");
-  kiesModus(VIA_QR&&!vorig?"reg":(vorig==="code"?"code":"ww"));
+  const vorig=lees("btc-login-modus"), ooitBinnen=lees("btc-ooit-aangemeld")||lees("btc-club-token");
+  // Nog nooit aangemeld op dit toestel: meteen "Eerste keer" (17/12/2026: leden kwamen op Aanmelden terecht)
+  kiesModus(vorig==="code"?"code":(VIA_QR||!ooitBinnen?"reg":"ww"));
 }
+$("rNaarWw").addEventListener("click",()=>{ kiesModus("ww"); $("wMail").focus(); });
+$("wFout").addEventListener("click",e=>{ if(e.target.id==="wNaarReg"){ kiesModus("reg"); $("rNaam").focus(); } });
 $("lmodus").addEventListener("click",e=>{const b=e.target.closest("button[data-m]"); if(b) kiesModus(b.dataset.m);});
 async function naAanmelden(token){
-  zet("btc-club-token",token); zet("ladder_token",null); zet("btc-login-modus","ww");
+  zet("btc-club-token",token); zet("ladder_token",null); zet("btc-login-modus","ww"); zet("btc-ooit-aangemeld","1");
   if(LINK||VIA_QR) history.replaceState(null,"",location.pathname);
   document.querySelectorAll(".login input").forEach(i=>i.value="");
   if(window.BTC&&BTC.bezoek)BTC.bezoek(); if(window.BTC&&BTC.menuVernieuw)BTC.menuVernieuw(); await toonMenu();
@@ -1095,7 +1098,7 @@ $("mWw").addEventListener("submit",async e=>{
   e.preventDefault(); $("wFout").textContent=""; $("wKies").hidden=true;
   if(!$("wMail").value.trim()||!$("wWw").value){ $("wFout").textContent="Vul je e-mailadres en wachtwoord in."; return; }
   try{ const r=await rpc("club_login_wachtwoord",{p_email:$("wMail").value,p_wachtwoord:$("wWw").value});
-    if(r.fout){ $("wFout").textContent="Aanmelden lukte niet: "+r.fout+"."; return; }
+    if(r.fout){ $("wFout").innerHTML=esc("Aanmelden lukte niet: "+r.fout+".")+'<br><b>Nog nooit aangemeld met e-mail en wachtwoord?</b> Maak dan eerst je account. <button type="button" class="link" id="wNaarReg">Eerste keer →</button>'; return; }
     if(r.kies){ $("wKies").innerHTML=`<p>Dit e-mailadres hoort bij meerdere leden. Wie ben je?</p>`+r.kies.map(k=>`<button class="hit" type="button" data-s="${esc(k.sleutel)}">${esc(vf(k.naam))}</button>`).join(""); $("wKies").hidden=false; return; }
     await naAanmelden(r.token);
   }catch(err){ $("wFout").textContent=err.message||"Aanmelden mislukt."; }

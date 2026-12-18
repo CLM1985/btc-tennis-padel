@@ -109,6 +109,7 @@ header .wrap > div:nth-child(2){flex:1;min-width:0}
 .hit[aria-pressed=true]{border-color:var(--accent);outline:1px solid var(--accent)}
 .lmodus{display:flex;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px}
 .lmodus button{flex:1;font:600 14px "Montserrat",system-ui,sans-serif;border:0;border-radius:999px;padding:8px 6px;background:none;color:var(--muted);cursor:pointer}
+.hulpwa{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}.hulpwa p{margin:0 0 10px;font-size:.9rem}.wa-knop{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;border:2px solid var(--accent);color:var(--accent);font-weight:700;text-decoration:none;min-height:44px;box-sizing:border-box}.wa-knop:hover{background:var(--accent);color:var(--surface)}
 .lmodus button[aria-selected=true]{background:var(--band);color:var(--fg)}
 .lvorm{display:grid;gap:12px;margin:0}
 .login .ok{color:var(--title2);font-weight:600}
@@ -378,6 +379,10 @@ dialog.rl::backdrop{background:rgba(21,43,70,.45)}
       <button class="doe" type="submit">Wachtwoord opslaan</button>
       <p class="err" id="sFout" role="alert"></p>
     </form>
+    <div class="hulpwa">
+      <p><b>Lukt het niet?</b> Vraag hulp in onze supportgroep op WhatsApp. Zeg erbij wie je bent en wat er misloopt.</p>
+      <a class="wa-knop" href="https://chat.whatsapp.com/L5wmww7ajerD8QWSjg4h3T" target="_blank" rel="noopener"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.5A8.4 8.4 0 1 1 21 11.5z"></path></svg>Hulp via WhatsApp</a>
+    </div>
   </section>
   <div id="publiek" hidden style="display:contents">
   <h2>Voor iedereen</h2>
@@ -1098,7 +1103,7 @@ $("mWw").addEventListener("submit",async e=>{
   e.preventDefault(); $("wFout").textContent=""; $("wKies").hidden=true;
   if(!$("wMail").value.trim()||!$("wWw").value){ $("wFout").textContent="Vul je e-mailadres en wachtwoord in."; return; }
   try{ const r=await rpc("club_login_wachtwoord",{p_email:$("wMail").value,p_wachtwoord:$("wWw").value});
-    if(r.fout){ $("wFout").innerHTML=esc("Aanmelden lukte niet: "+r.fout+".")+'<br><b>Nog nooit aangemeld met e-mail en wachtwoord?</b> Maak dan eerst je account. <button type="button" class="link" id="wNaarReg">Eerste keer →</button>'; return; }
+    if(r.fout){ $("wFout").innerHTML=esc("Aanmelden lukte niet: "+r.fout+".")+'<br><b>Nog nooit aangemeld met e-mail en wachtwoord?</b> Maak dan eerst je account. <button type="button" class="link" id="wNaarReg">Eerste keer →</button><br>Lukt het nog niet? Zie <b>Hulp via WhatsApp</b> hieronder.'; return; }
     if(r.kies){ $("wKies").innerHTML=`<p>Dit e-mailadres hoort bij meerdere leden. Wie ben je?</p>`+r.kies.map(k=>`<button class="hit" type="button" data-s="${esc(k.sleutel)}">${esc(vf(k.naam))}</button>`).join(""); $("wKies").hidden=false; return; }
     await naAanmelden(r.token);
   }catch(err){ $("wFout").textContent=err.message||"Aanmelden mislukt."; }
@@ -1118,7 +1123,7 @@ async function regZoek(){
   if(naam.split(/\s+/).length<2){ $("rFout").textContent="Vul je voornaam en familienaam in."; return; }
   const r=await rpc("club_registratie_zoek",{p_naam:naam,p_website:$("rWeb").value}).catch(err=>({fout:err.message}));
   if(r.fout){ $("rFout").textContent=r.fout.charAt(0).toUpperCase()+r.fout.slice(1)+"."; return; }
-  if(r.status==="niet_gevonden"){ $("rFout").textContent="We vinden geen lid met deze naam. Typ je naam zoals bij Tennis Vlaanderen (bv. met tussenvoegsel of dubbele familienaam). Lukt het niet, vraag hulp aan de padelcommissie."; return; }
+  if(r.status==="niet_gevonden"){ $("rFout").textContent="We vinden geen lid met deze naam. Typ je naam zoals bij Tennis Vlaanderen (bv. met tussenvoegsel of dubbele familienaam). Lukt het niet? Vraag hulp via WhatsApp hieronder."; return; }
   REG=r;
   if(r.status==="in_gebruik"){ $("rGebruikWie").textContent=vf(r.naam); regStap(3); return; }
   $("rWie").textContent=vf(r.naam); $("rGbL").hidden=r.status!=="dubbel"; regStap(2); $("rMail").focus();

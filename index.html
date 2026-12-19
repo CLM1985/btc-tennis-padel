@@ -463,6 +463,7 @@ dialog.rl::backdrop{background:rgba(21,43,70,.45)}
       </nav></div>
       <div class="cw-dom"><h3>Beheer</h3><nav class="links cw-links" aria-label="Clubwerking: beheer">
         <a class="lk" href="beheer/" id="lkBeheer" data-menu="beheer.leden" hidden><b>Leden en rollen</b><span>Codes, rollen, kapiteins en logboek</span></a>
+        <a class="lk" href="beheer/#ledenlijst" id="lkBeheerLijst" data-menu="beheer.ledenlijst" hidden><b>Ledenlijst</b><span>Alle leden met klassement tennis en padel</span></a>
         <a class="lk" href="beheer/#zichtbaarheid" id="lkBeheerZicht" data-menu="beheer.zichtbaarheid" hidden><b>Zichtbaarheid</b><span>Wat elke rol ziet</span></a>
         <a class="lk" href="beheer/#gebruik" id="lkBeheerGebruik" data-menu="beheer.gebruik" hidden><b>Gebruik</b><span>Hoe de app gebruikt wordt</span></a>
       </nav></div>
@@ -623,7 +624,7 @@ async function toonMenu(){
   $("lkVrijw").hidden=!o.vrijwilligers;
   $("lkVerg").hidden=!o.commissie; $("lkBijdrage").hidden=!o.commissie;
   $("lkIcOv").hidden=!o.interclub_beheer; $("lkIcPlan").hidden=!o.interclub_beheer;
-  $("lkBeheer").hidden=$("lkBeheerZicht").hidden=$("lkBeheerGebruik").hidden=!o.beheer;
+  $("lkBeheer").hidden=$("lkBeheerLijst").hidden=$("lkBeheerZicht").hidden=$("lkBeheerGebruik").hidden=!o.beheer;
   $("lkLesgeven").hidden=!o.trainer; $("lkOpvolgen").hidden=!o.hoofdcoach;
   $("login").hidden=true; $("publiek").hidden=true; $("menu").hidden=false; $("laden").hidden=true; $("instDagen").hidden=false; $("meld").hidden=false; $("agenda").hidden=false; toonAgenda("status").catch(()=>{ $("agenda").hidden=true; }); toonAccount();
   toonMeld().catch(()=>{});

@@ -25,6 +25,12 @@ geeft enkel toegang tot die functies; tabellen en schema's zijn afgeschermd.
   `club_beheer_rol`, `club_beheer_kapiteins`, `club_beheer_koppel`, `club_beheer_logboek`.
 - Vrijgegeven op 5/11/2026.
 
+### Ledenlijst (19/12/2026)
+- Beheer → tabblad **Ledenlijst** (`beheer/#ledenlijst`, enkel beheerders): alle leden met toegang tot de app (`club.v_lid`) met
+  klassement padel, tennis enkel en tennis dubbel, account ja/nee, rollen, kapitein en laatst actief. Zoeken, filteren, sorteren.
+- Enkel lezen, geen export. Klik op een naam → Leden & codes voor dat lid.
+- Functie `club_beheer_ledenlijst(p_token)`; menusleutel `beheer.ledenlijst`. Script: `sql/01_Governance_Clublogin_ledenlijst.sql`.
+
 ## Bekijk als rol (voorbeeldmodus, enkel beheerders)
 - Startpagina, blok "Bekijk de app als…": lid, kapitein, trainer, hoofdcoach, commissie of bestuur. Daarna toont elke pagina
   een groene balk met "Voorbeeld stoppen".

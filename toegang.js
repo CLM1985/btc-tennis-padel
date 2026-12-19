@@ -318,6 +318,7 @@
       { k: "communicatie", o: "communicatie", dom: "Communicatie", n: "Posts voor Canva", u: "communicatie/", d: "Interclubdata voor sociale media" },
       { k: "uitrol", n: "Uitrol clubapp", u: "uitrol/", d: "Planning in golven en communicatiemomenten" },
       { k: "beheer.leden", o: "beheer", dom: "Beheer", n: "Leden en rollen", u: "beheer/", d: "Codes, rollen, kapiteins en logboek" },
+      { k: "beheer.ledenlijst", o: "beheer", dom: "Beheer", n: "Ledenlijst", u: "beheer/#ledenlijst", d: "Alle leden met klassement tennis en padel", pg: "-" },
       { k: "beheer.zichtbaarheid", o: "beheer", dom: "Beheer", n: "Zichtbaarheid", u: "beheer/#zichtbaarheid", d: "Wat elke rol ziet", pg: "-" },
       { k: "beheer.gebruik", o: "beheer", dom: "Beheer", n: "Gebruik", u: "beheer/#gebruik", d: "Hoe de app gebruikt wordt", pg: "-" }] },
     { t: "profiel", n: "Profiel" }];

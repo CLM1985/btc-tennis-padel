@@ -168,6 +168,20 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 details.tabel > summary{font-size:13px;color:var(--accent);font-weight:600;cursor:pointer}
 .g-noot{font-size:12px;color:var(--muted);margin:0}
 @media (prefers-reduced-motion:no-preference){.rij .spoor > i,.meter > i{transition:width .35s ease}}
+/* ---- Ledenlijst (19/12/2026) ---- */
+.ll-filters{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.ll-filters label{flex:1 1 150px;min-width:0}
+.ll-filters label.breed{flex:2 1 220px}
+.ll-filters select{font:400 15px var(--body);padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--fg);width:100%}
+#v-ledenlijst th button{font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;white-space:nowrap}
+#v-ledenlijst th[aria-sort] button{color:var(--fg)}
+#v-ledenlijst th[aria-sort=ascending] button::after{content:" ▲";font-size:10px}
+#v-ledenlijst th[aria-sort=descending] button::after{content:" ▼";font-size:10px}
+#v-ledenlijst td{white-space:nowrap}
+#v-ledenlijst td:first-child{white-space:normal;min-width:170px}
+#v-ledenlijst .naam{font:600 14px var(--body);color:var(--accent);background:none;border:0;padding:0;cursor:pointer;text-align:left}
+#v-ledenlijst .naam:hover{text-decoration:underline}
+#v-ledenlijst .sub{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;font-size:12px;color:var(--muted);margin-top:2px}
 /* Zichtbaarheid per rol */
 .ztbl{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .zmat{border-collapse:collapse;font-size:14px;min-width:760px;width:100%}
@@ -212,6 +226,24 @@ details.tabel > summary{font-size:13px;color:var(--accent);font-weight:600;curso
       <button class="tab" role="tab" data-k="whatsapp" data-menu="beheer.whatsapp" aria-selected="false">WhatsApp-groepen</button>
       <button class="tab" role="tab" data-k="zicht" data-menu="beheer.zichtbaarheid" aria-selected="false">Zichtbaarheid</button>
       <button class="tab" role="tab" data-k="registraties" data-menu="beheer.registraties" aria-selected="false">Registraties</button>
+      <button class="tab" role="tab" data-k="ledenlijst" data-menu="beheer.ledenlijst" aria-selected="false">Ledenlijst</button>
+    </div>
+
+    <div id="v-ledenlijst" hidden style="display:grid;gap:16px;grid-template-columns:minmax(0,1fr);min-width:0">
+      <div class="g-kop"><div><h2>Ledenlijst</h2><p class="msg" id="llSub">Laden…</p></div></div>
+      <div class="kpis" id="llKpis"></div>
+      <section class="card" style="grid-template-columns:minmax(0,1fr)">
+        <div class="ll-filters">
+          <label class="breed" for="llZoek">Zoek op naam of speler-ID<input id="llZoek" type="search" autocomplete="off" placeholder="Naam of nummer"></label>
+          <label for="llPadel">Padel<select id="llPadel"><option value="">Alle klassementen</option></select></label>
+          <label for="llGeslacht">Geslacht<select id="llGeslacht"><option value="">Alle</option><option value="Man">Mannen</option><option value="Vrouw">Vrouwen</option></select></label>
+          <label for="llAccount">Account<select id="llAccount"><option value="">Alle</option><option value="ja">Met account</option><option value="nee">Zonder account</option></select></label>
+          <label for="llRol">Rol<select id="llRol"><option value="">Alle</option><option value="*">Met een rol</option><option value="kapitein">Kapitein</option></select></label>
+        </div>
+        <p class="msg" id="llTeller" role="status"></p>
+        <div class="tbl" id="llTabel"></div>
+      </section>
+      <p class="g-noot">Bron: ledenlijst en klassementen van Tennis en Padel Vlaanderen (dagelijks opgehaald). Een sterretje staat zoals bij Tennis en Padel Vlaanderen. Enkel zichtbaar voor beheerders; de lijst kan niet geëxporteerd worden. Klik op een naam voor code, rollen en account.</p>
     </div>
 
     <div id="v-registraties" hidden style="display:grid;gap:16px;grid-template-columns:minmax(0,1fr);min-width:0">
@@ -415,7 +447,7 @@ async function start() {
 }
 // Rechtstreekse links vanuit Clubwerking: beheer/#zichtbaarheid, beheer/#gebruik (ook #leden, #kapiteins, #logboek, #whatsapp)
 function tabUitHash() {
-  const k = { "#leden": "leden", "#kapiteins": "kapiteins", "#logboek": "logboek", "#gebruik": "gebruik", "#whatsapp": "whatsapp", "#zichtbaarheid": "zicht", "#registraties": "registraties" }[location.hash];
+  const k = { "#leden": "leden", "#kapiteins": "kapiteins", "#logboek": "logboek", "#gebruik": "gebruik", "#whatsapp": "whatsapp", "#zichtbaarheid": "zicht", "#registraties": "registraties", "#ledenlijst": "ledenlijst" }[location.hash];
   const b = k && document.querySelector(`.tab[data-k="${k}"]`);
   if (b && !b.hidden && b.getAttribute("aria-selected") !== "true") b.click();
 }
@@ -425,8 +457,9 @@ addEventListener("hashchange", tabUitHash);
 document.querySelector(".tabs").addEventListener("click", e => {
   const b = e.target.closest(".tab"); if (!b) return;
   document.querySelectorAll(".tab").forEach(x => x.setAttribute("aria-selected", String(x === b)));
-  ["leden","kapiteins","logboek","gebruik","whatsapp","zicht","registraties"].forEach(k => $("v-" + k).hidden = k !== b.dataset.k);
+  ["leden","kapiteins","logboek","gebruik","whatsapp","zicht","registraties","ledenlijst"].forEach(k => $("v-" + k).hidden = k !== b.dataset.k);
   if (b.dataset.k === "registraties") registraties();
+  if (b.dataset.k === "ledenlijst") ledenlijst();
   if (b.dataset.k === "zicht") zicht();
   if (b.dataset.k === "whatsapp") waGroepen();
   if (b.dataset.k === "kapiteins") kapiteins();
@@ -477,6 +510,64 @@ $("ltabel").addEventListener("change", async e => {
   if (r.fout) { c.checked = !c.checked; $("codebox").innerHTML = `<p class="err">${esc(r.fout)}</p>`; }
   else { $("codebox").innerHTML = `<p class="ok">Rol ${c.checked ? "toegekend" : "ingetrokken"}.</p>`; }
   c.disabled = false;
+});
+
+// ---- ledenlijst (19/12/2026): alle leden met klassement tennis en padel, enkel lezen ----
+let LL = null, LLS = { k: "naam", op: true };
+const LLKOL = [["naam", "Lid"], ["padel", "Padel"], ["enkel", "Tennis enkel"], ["dubbel", "Tennis dubbel"], ["account", "Account"], ["actief", "Laatst actief"]];
+const llNorm = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+async function ledenlijst() {
+  if (LL) { llTeken(); return; }
+  let r;
+  try { r = await rpc("club_beheer_ledenlijst", { p_token: token }); } catch (err) { r = { fout: err.message }; }
+  if (r.fout) { $("llSub").textContent = ""; $("llTabel").innerHTML = `<p class="err">${esc(r.fout)}</p>`; return; }
+  LL = r; LL.leden.forEach(l => { l._n = llNorm(l.naam); });
+  const niveaus = [...new Set(LL.leden.map(l => l.padel_niveau).filter(n => n != null))].sort((a, b) => a - b);
+  $("llPadel").insertAdjacentHTML("beforeend", niveaus.map(n => `<option value="${n}">P${n}</option>`).join(""));
+  $("llRol").insertAdjacentHTML("beforeend", ROLLEN.map(([k, n]) => `<option value="${k}">${n}</option>`).join(""));
+  const jaren = [...new Set(LL.leden.map(l => l.jaar))].sort();
+  $("llSub").textContent = `Lidjaar ${jaren.join(" en ")} · bijgewerkt op ${LL.bijgewerkt ? new Date(LL.bijgewerkt).toLocaleDateString("nl-BE") : "onbekend"}`;
+  const n = LL.leden.length, acc = LL.leden.filter(l => l.account).length, m = LL.leden.filter(l => l.geslacht === "Man").length,
+    v = LL.leden.filter(l => l.geslacht === "Vrouw").length, rol = LL.leden.filter(l => l.rollen.length || l.kapitein).length;
+  const kpi = (lbl, w, sub, hoofd) => `<div class="kpi${hoofd ? " hoofd" : ""}"><span class="lbl">${lbl}</span><span class="w">${w}</span><span class="sub">${sub}</span></div>`;
+  $("llKpis").innerHTML = kpi("Leden", n, `${m} mannen · ${v} vrouwen`, true)
+    + kpi("Met account", `${acc}<small>${n ? Math.round(100 * acc / n) : 0}%</small>`, `${n - acc} nog niet geregistreerd`)
+    + kpi("Met een rol", rol, "rollen en kapiteins");
+  llTeken();
+}
+function llTeken() {
+  const z = llNorm($("llZoek").value.trim()), p = $("llPadel").value, g = $("llGeslacht").value, a = $("llAccount").value, ro = $("llRol").value;
+  const rijen = LL.leden.filter(l => (!z || l._n.includes(z) || String(l.id) === z) && (!p || String(l.padel_niveau) === p) && (!g || l.geslacht === g)
+    && (!a || l.account === (a === "ja"))
+    && (!ro || (ro === "*" ? l.rollen.length > 0 || l.kapitein : ro === "kapitein" ? l.kapitein : l.rollen.includes(ro))));
+  const w = { naam: l => l._n, padel: l => l.padel_niveau, enkel: l => l.enkel_punten, dubbel: l => l.dubbel_punten, account: l => (l.account ? 1 : 0), actief: l => l.actief }[LLS.k];
+  rijen.sort((x, y) => {
+    const a1 = w(x), b1 = w(y);
+    if (a1 == null || b1 == null) return a1 == null ? (b1 == null ? x._n.localeCompare(y._n) : 1) : -1;   // leeg altijd onderaan
+    return ((a1 < b1 ? -1 : a1 > b1 ? 1 : 0) * (LLS.op ? 1 : -1)) || x._n.localeCompare(y._n);
+  });
+  $("llTeller").textContent = rijen.length === LL.leden.length ? `${rijen.length} leden` : `${rijen.length} van ${LL.leden.length} leden`;
+  if (!rijen.length) { $("llTabel").innerHTML = `<p class="leeg">Geen leden met deze filters.</p>`; return; }
+  const rolNaam = Object.fromEntries(ROLLEN);
+  $("llTabel").innerHTML = `<table><thead><tr>${LLKOL.map(([k, n]) => `<th scope="col"${LLS.k === k ? ` aria-sort="${LLS.op ? "ascending" : "descending"}"` : ""}><button type="button" data-sort="${k}">${n}</button></th>`).join("")}</tr></thead><tbody>${rijen.map(l => `
+    <tr><td><button class="naam" type="button" data-lid="${l.id}">${esc(l.naam)}</button>
+        <div class="sub"><span>#${l.id}</span>${l.geslacht ? `<span>${esc(l.geslacht)}</span>` : ""}${l.jaar !== LL.lidjaar ? `<span>lid ${l.jaar}</span>` : ""}${l.kapitein ? '<span class="chip">kapitein</span>' : ""}${l.rollen.map(r => `<span class="chip">${esc(rolNaam[r] || r)}</span>`).join("")}</div></td>
+      <td class="num">${esc(l.padel || "–")}</td><td class="num">${esc(l.enkel || "–")}</td><td class="num">${esc(l.dubbel || "–")}</td>
+      <td>${l.account ? '<span class="chip">account</span>' : l.code ? '<span class="chip">code</span>' : '<span class="chip warn">nog niet</span>'}</td>
+      <td class="num">${l.actief ? new Date(l.actief).toLocaleDateString("nl-BE") : "–"}</td></tr>`).join("")}</tbody></table>`;
+}
+let llt;
+$("llZoek").addEventListener("input", () => { clearTimeout(llt); llt = setTimeout(() => LL && llTeken(), 200); });
+["llPadel", "llGeslacht", "llAccount", "llRol"].forEach(id => $(id).addEventListener("change", () => LL && llTeken()));
+$("llTabel").addEventListener("click", e => {
+  const s = e.target.closest("[data-sort]"), n = e.target.closest("[data-lid]");
+  if (s) {   // klassement, account en laatst actief: eerst van hoog naar laag
+    LLS = LLS.k === s.dataset.sort ? { k: LLS.k, op: !LLS.op } : { k: s.dataset.sort, op: s.dataset.sort === "naam" };
+    llTeken(); $("llTabel").querySelector(`[data-sort="${LLS.k}"]`)?.focus(); return;
+  }
+  if (n) {   // door naar Leden & codes voor code, rollen en account
+    $("lzoek").value = n.dataset.lid; document.querySelector('.tab[data-k="leden"]').click(); zoekLeden(); scrollTo({ top: 0 });
+  }
 });
 
 // ---- registraties (zelf registreren op naam) ----

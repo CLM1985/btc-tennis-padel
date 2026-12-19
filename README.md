@@ -25,6 +25,12 @@ geeft enkel toegang tot die functies; tabellen en schema's zijn afgeschermd.
   `club_beheer_rol`, `club_beheer_kapiteins`, `club_beheer_koppel`, `club_beheer_logboek`.
 - Vrijgegeven op 5/11/2026.
 
+### Gebruik: wie telt mee (19/12/2026)
+- Beheer → Gebruik: keuze **Iedereen / Zonder beheerders / Leden zonder rol** (standaard zonder beheerders). Geldt voor alle
+  cijfers en de vergelijking met de vorige periode; niet voor het rapport per lid. Kapiteins blijven meetellen.
+- "Leden met een account" telt accounts (e-mail en wachtwoord) én oude codes.
+- `club_beheer_gebruik(p_token, p_van, p_tot, p_speler, p_filter)`. Script: `sql/01_Governance_Clublogin_gebruik_filter.sql`.
+
 ### Ledenlijst (19/12/2026)
 - Beheer → tabblad **Ledenlijst** (`beheer/#ledenlijst`, enkel beheerders): alle leden met toegang tot de app (`club.v_lid`) met
   klassement padel, tennis enkel en tennis dubbel, account ja/nee, rollen, kapitein en laatst actief. Zoeken, filteren, sorteren.

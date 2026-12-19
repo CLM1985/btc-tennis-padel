@@ -105,6 +105,9 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .g-hint{font-size:12px;color:var(--muted)}
 .g-kop{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between}
 .g-kop p{margin:4px 0 0}
+.g-wie{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.g-wie .lbl{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.g-wie .seg{flex-wrap:wrap;border-radius:18px}
 .seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
 .seg button{font:600 13px var(--body);border:0;background:transparent;color:var(--muted);padding:6px 12px;border-radius:999px;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--surface);color:var(--fg);box-shadow:0 1px 2px rgba(21,43,70,.12),0 0 0 1px var(--line)}
@@ -322,6 +325,15 @@ details.tabel > summary{font-size:13px;color:var(--accent);font-weight:600;curso
           <button type="button" data-d="365" aria-pressed="false">12 maanden</button>
         </div>
       </div>
+      <div class="g-wie" id="gWieRij">
+        <span class="lbl" id="gWieLbl">Wie telt mee</span>
+        <div class="seg" role="group" aria-labelledby="gWieLbl" id="gWie">
+          <button type="button" data-f="alle" aria-pressed="false">Iedereen</button>
+          <button type="button" data-f="zonder_beheerders" aria-pressed="true">Zonder beheerders</button>
+          <button type="button" data-f="zonder_rollen" aria-pressed="false">Leden zonder rol</button>
+        </div>
+        <span class="msg" id="gWieUitleg"></span>
+      </div>
       <div id="gFout"></div>
       <div class="g-filter" id="gFilter" hidden aria-live="polite"></div>
       <div class="kpis" id="gKpi"></div>
@@ -349,7 +361,7 @@ details.tabel > summary{font-size:13px;color:var(--accent);font-weight:600;curso
       </div>
 
       <section class="card" aria-labelledby="gRolT" id="gRolKaart">
-        <div class="kaartkop"><h3 class="h3" id="gRolT">Bereik per rol</h3><span class="msg">actief in de periode / leden met een code</span></div>
+        <div class="kaartkop"><h3 class="h3" id="gRolT">Bereik per rol</h3><span class="msg">actief in de periode / leden met een account</span></div>
         <div id="gRollen"></div>
       </section>
 
@@ -800,7 +812,9 @@ const PAGINA = { start: "Mijn padel (start)", lessen: "Padellessen", interclub: 
   commissie: "Commissie", beheer: "Toegang beheer" };
 const ROLNAAM = { lid: "Alle leden", kapitein: "Kapiteins", trainer: "Trainers", hoofdcoach: "Hoofdcoach", commissie: "Commissie", bestuur: "Bestuur", wedstrijdleider: "Wedstrijdleiders", vrijwilliger: "Vrijwilligers", beheerder: "Beheerders" };
 const WDAG = ["ma", "di", "wo", "do", "vr", "za", "zo"];
-let G = null, G0 = null, GDAGEN = 30, GLID = null, GVOLG = 0;
+let G = null, G0 = null, GDAGEN = 30, GLID = null, GVOLG = 0, GWIE = "zonder_beheerders";
+// Wie telt mee (19/12/2026): beheerders testen veel en vertekenen de cijfers. Kapitein is geen toegekende rol en blijft meetellen.
+const GWIE_UITLEG = { alle: "", zonder_beheerders: "De beheerders tellen niet mee in de cijfers.", zonder_rollen: "Enkel leden zonder toegekende rol; kapiteins tellen wel mee." };
 const nl = (v, d) => Number(v || 0).toLocaleString("nl-BE", { maximumFractionDigits: d || 0 });
 const dIso = (x) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`;
 const dTekst = (s, opt) => new Date(s + (s.length === 10 ? "T12:00" : "")).toLocaleDateString("nl-BE", opt || { day: "numeric", month: "short" });
@@ -818,7 +832,7 @@ function delta(nu, vorig) {
 async function gebruik() {
   $("gFout").innerHTML = "";
   const volg = ++GVOLG, tot = new Date(), van = new Date(); van.setDate(van.getDate() - (GDAGEN - 1));
-  const basis = { p_token: token, p_van: dIso(van), p_tot: dIso(tot) };
+  const basis = { p_token: token, p_van: dIso(van), p_tot: dIso(tot), p_filter: GWIE };
   let alle, lid = null;
   try {
     [alle, lid] = await Promise.all([rpc("club_beheer_gebruik", basis),
@@ -835,6 +849,11 @@ function kiesLid(id) {
   if (G0) tekenLeden2();   // selectie meteen tonen
   gebruik();
 }
+$("gWie").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-f]"); if (!b) return;
+  GWIE = b.dataset.f; $("gWie").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  gebruik();
+});
 $("gSeg").addEventListener("click", (e) => {
   const b = e.target.closest("[data-d]"); if (!b) return;
   GDAGEN = +b.dataset.d; $("gSeg").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
@@ -843,6 +862,8 @@ $("gSeg").addEventListener("click", (e) => {
 function tekenFilter() {
   const L = GLID && G.lid, el = $("gFilter");
   el.hidden = !L; $("gRolKaart").hidden = !!L;
+  $("gWieRij").hidden = !!L;   // het rapport per lid kent geen filter op rol
+  $("gWieUitleg").textContent = G0 && G0.filter ? GWIE_UITLEG[G0.filter] || "" : "";
   if (!L) { el.innerHTML = ""; return; }
   const rol = (L.rollen || []).map((r) => `<span class="chip">${esc((ROLNAAM[r] || r).replace(/s$/, "").replace(/^Alle leden$/, "lid"))}</span>`).join("");
   el.innerHTML = `<div class="wie"><b>${esc(L.naam)}</b><span>${L.laatst_actief ? "laatst actief " + geleden(L.laatst_actief) + " · eerst gezien " + dTekst(dIso(new Date(L.eerst_actief)), { day: "numeric", month: "long" }) : "nog niet actief sinds de start van de meting"}</span></div>
@@ -856,10 +877,10 @@ function tekenGebruik() {
   const k = G.kpi;
   $("gPeriode").textContent = `${dTekst(G.van, { day: "numeric", month: "long" })} – ${dTekst(G.tot, { day: "numeric", month: "long", year: "numeric" })} · vergeleken met de ${G.dagen} dagen ervoor`
     + (G.eerste_meting && G.eerste_meting > G.van ? ` · meting loopt sinds ${dTekst(G.eerste_meting, { day: "numeric", month: "long" })}` : "");
-  const pct = k.met_code ? Math.round(100 * k.actief / k.met_code) : 0;
+  const pct = k.met_code ? Math.min(100, Math.round(100 * k.actief / k.met_code)) : 0;
   $("gKpi").innerHTML = [
     `<div class="kpi hoofd"><span class="lbl">Actieve leden</span><span class="w">${nl(k.actief)}<small>/ ${nl(k.met_code)}</small></span>
-      ${delta(k.actief, k.actief_vorig)}<div class="meter" role="img" aria-label="${pct}% van de leden met een code"><i style="width:${pct}%"></i></div><span class="sub">${pct}% van de leden met een code</span></div>`,
+      ${delta(k.actief, k.actief_vorig)}<div class="meter" role="img" aria-label="${pct}% van de leden met een account"><i style="width:${pct}%"></i></div><span class="sub">${pct}% van de leden met een account</span></div>`,
     `<div class="kpi"><span class="lbl">Paginabezoeken</span><span class="w">${nl(k.bezoeken)}</span>${delta(k.bezoeken, k.bezoeken_vorig)}
       <span class="sub">${k.actief ? nl(k.bezoeken / k.actief, 1) + " per actief lid" : "–"}</span></div>`,
     `<div class="kpi"><span class="lbl">Terugkeer</span><span class="w">${k.actieve_dagen_gem == null ? "–" : nl(k.actieve_dagen_gem, 1)}<small>dagen</small></span>
@@ -867,7 +888,7 @@ function tekenGebruik() {
     `<div class="kpi"><span class="lbl">Aanmeldingen</span><span class="w">${nl(k.aanmeldingen)}</span><span class="sub">nieuwe aanmeldingen in de periode</span></div>`,
     `<div class="kpi"><span class="lbl">Nu actief</span><span class="w">${nl(k.actief_7)}<small>/ ${nl(k.actief_30)}</small></span>
       <span class="sub">leden in de laatste 7 / 30 dagen</span></div>`,
-    `<div class="kpi"><span class="lbl">Nog nooit gebruikt</span><span class="w">${nl(k.nooit)}</span><span class="sub">leden met een code, sinds de start van de meting</span></div>`,
+    `<div class="kpi"><span class="lbl">Nog nooit gebruikt</span><span class="w">${nl(k.nooit)}</span><span class="sub">leden met een account, sinds de start van de meting</span></div>`,
   ].join("");
   tekenDag(); tekenPaginas(); tekenWeekdag(); tekenApparaat(); tekenRollen(); tekenLeden2();
 }
@@ -968,9 +989,9 @@ function tekenApparaat() {
 }
 function tekenRollen() {
   const R = (G.rollen || []).filter((r) => r.met_code);
-  $("gRollen").innerHTML = R.length ? `<ol class="rang rol">${R.map((r) => { const p = Math.round(100 * r.actief / r.met_code);
+  $("gRollen").innerHTML = R.length ? `<ol class="rang rol">${R.map((r) => { const p = Math.min(100, Math.round(100 * r.actief / r.met_code));
     return `<li><div class="rij"><span class="nm">${esc(ROLNAAM[r.rol] || r.rol)}</span><span class="spoor" role="img" aria-label="${p}%"><i style="width:${p}%"></i></span>
-      <span class="cijf"><b>${nl(r.actief)}</b> / ${nl(r.met_code)} · ${p}%</span></div></li>`; }).join("")}</ol>` : `<div class="leeg">Nog geen leden met een code.</div>`;
+      <span class="cijf"><b>${nl(r.actief)}</b> / ${nl(r.met_code)} · ${p}%</span></div></li>`; }).join("")}</ol>` : `<div class="leeg">Nog geen leden met een account.</div>`;
 }
 function tekenLeden2() {
   const B = G0 || G, q = $("gZoek").value.trim().toLowerCase(), kan = (B.leden || []).some((l) => l.speler_id);
@@ -985,8 +1006,8 @@ function tekenLeden2() {
     rij(l, `<td>${esc(l.naam)}</td><td>${geleden(l.laatst)}</td><td class="num">${l.dagen}</td><td class="num">${l.bezoeken}</td><td>${esc(PAGINA[l.pagina] || l.pagina || "–")}</td>`)).join("")}</tbody></table>`
     : `<div class="leeg">${q ? "Geen actief lid met die naam." : "Nog niemand actief in deze periode."}</div>`;
   const N = (B.niet_actief || []).filter((l) => !q || (l.naam || "").toLowerCase().includes(q));
-  $("gNietSum").textContent = `Niet actief in de periode (${(B.niet_actief || []).length} leden met een code)`;
-  $("gNiet").innerHTML = N.length ? `<table><thead><tr><th>Lid</th><th>Laatst actief</th></tr></thead><tbody>${N.map((l) => rij(l, `<td>${esc(l.naam)}</td><td>${geleden(l.laatst)}</td>`)).join("")}</tbody></table>` : `<p class="msg">Iedereen met een code was actief.</p>`;
+  $("gNietSum").textContent = `Niet actief in de periode (${(B.niet_actief || []).length} leden met een account)`;
+  $("gNiet").innerHTML = N.length ? `<table><thead><tr><th>Lid</th><th>Laatst actief</th></tr></thead><tbody>${N.map((l) => rij(l, `<td>${esc(l.naam)}</td><td>${geleden(l.laatst)}</td>`)).join("")}</tbody></table>` : `<p class="msg">Iedereen met een account was actief.</p>`;
 }
 $("gZoek").addEventListener("input", () => { if (G) tekenLeden2(); });
 ["gLeden", "gNiet"].forEach((id) => {

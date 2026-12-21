@@ -667,6 +667,7 @@ function opbouw(){
     const sz=String(IC.seizoen||"").toLowerCase();
     const titel=(sz==="voorjaar"?"Voorjaarsinterclub":sz==="najaar"?"Najaarsinterclub":("Interclub "+sz).trim())+(IC.jaar?" "+IC.jaar:"");
     $("uitTitel").textContent=titel.trim();
+    $("uitKnop").textContent=IC.individueel?"Schrijf je ploeg in of schrijf individueel in":"Schrijf je ploeg in";
     $("uitUitleg").textContent=IC.deadline?"Kapiteins schrijven hun ploeg in tot "+lang(IC.deadline)+". Je teamgenoten krijgen meteen een melding.":"Kapiteins kunnen hun ploeg nu inschrijven.";
   }
   // Lege groepen en blokken verbergen

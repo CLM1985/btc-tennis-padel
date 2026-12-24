@@ -6,6 +6,7 @@
 -- Bron: public.leden (scraper Tennis en Padel Vlaanderen); geen contactgegevens, geen geboortejaar.
 -- Minderjarigen staan in de lijst zoals andere leden (B3: binnen de clublogin).
 -- Geen export: de lijst blijft in de app.
+-- 24/12/2026: speelsterkte padel erbij (public.padelstats_sterkte, bron padelstats.be); leeg voor wie er geen heeft.
 -- =====================================================================
 
 create or replace function public.club_beheer_ledenlijst(p_token text)
@@ -22,9 +23,11 @@ begin
     select jsonb_build_object(
       'lidjaar', club.huidig_lidjaar(),
       'bijgewerkt', max(l.bijgewerkt),
+      'sterkte_bijgewerkt', max(ps.bijgewerkt),
       'leden', coalesce(jsonb_agg(jsonb_build_object(
                'id', v.speler_id, 'naam', v.naam, 'geslacht', v.geslacht, 'jaar', v.jaar,
                'padel', l.padel, 'padel_niveau', l.padel_niveau,
+               'sterkte', ps.speelsterkte,
                'enkel', l.tennis_enkel, 'enkel_punten', l.tennis_enkel_punten,
                'dubbel', l.tennis_dubbel, 'dubbel_punten', l.tennis_dubbel_punten,
                'account', a.speler_id is not null,
@@ -35,6 +38,7 @@ begin
              order by v.naam, v.speler_id), '[]'::jsonb))
       from lid v
       join public.leden l on l.speler_id = v.speler_id and l.jaar = v.jaar
+      left join public.padelstats_sterkte ps on ps.speler_id = v.speler_id
       left join club.accounts a on a.speler_id = v.speler_id
       left join club.toegang t on t.speler_id = v.speler_id
       left join rol r on r.speler_id = v.speler_id

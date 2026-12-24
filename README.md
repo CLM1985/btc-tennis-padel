@@ -33,7 +33,7 @@ geeft enkel toegang tot die functies; tabellen en schema's zijn afgeschermd.
 
 ### Ledenlijst (19/12/2026)
 - Beheer → tabblad **Ledenlijst** (`beheer/#ledenlijst`, enkel beheerders): alle leden met toegang tot de app (`club.v_lid`) met
-  klassement padel, tennis enkel en tennis dubbel, account ja/nee, rollen, kapitein en laatst actief. Zoeken, filteren, sorteren.
+  klassement padel, speelsterkte padel (padelstats, sinds 24/12/2026), tennis enkel en tennis dubbel, account ja/nee, rollen, kapitein en laatst actief. Zoeken, filteren, sorteren.
 - Enkel lezen, geen export. Klik op een naam → Leden & codes voor dat lid.
 - Functie `club_beheer_ledenlijst(p_token)`; menusleutel `beheer.ledenlijst`. Script: `sql/01_Governance_Clublogin_ledenlijst.sql`.
 

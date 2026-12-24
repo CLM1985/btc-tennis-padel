@@ -172,6 +172,7 @@ details.tabel > summary{font-size:13px;color:var(--accent);font-weight:600;curso
 .g-noot{font-size:12px;color:var(--muted);margin:0}
 @media (prefers-reduced-motion:no-preference){.rij .spoor > i,.meter > i{transition:width .35s ease}}
 /* ---- Ledenlijst (19/12/2026) ---- */
+@media (min-width:761px){#llKpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .ll-filters{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
 .ll-filters label{flex:1 1 150px;min-width:0}
 .ll-filters label.breed{flex:2 1 220px}
@@ -240,13 +241,14 @@ details.tabel > summary{font-size:13px;color:var(--accent);font-weight:600;curso
           <label class="breed" for="llZoek">Zoek op naam of speler-ID<input id="llZoek" type="search" autocomplete="off" placeholder="Naam of nummer"></label>
           <label for="llPadel">Padel<select id="llPadel"><option value="">Alle klassementen</option></select></label>
           <label for="llGeslacht">Geslacht<select id="llGeslacht"><option value="">Alle</option><option value="Man">Mannen</option><option value="Vrouw">Vrouwen</option></select></label>
+          <label for="llSterkte">Speelsterkte<select id="llSterkte"><option value="">Alle</option><option value="ja">Met speelsterkte</option><option value="nee">Zonder speelsterkte</option></select></label>
           <label for="llAccount">Account<select id="llAccount"><option value="">Alle</option><option value="ja">Met account</option><option value="nee">Zonder account</option></select></label>
           <label for="llRol">Rol<select id="llRol"><option value="">Alle</option><option value="*">Met een rol</option><option value="kapitein">Kapitein</option></select></label>
         </div>
         <p class="msg" id="llTeller" role="status"></p>
         <div class="tbl" id="llTabel"></div>
       </section>
-      <p class="g-noot">Bron: ledenlijst en klassementen van Tennis en Padel Vlaanderen (dagelijks opgehaald). Een sterretje staat zoals bij Tennis en Padel Vlaanderen. Enkel zichtbaar voor beheerders; de lijst kan niet geëxporteerd worden. Klik op een naam voor code, rollen en account.</p>
+      <p class="g-noot">Bron: ledenlijst en klassementen van Tennis en Padel Vlaanderen (dagelijks opgehaald). Een sterretje staat zoals bij Tennis en Padel Vlaanderen. Speelsterkte padel: padelstats.be<span id="llSterkteNoot"></span>; een streepje betekent dat padelstats voor dat lid geen speelsterkte heeft. Enkel zichtbaar voor beheerders; de lijst kan niet geëxporteerd worden. Klik op een naam voor code, rollen en account.</p>
     </div>
 
     <div id="v-registraties" hidden style="display:grid;gap:16px;grid-template-columns:minmax(0,1fr);min-width:0">
@@ -526,7 +528,7 @@ $("ltabel").addEventListener("change", async e => {
 
 // ---- ledenlijst (19/12/2026): alle leden met klassement tennis en padel, enkel lezen ----
 let LL = null, LLS = { k: "naam", op: true };
-const LLKOL = [["naam", "Lid"], ["padel", "Padel"], ["enkel", "Tennis enkel"], ["dubbel", "Tennis dubbel"], ["account", "Account"], ["actief", "Laatst actief"]];
+const LLKOL = [["naam", "Lid"], ["padel", "Padel"], ["sterkte", "Speelsterkte"], ["enkel", "Tennis enkel"], ["dubbel", "Tennis dubbel"], ["account", "Account"], ["actief", "Laatst actief"]];
 const llNorm = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 async function ledenlijst() {
   if (LL) { llTeken(); return; }
@@ -542,17 +544,20 @@ async function ledenlijst() {
   const n = LL.leden.length, acc = LL.leden.filter(l => l.account).length, m = LL.leden.filter(l => l.geslacht === "Man").length,
     v = LL.leden.filter(l => l.geslacht === "Vrouw").length, rol = LL.leden.filter(l => l.rollen.length || l.kapitein).length;
   const kpi = (lbl, w, sub, hoofd) => `<div class="kpi${hoofd ? " hoofd" : ""}"><span class="lbl">${lbl}</span><span class="w">${w}</span><span class="sub">${sub}</span></div>`;
+  const st = LL.leden.filter(l => l.sterkte != null).length;
   $("llKpis").innerHTML = kpi("Leden", n, `${m} mannen · ${v} vrouwen`, true)
     + kpi("Met account", `${acc}<small>${n ? Math.round(100 * acc / n) : 0}%</small>`, `${n - acc} nog niet geregistreerd`)
+    + kpi("Met speelsterkte", `${st}<small>${n ? Math.round(100 * st / n) : 0}%</small>`, "padel, volgens padelstats")
     + kpi("Met een rol", rol, "rollen en kapiteins");
+  $("llSterkteNoot").textContent = LL.sterkte_bijgewerkt ? ` (bijgewerkt op ${new Date(LL.sterkte_bijgewerkt).toLocaleDateString("nl-BE")})` : "";
   llTeken();
 }
 function llTeken() {
-  const z = llNorm($("llZoek").value.trim()), p = $("llPadel").value, g = $("llGeslacht").value, a = $("llAccount").value, ro = $("llRol").value;
+  const z = llNorm($("llZoek").value.trim()), p = $("llPadel").value, g = $("llGeslacht").value, a = $("llAccount").value, ro = $("llRol").value, ss = $("llSterkte").value;
   const rijen = LL.leden.filter(l => (!z || l._n.includes(z) || String(l.id) === z) && (!p || String(l.padel_niveau) === p) && (!g || l.geslacht === g)
-    && (!a || l.account === (a === "ja"))
+    && (!a || l.account === (a === "ja")) && (!ss || (l.sterkte != null) === (ss === "ja"))
     && (!ro || (ro === "*" ? l.rollen.length > 0 || l.kapitein : ro === "kapitein" ? l.kapitein : l.rollen.includes(ro))));
-  const w = { naam: l => l._n, padel: l => l.padel_niveau, enkel: l => l.enkel_punten, dubbel: l => l.dubbel_punten, account: l => (l.account ? 1 : 0), actief: l => l.actief }[LLS.k];
+  const w = { naam: l => l._n, padel: l => l.padel_niveau, sterkte: l => l.sterkte, enkel: l => l.enkel_punten, dubbel: l => l.dubbel_punten, account: l => (l.account ? 1 : 0), actief: l => l.actief }[LLS.k];
   rijen.sort((x, y) => {
     const a1 = w(x), b1 = w(y);
     if (a1 == null || b1 == null) return a1 == null ? (b1 == null ? x._n.localeCompare(y._n) : 1) : -1;   // leeg altijd onderaan
@@ -564,13 +569,13 @@ function llTeken() {
   $("llTabel").innerHTML = `<table><thead><tr>${LLKOL.map(([k, n]) => `<th scope="col"${LLS.k === k ? ` aria-sort="${LLS.op ? "ascending" : "descending"}"` : ""}><button type="button" data-sort="${k}">${n}</button></th>`).join("")}</tr></thead><tbody>${rijen.map(l => `
     <tr><td><button class="naam" type="button" data-lid="${l.id}">${esc(l.naam)}</button>
         <div class="sub"><span>#${l.id}</span>${l.geslacht ? `<span>${esc(l.geslacht)}</span>` : ""}${l.jaar !== LL.lidjaar ? `<span>lid ${l.jaar}</span>` : ""}${l.kapitein ? '<span class="chip">kapitein</span>' : ""}${l.rollen.map(r => `<span class="chip">${esc(rolNaam[r] || r)}</span>`).join("")}</div></td>
-      <td class="num">${esc(l.padel || "–")}</td><td class="num">${esc(l.enkel || "–")}</td><td class="num">${esc(l.dubbel || "–")}</td>
+      <td class="num">${esc(l.padel || "–")}</td><td class="num">${l.sterkte ?? "–"}</td><td class="num">${esc(l.enkel || "–")}</td><td class="num">${esc(l.dubbel || "–")}</td>
       <td>${l.account ? '<span class="chip">account</span>' : l.code ? '<span class="chip">code</span>' : '<span class="chip warn">nog niet</span>'}</td>
       <td class="num">${l.actief ? new Date(l.actief).toLocaleDateString("nl-BE") : "–"}</td></tr>`).join("")}</tbody></table>`;
 }
 let llt;
 $("llZoek").addEventListener("input", () => { clearTimeout(llt); llt = setTimeout(() => LL && llTeken(), 200); });
-["llPadel", "llGeslacht", "llAccount", "llRol"].forEach(id => $(id).addEventListener("change", () => LL && llTeken()));
+["llPadel", "llGeslacht", "llSterkte", "llAccount", "llRol"].forEach(id => $(id).addEventListener("change", () => LL && llTeken()));
 $("llTabel").addEventListener("click", e => {
   const s = e.target.closest("[data-sort]"), n = e.target.closest("[data-lid]");
   if (s) {   // klassement, account en laatst actief: eerst van hoog naar laag
